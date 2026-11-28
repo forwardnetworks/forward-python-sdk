@@ -14,11 +14,13 @@ keeps the queries it ships in step with the code that consumes them.
 ## What that means for you
 
 Forward's own integrations depend on some of these endpoints (the Forward NetBox
-and Nautobot plugins use the NQE repository ones). That is not a stability promise
-for every row: Forward does not publish or version them. Rows marked "from source,
-not run live" were read from Forward's source and have not been exercised against
-an instance; a row with no note is not by itself a claim that it was run live.
-Some request and response fields are labelled Preview in the spec because Forward
+and Nautobot plugins use the NQE repository ones). That is not a stability
+promise about their behaviour: Forward does not publish or version these routes,
+so a Forward release may change how any of them behaves. The SDK's names and
+calls for them keep the compatibility promise. Rows marked "from source, not run
+live" were read from Forward's source and have not been exercised against an
+instance; a row with no note is not by itself a claim that it was run live. Some
+request and response fields are labelled Preview in the spec because Forward
 binds or returns them but leaves them out of its API description.
 
 Being unpublished means only that they are absent from the OpenAPI description

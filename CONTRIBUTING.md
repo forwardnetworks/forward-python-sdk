@@ -55,7 +55,9 @@ Nothing tells you. CI cannot: the Forward monorepo is not available to it, so
 code agree, never that the spec is current. A description that is a year stale
 passes every check in this repository.
 
-So check by hand when you touch this, and before a release:
+Forward's published API description (`spec/forward-openapi.yaml`) is re-generated
+only in the first release of a line; see [Releasing](#releasing). So check by hand
+when a new line starts:
 
 ```bash
 jq -r .fwd_commit spec/SPEC_SOURCE.json
@@ -103,8 +105,10 @@ body assembled from several arguments.
 
 Endpoints outside Forward's published description belong in
 `spec/unpublished.yaml` and are marked `stability="unpublished"`. Document them
-in `docs/unpublished.md`. They carry no compatibility promise, so keep them
-isolated and say so in the docstring.
+in `docs/unpublished.md`. Their SDK names and calls keep the within-line promise
+like any others. The server behaviour of those routes has no stability promise,
+so keep them isolated and say in the docstring that the route's behaviour may
+change.
 
 ## A blind spot this suite has
 
@@ -177,9 +181,11 @@ calls later failed somewhere else entirely. An hour to find, one line to fix.
 
 Two rules follow. Anything a public method returns gets a `to_api()`, whether it
 is a model or a dataclass, so a caller never has to know which kind they hold.
-And if you change the kind of a returned object, say so in the changelog even
-though no field moved, because pre-1.0 lets you make the change without letting
-anyone see it coming.
+And within a release line, do not change the declared type of a return value,
+property or field so that code using what the old type offered stops working.
+Such a change waits for the first release of a later line; switching between a
+model and a dataclass removes members, so it is one. Wherever the kind of a
+returned object does change, say so in the changelog even though no field moved.
 
 ### Another client agreeing with you is not evidence
 
@@ -245,8 +251,30 @@ and the account should be left as it was found.
 
 ## Releasing
 
-1. Update `__version__` in `src/forward_sdk/_version.py` and `CHANGELOG.md`.
-2. Tag `vX.Y.Z`. The release workflow refuses to publish if the tag and the
+1. Choose the next number. A version is `YY.M.N`:
+   - within a line, `N` is one higher than in the previous release of that line;
+   - a new line starts only when the SDK is deliberately built for that Forward
+     release. Its `YY.M` is higher than that of any line before it, and `N`
+     starts at 0 in a new line.
+2. A release within a line must keep these rules:
+   - no public name is removed or renamed, or comes to refer to something else;
+   - no call that was valid stops being valid;
+   - no declared type of a return value, property or field changes so that code
+     using what the old type offered stops working (newly allowing `None` is such
+     a change);
+   - `spec/forward-openapi.yaml`, Forward's published API description, is not
+     re-generated within a line: only the first release of a line does that;
+   - changes to `spec/unpublished.yaml`, a generator, or the locked version of a
+     tool a generator uses are allowed only if the regenerated code keeps these
+     rules.
+
+   [Versions and compatibility](README.md#versions-and-compatibility) in the
+   README says what counts as a public name. A change these rules forbid waits for
+   a later line, and its changelog entry begins **Breaking:**. From the release
+   after 26.11.0, begin the entry for any other change that working code can
+   observe, bug fixes included, with **Behaviour change:**.
+3. Update `__version__` in `src/forward_sdk/_version.py` and `CHANGELOG.md`.
+4. Tag `vX.Y.Z`. The release workflow refuses to publish if the tag and the
    version disagree, then publishes via PyPI Trusted Publishing.
 
 ### PyPI setup, already done

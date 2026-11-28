@@ -1,9 +1,35 @@
 # Changelog
 
 All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/) and the project uses SemVer.
+[Keep a Changelog](https://keepachangelog.com/).
+
+A version is `YY.M.N`, written without leading zeros: `YY.M` is the Forward
+release line the SDK is built for, and `N` is the SDK's own count within that
+line. Releases before 26.11.0 are numbered `0.1.N`. See "Versions and
+compatibility" in the README for what stays the same within a line.
+
+- An entry that begins **Breaking:** is a change forbidden within a line. It
+  waits for the first release of a later line.
+- From the release after 26.11.0, every other change that alters what working
+  code can observe, including any bug fix and any change a line allows, has an
+  entry that begins **Behaviour change:**.
 
 ## [Unreleased]
+
+## [26.11.0] - 2026-11-28
+
+### Changed
+
+- Versions are now `YY.M.N` and name the Forward release line the SDK is built for, starting with 26.11.0.
+  A requirement without an upper bound, such as `forward-sdk>=0.1.45`, accepts these releases; require
+  `forward-sdk==26.11.*` to stay within the line.
+
+### Fixed
+
+- Streamed requests now count their transport failures as ordinary requests do. A transport failure before
+  the response head, or while the body is read, adds to `transport_errors`, and a timeout also to
+  `http_timeouts`; each response counts once. A failure while a streamed response is closed is not counted.
+  A program that alerts on these counters may see them rise after upgrading.
 
 ## [0.1.45] - 2026-11-26
 
@@ -26,7 +52,11 @@ All notable changes to this project are documented here. The format follows
   session, and `client.mcp.server_info` is emptied.
 - `client.snapshots.delete()` clears the snapshot cache, so a cached "latest" cannot be the deleted snapshot.
 - `latest_collected_id()` considers the same snapshots as `latest_processed()`: no predictions, drafts or forks,
-  newest first. It can return an older snapshot than before.
+  newest first. It can return an older snapshot than before. The call now lists the network's processed
+  snapshots (archived ones are not asked for) without a limit before `scan_limit` applies, so the listing
+  response can be larger. Because drafts, forks and predictions are left out before `scan_limit` counts, a
+  call that used to raise `ForwardNotFoundError` can now return an id, and a call that used to return the id
+  of a draft, fork or prediction can now raise it.
 - `collect(start=False, wait=False)` reports the joined task's status instead of `QUEUED`.
 - Streamed requests now call `on_response` (before the body is read) and update the status counters like other
   requests.

@@ -3,7 +3,7 @@
 `client.flow_trace` exposes the routes Forward's own Search page uses to trace
 traffic: the distinct paths a query takes (`get_trace_facets`), one path in
 detail (`get_trace`), return traffic, behaviours, flows and diffs. Forward
-documents none of them and makes no stability promise.
+documents none of them and makes no stability promise about their behaviour.
 
 The facets, trace, behaviour and flow routes take a body that carries a path query.
 Build it with `forward_sdk.trace` rather than by hand: the builder writes the shapes

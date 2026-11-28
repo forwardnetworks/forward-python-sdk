@@ -7,9 +7,9 @@ network (``from_``), the hops it must pass (``chain``), where it leaves
 refuses, before anything is sent, what Forward would refuse or silently
 misread. It mirrors the Go SDK's ``TracePathQuery`` (v0.8.27).
 
-PREVIEW, like the routes it feeds: Forward documents none of this and makes no
-stability promise. What was seen live (Forward 26.11, a two-device lab) is
-noted as such; the rest is read from Forward source.
+The routes it feeds are a PREVIEW: Forward documents none of them and makes no
+stability promise about how they behave. What was seen live (Forward 26.11, a
+two-device lab) is noted as such; the rest is read from Forward source.
 
     from forward_sdk.trace import Endpoint, PathQuery, device, interface
 

@@ -69,7 +69,7 @@ docstring. More groups are listed under
 | `client.configuration` | Configuration | Unpublished; org admin or Forward support |
 | `client.sase` | SASE | Zscaler setups: list, create, patch, delete and connectivity tests (unpublished) |
 | `client.entity_decorators` | Entity Decorators | NQE entity decorators and decorations (unpublished) |
-| `client.flow_trace` | Flow Trace | The GUI's flow-trace routes; undocumented, no stability promise |
+| `client.flow_trace` | Flow Trace | The GUI's flow-trace routes; undocumented, with no stability promise for the routes' behaviour |
 | `client.snapshot_diff_details` | Snapshot Diff Details | Unpublished; per-area RBAC |
 | `client.bgp_advertisements` | BGP Advertisements | Unpublished; `PREDICT_MODELING` org property |
 | `client.change_set_directories` | Change Set Directories | Unpublished; `PREDICT_MODELING` org property |

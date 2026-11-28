@@ -41,19 +41,34 @@ class _GuardedBody(httpx.AsyncByteStream):
     """A streamed response body whose transport failures are Forward errors.
 
     Only reading the body goes through here, so an ``httpx`` error raised by the
-    caller's own code inside a stream block is left as it is.
+    caller's own code inside a stream block is left as it is, and so is a failure
+    to close the body.
+
+    ``on_failure`` is told of the first failure only: a response is counted once,
+    however often it is read.
     """
 
-    def __init__(self, body: httpx.AsyncByteStream, spec: RequestSpec, attempts: int) -> None:
+    def __init__(
+        self,
+        body: httpx.AsyncByteStream,
+        spec: RequestSpec,
+        attempts: int,
+        on_failure: Callable[[httpx.TransportError], None],
+    ) -> None:
         self._body = body
         self._spec = spec
         self._attempts = attempts
+        self._on_failure = on_failure
+        self._failed = False
 
     async def __aiter__(self) -> AsyncIterator[bytes]:
         try:
             async for chunk in self._body:
                 yield chunk
         except httpx.TransportError as exc:
+            if not self._failed:
+                self._failed = True
+                self._on_failure(exc)
             raise ForwardTransportError(
                 f"{self._spec.method} {self._spec.path} failed while reading the response: {exc}",
                 attempts=self._attempts,
@@ -303,9 +318,7 @@ class AsyncTransport:
                 if undecodable is not None:
                     response = _with_empty_body(response)
             except httpx.TransportError as exc:
-                self.counters.increment("transport_errors")
-                if isinstance(exc, httpx.TimeoutException):
-                    self.counters.increment("http_timeouts")
+                self._count_transport_failure(exc)
                 last_error = exc
                 if (
                     final
@@ -361,6 +374,11 @@ class AsyncTransport:
             f"{spec.method} {spec.path} exhausted {policy.max_attempts} attempts",
             attempts=policy.max_attempts,
         ) from last_error
+
+    def _count_transport_failure(self, exc: httpx.TransportError) -> None:
+        self.counters.increment("transport_errors")
+        if isinstance(exc, httpx.TimeoutException):
+            self.counters.increment("http_timeouts")
 
     def _count_retried(self, status: int) -> None:
         if status == 429:
@@ -422,7 +440,7 @@ class AsyncTransport:
             try:
                 response = await self._client.send(request, stream=True)
             except httpx.TransportError as exc:
-                self.counters.increment("transport_errors")
+                self._count_transport_failure(exc)
                 if (
                     final
                     or _slow_and_started(spec, exc)
@@ -437,7 +455,9 @@ class AsyncTransport:
                 continue
 
             assert isinstance(response.stream, httpx.AsyncByteStream)
-            response.stream = _GuardedBody(response.stream, spec, attempt + 1)
+            response.stream = _GuardedBody(
+                response.stream, spec, attempt + 1, self._count_transport_failure
+            )
             if response.status_code < 400:
                 _guard_decoding(response)
 

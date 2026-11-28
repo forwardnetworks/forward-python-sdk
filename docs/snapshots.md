@@ -46,7 +46,9 @@ snapshot_id = client.snapshots.latest_collected_id(
 ```
 
 The candidates are the snapshots `latest_processed` would consider by default (no
-predictions, drafts or forks), and `scan_limit` counts those. This probes them
+predictions, drafts or forks), and `scan_limit` counts those. The call lists the
+network's processed snapshots without a limit before probing, so on a network with
+many snapshots that listing is large. This probes them
 newest-first with a one-row query and returns the first
 that has a device whose collection completed (`FORWARD_CUSTOM` devices do not
 count, and `include_tags` narrows the devices), raising `ForwardNotFoundError` if none does.

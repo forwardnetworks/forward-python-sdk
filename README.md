@@ -6,8 +6,6 @@ Python SDK for the [Forward Networks](https://www.forwardnetworks.com/) REST API
 > team to make integration work easier. It is not a supported Forward Networks
 > product: it carries no SLA, and issues are handled on a best-effort basis
 > rather than through Forward Support.
->
-> Status: pre-release. The public API is not yet stable.
 
 ```bash
 pip install forward-sdk
@@ -85,6 +83,72 @@ and a documented hint about what gates that operation.
 - [Migrating from the NetBox plugin](https://forwardnetworks.github.io/forward-python-sdk/migration/netbox/) or
   [the Nautobot plugin](https://forwardnetworks.github.io/forward-python-sdk/migration/nautobot/)
 
+## Versions and compatibility
+
+A version is `YY.M.N`. `YY.M` is the release line: the Forward release the SDK
+version is built for. `N` is the SDK's own count within the line, starting at 0
+for each new line.
+
+For the 26.11 line, "built for" means the SDK targets Forward 26.11. Some
+behaviour was checked against Forward 26.11, and its models and generated methods
+come from an API description taken before the 26.11 release.
+
+`N` is not Forward's patch number. The number does not say that every Forward
+patch was tested. It does not say anything about other Forward releases.
+
+To stay within a line, require `forward-sdk==26.11.*`. Releases before 26.11.0
+are numbered `0.1.N`. A requirement without an upper bound, such as
+`forward-sdk>=0.1.45`, will accept `26.x` releases, and a later line can contain
+breaking changes.
+
+### What a public name is
+
+Public names are what a program can use without writing a leading underscore:
+the SDK's modules whose import names have no leading underscore, what those
+modules offer, both clients, and everything reached from any of these. That
+includes a client's services, objects nested in them such as `client.nqe.repo`,
+and the objects that calls return, with their methods, properties, fields and
+enum members, including those a class gets from a library the SDK depends on.
+
+These are not covered:
+
+- a name with a leading underscore;
+- a name a module only imports for its own use;
+- the contents of a value the SDK declares no type for, such as one declared
+  `Any` or a plain mapping.
+
+### What stays the same within a line
+
+A later release in the same line does not:
+
+- remove or rename a public name;
+- change what a public name refers to;
+- change a signature so that a call that was valid stops being valid;
+- change the declared type of a return value, property or field so that code
+  using what the old type offered stops working.
+
+Allowing `None` where it was not allowed before is such a change. This covers
+generated names, including numbered ones.
+
+A bug fix that keeps these rules may ship in any release of the line. A fix that
+cannot waits for a later line.
+
+These rules forbid some changes. From the release after 26.11.0, every other
+change that alters what working code can observe, bug fixes included, has a
+changelog entry that begins **Behaviour change:**.
+
+A change these rules forbid waits for the first release of a later line, and its
+changelog entry begins **Breaking:**. Fixes are not promised for a line once a
+later line has been released.
+
+### Generated code
+
+Forward's published API description is updated only in the first release of a
+line. Within a line, `spec/unpublished.yaml`, a generator or the locked version
+of a tool a generator uses changes only if the regenerated code keeps these
+rules. The promise is about the SDK's names and calls, not about what a Forward
+server does.
+
 ## Requirements
 
 Python 3.10 or newer.
@@ -107,5 +171,9 @@ becomes available under the Apache License 2.0 two years after it is published. 
 - `src/forward_sdk/_async/client.py`
 - `src/forward_sdk/config.py`
 - `pyproject.toml`
+- `src/forward_sdk/_version.py`
+- `spec/SPEC_SOURCE.json`
+- `spec/forward-openapi.yaml`
+- `spec/unpublished.yaml`
 - `LICENSE`
 - `NOTICE`

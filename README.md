@@ -1,9 +1,15 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/forwardnetworks/forward-python-sdk/main/docs/brand/forward-labs.svg">
+    <img src="https://raw.githubusercontent.com/forwardnetworks/forward-python-sdk/main/docs/brand/forward-labs-light.svg" alt="Forward Labs" width="260">
+  </picture>
+</p>
+
 # forward-sdk
 
 Python SDK for the [Forward Networks](https://www.forwardnetworks.com/) REST API.
 
-> **A Forward Networks Field Integration.** Built and maintained by the field
-> team to make integration work easier. It is not a supported Forward Networks
+> **A Forward Labs project.** Built and maintained by Forward Labs to make integration work easier. It is not a supported Forward Networks
 > product: it carries no SLA, and issues are handled on a best-effort basis
 > rather than through Forward Support.
 

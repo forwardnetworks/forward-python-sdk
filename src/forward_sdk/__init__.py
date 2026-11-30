@@ -1,6 +1,6 @@
 """Python SDK for the Forward Networks REST API.
 
-A Forward Networks Field Integration: built and maintained by the field team,
+A Forward Labs project: built and maintained by Forward Labs,
 not a supported Forward Networks product. See the README for what that means.
 """
 

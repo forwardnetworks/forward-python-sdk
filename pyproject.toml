@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "forward-sdk"
 dynamic = ["version"]
-description = "Python SDK for the Forward Networks REST API. A Forward Networks Field Integration."
+description = "Python SDK for the Forward Networks REST API. A Forward Labs project."
 readme = "README.md"
 license = "LicenseRef-FCL-1.0-ALv2"
 license-files = ["LICENSE", "NOTICE"]

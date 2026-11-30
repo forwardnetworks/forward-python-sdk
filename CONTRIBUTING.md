@@ -1,6 +1,6 @@
 # Contributing
 
-This is a Forward Networks Field Integration, maintained by the field team.
+This is a Forward Labs project, maintained by Forward Labs.
 Issues and pull requests are welcome and handled on a best-effort basis; it is
 not routed through Forward Support.
 

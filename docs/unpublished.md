@@ -95,6 +95,24 @@ and the collector id are optional. A failed test is a normal result with `error`
 set, and the method does not raise for it. A result is a pass only when it has
 `end_time` and no `error`.
 
+`type` names how the collector connects to the controller. It is not the
+setup's `type`: for a setup of type `CISCO_ACI`, send `cisco_apic_api`.
+Forward 26.11.2 answered `400` to a test that sent `CISCO_ACI`. These are the
+values Forward 26.11.2 publishes, each with the name Forward 26.11.2's source
+gives it:
+
+| `type` | Forward's name |
+| --- | --- |
+| `cisco_apic_api` | Cisco ACI Controller (API) |
+| `128t_conductor` | 128T Conductor SSH |
+| `silver_peak_orchestrator_api` | Silver Peak Unity Orchestrator |
+| `prisma_sdwan_unified_api` | Palo Alto Prisma SD-WAN Portal (Unified API) |
+| `cisco_sdwan_vsmart_ssh` | Cisco SD-WAN vsmart |
+| `versa_director_api` | Versa Director |
+
+The SDK accepts any string, so a value that a later Forward release adds needs
+no SDK update. You can also leave `type` out, and Forward detects it.
+
 The call waits at least 1260 seconds, 60 more than Forward's default general
 job timeout. An organization with a longer job timeout needs a client configured
 with a longer timeout; a longer configured timeout is kept. A request that may
@@ -126,7 +144,7 @@ proof that there are no switches.
 | Network data files | `GET /networks/{id}/data-files` | `client.data_files.get_data_files()` |
 | Raw snapshot artifacts | `GET /snapshots/{id}/files[/{fileName}]` | `client.snapshots.files()`, `.file()` |
 | Processing exceptions | `GET /snapshots/{id}/exceptions`, `?view=json` | `client.snapshots.exceptions()`, `.exceptions_text()` |
-| Reprocess a snapshot in place | `POST /snapshots/{id}?action=invalidate[&reprocess=true]`, `?action=reprocess` | `client.snapshots.invalidate()`, `.reprocess()` |
+| Reprocess a snapshot in place (published by Forward 26.11.2) | `POST /snapshots/{id}?action=invalidate[&reprocess=true]`, `?action=reprocess` | `client.snapshots.invalidate()`, `.reprocess()` |
 | Tenable VM scanners: list, add, change, delete, collect, test (read from Forward source; the list and its row shape seen live on 26.11) | `/vulnerability-scanners[/{name}][?action=collect]`, `/vulnerability-scanner-tests` | `client.integrations.*_vulnerability_scanner(s)` |
 | A network's scanners and include switch (read from Forward source; the list and its row shape seen live on 26.11) | `/networks/{id}/vulnerability-scanners[/{name}]` | `client.integrations.list_network_vulnerability_scanners()`, `set_network_vulnerability_scanner_include()` |
 | Org-level HTTP credentials (read from Forward source; the list and one read seen live on 26.11) | `/http-credentials[/{credentialId}]` | `client.credentials.*_org_http_credential(s)` |

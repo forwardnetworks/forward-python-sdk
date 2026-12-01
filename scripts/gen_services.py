@@ -91,6 +91,20 @@ def _publications() -> dict[str, tuple[str, bool]]:
 PUBLICATIONS = _publications()
 
 
+def _docstring_notes() -> dict[str, str]:
+    """Operation id to what its docstring must also tell a caller (``x-forward-docstring``)."""
+    document = yaml.safe_load(UNPUBLISHED_SPEC.read_text(encoding="utf-8"))
+    return {
+        operation["operationId"]: operation["x-forward-docstring"]
+        for item in document["paths"].values()
+        for operation in item.values()
+        if isinstance(operation, dict) and "x-forward-docstring" in operation
+    }
+
+
+DOCSTRING_NOTES = _docstring_notes()
+
+
 def publication_note(operation: OpDef) -> list[str]:
     """What a method's docstring says about where its route is described."""
     published = PUBLICATIONS.get(operation.operation_id)
@@ -384,6 +398,8 @@ def _docstring(operation: OpDef, has_network: bool, has_snapshot: bool) -> list[
                 f"``{snake(param.name)}`` takes {listed}.", width=90, break_on_hyphens=False
             )
         )
+    if extra := DOCSTRING_NOTES.get(operation.operation_id):
+        notes.extend(textwrap.wrap(extra, width=90, break_on_hyphens=False))
     if notes:
         lines.append("")
         lines.extend(f"        {note}" for note in notes)

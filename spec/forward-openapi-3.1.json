@@ -46760,7 +46760,7 @@
     },
     "/networks/{networkId}/controller-managed-setup-tests": {
       "post": {
-        "description": "Tests whether the collector can reach and log in to a controller before its setup is saved, and waits for the result. A failed test is a normal 200 answer with error set; it passed only when endTime is set and error is absent. Forward waits up to the organization's general job timeout, 20 minutes by default. controllerInfos, managedDevices and uniqueIdentifier come from the Forward 26.11.2 server, not from its published description. Source: ControllerManagedSetupController; not run live.",
+        "description": "Tests whether the collector can reach and log in to a controller before its setup is saved, and waits for the result. A failed test is a normal 200 answer with error set; it passed only when endTime is set and error is absent. Forward waits up to the organization's general job timeout, 20 minutes by default. controllerInfos, managedDevices and uniqueIdentifier come from the Forward 26.11.2 server, not from its published description. Source: ControllerManagedSetupController; a passing test was seen live on 26.11.2.",
         "operationId": "testControllerManagedSetup",
         "parameters": [
           {
@@ -46820,6 +46820,7 @@
         "tags": [
           "Collection Sources"
         ],
+        "x-forward-docstring": "The test passed only if the result has ``end_time`` and no ``error``; a failed test does not raise. The body's ``type`` is a connection type, not the setup's type such as ``CISCO_ACI``. Forward 26.11.2 publishes ``cisco_apic_api``, ``128t_conductor``, ``silver_peak_orchestrator_api``, ``prisma_sdwan_unified_api``, ``cisco_sdwan_vsmart_ssh`` or ``versa_director_api``. The call allows at least 1260 seconds for the answer. A request that may have reached Forward is not sent again, except after a 429 whose body says \"rate limit exceeded\".",
         "x-forward-min-read-timeout": 1260,
         "x-forward-published-in": "26.11.2",
         "x-forward-stability": "unpublished"

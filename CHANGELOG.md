@@ -16,6 +16,13 @@ compatibility" in the README for what stays the same within a line.
 
 ## [Unreleased]
 
+### Documentation
+
+- `test_controller_managed_setup()` now says in its docstring when a test
+  passed, how long it allows for the answer, when a request is not sent again,
+  and which values `type` takes. They are connection types
+  such as `cisco_apic_api`, not a setup's type such as `CISCO_ACI`.
+
 ## [26.11.2] - 2026-11-30
 
 26.11.1 was not released.

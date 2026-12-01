@@ -291,6 +291,13 @@ class AsyncCollectionSourcesService(AsyncService):
         Uses the client's network when ``network_id`` is omitted.
         ``body`` is a ``SrcControllerManagedSetupTestRequest`` (a model, or its ``.to_api()``
         dict).
+        The test passed only if the result has ``end_time`` and no ``error``; a failed test does
+        not raise. The body's ``type`` is a connection type, not the setup's type such as
+        ``CISCO_ACI``. Forward 26.11.2 publishes ``cisco_apic_api``, ``128t_conductor``,
+        ``silver_peak_orchestrator_api``, ``prisma_sdwan_unified_api``, ``cisco_sdwan_vsmart_ssh``
+        or ``versa_director_api``. The call allows at least 1260 seconds for the answer. A request
+        that may have reached Forward is not sent again, except after a 429 whose body says "rate
+        limit exceeded".
         """
         payload = await self._send_json(
             ops.BUILDERS["testControllerManagedSetup"](

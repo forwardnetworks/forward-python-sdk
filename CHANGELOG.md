@@ -16,6 +16,29 @@ compatibility" in the README for what stays the same within a line.
 
 ## [Unreleased]
 
+## [26.11.2] - 2026-11-30
+
+26.11.1 was not released.
+
+### Added
+
+- `client.collection_sources.test_controller_managed_setup()` tests a controller before its setup is saved.
+  A failed test is a result with `error` set; a pass has `end_time` and no `error`. The call waits at least
+  1260 seconds. Its request model is `SrcControllerManagedSetupTestRequest`.
+- A setup test result declares `discovered_cli_credential2_id` and `discovered_cli_credential3_id`, and each
+  controller or switch it reports declares `unique_identifier`.
+
+### Changed
+
+- **Behaviour change:** `discoveredCliCredential2Id`, `discoveredCliCredential3Id` and a controller's
+  `uniqueIdentifier` were kept as extra fields and are now declared fields, so they are no longer in
+  `model_extra`. Read them by their Python names.
+
+### Fixed
+
+- The documentation and docstrings are corrected: they no longer call routes that Forward 26.11.2 publishes,
+  including the controller-managed setup routes, undocumented. The SDK's types for them are still its own.
+
 ## [26.11.0] - 2026-11-28
 
 ### Changed

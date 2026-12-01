@@ -32,9 +32,12 @@ becomes `get_locations`.
 Published or unpublished is a property of each operation, not of the group.
 Groups such as `client.checks`, `client.classic_devices` and
 `client.endpoint_profiles` hold both, whatever their notes say. Published
-operations map directly onto Forward's API documentation; unpublished ones have
-no such documentation, and a generated method for one says "Unpublished" in its
-docstring. More groups are listed under
+operations map directly onto Forward's API documentation. Unpublished ones are
+not in the description this line is generated from. Most have no Forward
+documentation, and a generated method for one says "Unpublished" in its
+docstring. Some are [published by Forward 26.11.2](unpublished.md#published-by-forward-26112);
+the SDK's types for those come from the SDK's own description, and their
+docstrings say so. More groups are listed under
 [Brought over from the Go SDK](#brought-over-from-the-go-sdk).
 
 | Attribute | Group | Notes |
@@ -79,8 +82,8 @@ docstring. More groups are listed under
 | `client.change_set_checks` | Change Set Checks | Unpublished; `PREDICT_MODELING` org property; edit a check, list NQE checks |
 | `client.protocol_modeling` | Protocol Modeling | Unpublished; status, partitions and the debug blob need `MANAGE_PROTOCOL_MODELING` (network admin); affected devices need `PREDICT_MODELING`; the BGP, OSPF and config node reads and the change-set subset need only `VIEW_NETWORK_AND_SNAPSHOTS` |
 | `client.performance_collection` | Performance Collection | Unpublished; collector upload and collector device list need a collector credential |
-| `client.device_interfaces` | Device Interfaces | Unpublished; one device's interfaces |
-| `client.device_diffs` | Device Diffs | Unpublished; per-device differences between two snapshots |
+| `client.device_interfaces` | Device Interfaces | Published by Forward 26.11.2 as experimental; one device's interfaces |
+| `client.device_diffs` | Device Diffs | Published by Forward 26.11.2 as experimental; per-device differences between two snapshots |
 | `client.bgp_prefixes` | BGP Prefixes | Unpublished; `RP_PREFIX_SEARCH` and `PREDICT_MODELING`, licensed |
 | `client.threat_exposure` | Threat Exposure | Unpublished; SECURITY licence facet, source-only |
 | `client.edge_assets` | Edge Assets | Unpublished; source-only |
@@ -148,8 +151,9 @@ index, return an iterator of bytes.
 
 ## Brought over from the Go SDK
 
-Forward's Go SDK covers a good deal of Forward's own surface that the published
-API description leaves out. Each call below was ported from it and checked
+Forward's Go SDK covers a good deal of Forward's own surface that the
+description this line is generated from leaves out. Some of those calls are
+[published by Forward 26.11.2](unpublished.md#published-by-forward-26112). Each call below was ported from it and checked
 against Forward's controllers; the calls marked *read* were also run against a
 read-only hosted account, and everything else is **from source, not run**, because
 that account cannot reach it or the call changes something. The calls are

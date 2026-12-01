@@ -11098,6 +11098,22 @@ OPERATIONS: dict[str, OpDef] = {
         request_model="CloudConnectivityTest",
         summary="Test connectivity with a credential, before creating an account",
     ),
+    "testControllerManagedSetup": OpDef(
+        operation_id="testControllerManagedSetup",
+        method="post",
+        path="/networks/{networkId}/controller-managed-setup-tests",
+        tag="Collection Sources",
+        parameters=(
+            ParamDef(name="networkId", location="path", required=True, schema_type="string"),
+        ),
+        request_media=('application/json',),
+        response_media=('application/json',),
+        stability="unpublished",
+        response_model="SrcSetupTestResult",
+        request_model="SrcControllerManagedSetupTestRequest",
+        min_read_timeout=1260.0,
+        summary="Test a controller before the setup is saved",
+    ),
     "testControllerManagedSetups": OpDef(
         operation_id="testControllerManagedSetups",
         method="post",

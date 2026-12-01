@@ -28,6 +28,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import yaml
+
 from _tidy import tidy
 
 if TYPE_CHECKING:  # pragma: no cover - resolved statically, never imported at runtime
@@ -66,6 +68,54 @@ _operations = _load_isolated(
     SOURCE_ROOT / "forward_sdk/_generated/operations.py",
 )
 OPERATIONS: dict[str, Any] = _operations.OPERATIONS
+
+#: The SDK's own description. The publication keys are read from it here: they
+#: change only what a docstring says, so the operation table carries no field.
+UNPUBLISHED_SPEC = Path("spec/unpublished.yaml")
+
+
+def _publications() -> dict[str, tuple[str, bool]]:
+    """Operation id to the Forward release publishing it, and whether as experimental."""
+    document = yaml.safe_load(UNPUBLISHED_SPEC.read_text(encoding="utf-8"))
+    return {
+        operation["operationId"]: (
+            operation["x-forward-published-in"],
+            bool(operation.get("x-forward-published-experimental")),
+        )
+        for item in document["paths"].values()
+        for operation in item.values()
+        if isinstance(operation, dict) and "x-forward-published-in" in operation
+    }
+
+
+PUBLICATIONS = _publications()
+
+
+def publication_note(operation: OpDef) -> list[str]:
+    """What a method's docstring says about where its route is described."""
+    published = PUBLICATIONS.get(operation.operation_id)
+    if published is None:
+        if operation.stability == "published":
+            return []
+        return ["Unpublished: not part of Forward's documented API."]
+    release, experimental = published
+    suffix = " as experimental" if experimental else ""
+    sentences = (
+        f"Published by Forward {release}{suffix}. The SDK's types for it come from the SDK's "
+        "own description, not from Forward's."
+    )
+    return textwrap.wrap(sentences, width=90, break_on_hyphens=False)
+
+
+def module_note(operations: list[OpDef]) -> str:
+    """The note at the top of a module about operations Forward does not publish."""
+    marked = [op for op in operations if op.operation_id in PUBLICATIONS]
+    unmarked = [op for op in operations if op.stability != "published" and op not in marked]
+    if not unmarked:
+        return ""
+    subject = "Some of these endpoints are" if marked else "These endpoints are"
+    return f"\n{subject} not part of Forward's published API.\n"
+
 
 _CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
@@ -292,8 +342,7 @@ def _docstring(operation: OpDef, has_network: bool, has_snapshot: bool) -> list[
     notes: list[str] = []
     if operation.deprecated:
         notes.append("Deprecated by Forward.")
-    if operation.stability != "published":
-        notes.append("Unpublished: not part of Forward's documented API.")
+    notes.extend(publication_note(operation))
     if has_network:
         notes.append("Uses the client's network when ``network_id`` is omitted.")
     if has_snapshot:
@@ -375,9 +424,7 @@ def _body(operation: OpDef, call: str) -> list[str]:
 
 def render_module(tag: str, operations: list[OpDef]) -> str:
     name = class_name(tag)
-    note = ""
-    if any(op.stability != "published" for op in operations):
-        note = "\nThese endpoints are not part of Forward's published API.\n"
+    note = module_note(operations)
     docstring = f"{tag}."
     if any(op.gating for op in operations):
         gating = sorted({g for op in operations for g in op.gating})

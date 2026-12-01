@@ -312,7 +312,8 @@ client.snapshots.wait_until_processed(snapshot_id)
 `reprocess()` rebuilds a snapshot in place from its collected data; by default it
 invalidates and requests processing in one call. `invalidate(snapshot_id)` only
 discards the model, unless you pass `reprocess=True`. Until processing finishes
-the snapshot cannot answer queries. Both are unpublished and return a
+the snapshot cannot answer queries. Forward 26.11.2 publishes both; the SDK's
+types for them come from its own description. Both return a
 `SnapshotStateChange`.
 
 ## Reading an exported package

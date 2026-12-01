@@ -3,11 +3,14 @@
 Most of this SDK is generated from the OpenAPI description Forward produces from
 its own server code. Many endpoints are not in that description (the operation
 table marks hundreds of them `stability="unpublished"`) but are supported here
-anyway. The table below lists the main groups, not every operation.
+anyway. `stability="unpublished"` means the operation is not in the description
+this line is generated from; a later Forward release may publish it, and
+[Forward 26.11.2 publishes some](#published-by-forward-26112). The table below
+lists the main groups, not every operation.
 
 ## Why
 
-They have no published equivalent, and real integrations depend on them.
+Most have no published equivalent, and real integrations depend on them.
 Publishing NQE queries from code is the main example: it is how an integration
 keeps the queries it ships in step with the code that consumes them.
 
@@ -15,7 +18,8 @@ keeps the queries it ships in step with the code that consumes them.
 
 Forward's own integrations depend on some of these endpoints (the Forward NetBox
 and Nautobot plugins use the NQE repository ones). That is not a stability
-promise about their behaviour: Forward does not publish or version these routes,
+promise about their behaviour. Apart from the routes listed under
+[Published by Forward 26.11.2](#published-by-forward-26112), Forward does not publish or version these routes,
 so a Forward release may change how any of them behaves. The SDK's names and
 calls for them keep the compatibility promise. Rows marked "from source, not run
 live" were read from Forward's source and have not been exercised against an
@@ -23,14 +27,14 @@ instance; a row with no note is not by itself a claim that it was run live. Some
 request and response fields are labelled Preview in the spec because Forward
 binds or returns them but leaves them out of its API description.
 
-Being unpublished means only that they are absent from the OpenAPI description
-Forward generates from its server, so:
+Because they are absent from the description this line is generated from:
 
 - The SDK describes their shapes by hand, in `spec/unpublished.yaml`, rather
   than deriving them.
-- They will not appear in Forward's generated API reference.
-- A change to one would not show up in a spec diff, so the drift check that
-  covers the published API would not catch it.
+- Apart from those Forward 26.11.2 publishes, they will not appear in
+  Forward's generated API reference.
+- A change to one would not show up in a diff of that description, so the drift
+  check that covers it would not catch it.
 - `tests/spec/test_unpublished_shapes.py` requires an example in
   `spec/unpublished.yaml` for every unpublished operation with a JSON success
   response. An example is not proof that the shape was seen live: some were built
@@ -42,12 +46,68 @@ Forward generates from its server, so:
 
 They are marked `stability="unpublished"` in the operation table, so nothing
 lands here by accident. A generated service method for one also says
-"Unpublished" in its docstring.
+"Unpublished" in its docstring, or says that Forward 26.11.2 publishes it.
 
 The same spec file also adjusts the published description: for example, it adds
 fields to some published models, lets `OsVulnerability.dependsOnConfig` be null
 or absent, and adds `includePredicted` to the snapshot listing (see
 [predicted snapshots](snapshots.md#predicted-snapshots)).
+
+## Published by Forward 26.11.2
+
+Forward 26.11.2 publishes some routes that the description this line is
+generated from does not have. The SDK still describes them by hand, in
+`spec/unpublished.yaml`, and the operation table still marks them
+`stability="unpublished"`. The types for them are the SDK's own and can differ
+from Forward's published schemas. Fields the models do not declare are kept as
+extra fields. Forward publishes some of these routes under other operation ids;
+the ids below are the SDK's:
+
+- `getNetwork`
+- `createControllerManagedSetup`
+- `createControllerManagedSetupMigratingClassic`
+- `listControllerManagedSetups`
+- `testControllerManagedSetup`
+- `testControllerManagedSetups`
+- `patchControllerManagedSetup`
+- `deleteControllerManagedSetup`
+- `patchControllerDevice`
+- `deleteControllerDevice`
+- `patchManagedDevice`
+- `deleteManagedDevice`
+- `listDeviceInterfaces`, published as experimental
+- `getDeviceInterface`, published as experimental
+- `getNetworkDeviceDiffs`, published as experimental under the id `getDeviceDiffs`
+- `invalidateSnapshot`
+- `reprocessSnapshot`
+
+Forward 26.11.2 does not publish `concurrency` for either of the two device
+patch operations. Its managed-device patch has no `concurrency` or `ndoName`,
+although the SDK's shared patch model keeps both fields.
+
+### Testing a controller before saving it
+
+`client.collection_sources.test_controller_managed_setup(body=...)` asks the
+collector to reach and log in to a controller before its setup is saved, and
+waits for the result. The body is a `SrcControllerManagedSetupTestRequest`:
+`id` and `host` are required; `type`, the two credential ids, the jump server id
+and the collector id are optional. A failed test is a normal result with `error`
+set, and the method does not raise for it. A result is a pass only when it has
+`end_time` and no `error`.
+
+The call waits at least 1260 seconds, 60 more than Forward's default general
+job timeout. An organization with a longer job timeout needs a client configured
+with a longer timeout; a longer configured timeout is kept. A request that may
+have reached Forward is not sent again, so one call does not make the collector
+log in to the controller twice. A failure to connect, and a rate-limit refusal
+(a 429 whose body says "rate limit exceeded"), are still retried.
+
+The result's `controllerInfos` and `managedDevices` list the controllers and
+switches the controller reported, and each entry can carry a `uniqueIdentifier`.
+These three come from the Forward 26.11.2 server, not from its published
+description, so Forward may change them without saying so. When Forward sends no
+list, `controller_infos` or `managed_devices` is `None`. An absent list is not
+proof that there are no switches.
 
 ## The list
 

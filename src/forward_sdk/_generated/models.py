@@ -10170,11 +10170,26 @@ class SrcControllerInfo(ForwardModel):
     )
     ip_address: Annotated[str | None, Field(alias="ipAddress")] = None
     name: str | None = None
+    unique_identifier: Annotated[str | None, Field(alias="uniqueIdentifier")] = None
 
 
 class Type61(OpenEnum):
     cisco_aci = "CISCO_ACI"
     sd_wan = "SD_WAN"
+
+
+class SrcControllerManagedSetupTestRequest(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId")] = None
+    collector_id: Annotated[str | None, Field(alias="collectorId")] = None
+    host: str
+    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId")] = None
+    id: str
+    jump_server_id: Annotated[str | None, Field(alias="jumpServerId")] = None
+    type: str | None = None
 
 
 class Type62(OpenEnum):
@@ -10777,6 +10792,12 @@ class SrcSetupTestResult(ForwardModel):
     )
     dependent_name_and_aliases: Annotated[
         list[str] | None, Field(alias="dependentNameAndAliases")
+    ] = None
+    discovered_cli_credential2_id: Annotated[
+        str | None, Field(alias="discoveredCliCredential2Id")
+    ] = None
+    discovered_cli_credential3_id: Annotated[
+        str | None, Field(alias="discoveredCliCredential3Id")
     ] = None
     discovered_cli_credential_id: Annotated[
         str | None, Field(alias="discoveredCliCredentialId")

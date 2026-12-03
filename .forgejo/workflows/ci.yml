@@ -1,0 +1,151 @@
+name: CI
+
+# The CI that runs on a Forgejo copy of this repository. While this directory
+# exists, Forgejo reads no workflow under .github/, so the release, live and docs
+# workflows do not run there. Keep releasing and publishing out of this
+# directory. GitHub does not read it.
+#
+# Linux only: the macOS and Windows tests run on GitHub. The checks match
+# .github/workflows/ci.yml, and scripts/check_forge_ci.py keeps them matching.
+# Actions are named by full URL so the Forgejo instance's default action host
+# does not decide where they come from. setup-uv gets an empty github-token: its
+# default is the job token, which here is the forge's and is not for GitHub.
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UV_FROZEN: "1"
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+      - uses: https://github.com/astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          github-token: ""
+      - run: uv sync --all-groups
+      - name: ruff check
+        run: uv run ruff check .
+      - name: ruff format
+        run: uv run ruff format --check .
+
+  types:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+      - uses: https://github.com/astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          github-token: ""
+      - run: uv sync --all-groups
+      - run: uv run mypy
+
+  generated:
+    name: Generated code is fresh
+    # Guards against a hand-edit of generated code, and against a spec sync
+    # whose generators were never re-run.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+      - uses: https://github.com/astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          github-token: ""
+      - run: uv sync --all-groups
+      - run: uv run python scripts/check_generated.py
+
+  spec:
+    name: Spec coverage and conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+      - uses: https://github.com/astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          github-token: ""
+      - run: uv sync --all-groups
+      - run: uv run pytest tests/spec -q
+
+  test:
+    name: Test (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+      - uses: https://github.com/astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          github-token: ""
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --all-groups
+      # setup-uv no longer activates a venv; prove uv picked the matrix interpreter.
+      - run: uv run python -c "import sys; v = '.'.join(map(str, sys.version_info[:2])); print(v); assert v == '${{ matrix.python-version }}'"
+      - run: uv run pytest --cov --cov-report=term-missing --cov-fail-under=85
+
+  docs:
+    name: Docs build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+      - uses: https://github.com/astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          github-token: ""
+      - run: uv sync --all-groups
+      - run: uv run mkdocs build --strict
+
+  build:
+    name: Build distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+      - uses: https://github.com/astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          github-token: ""
+      - run: uv build
+      - run: uvx twine check dist/*
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    # Advisory: a new advisory against a dependency should be visible without
+    # blocking unrelated work.
+    continue-on-error: true
+    steps:
+      - uses: https://github.com/actions/checkout@v7
+      - uses: https://github.com/astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          github-token: ""
+      - run: uv sync --all-groups
+      - run: uvx pip-audit --strict
+
+  egress:
+    name: Egress
+    runs-on: ubuntu-latest
+    # Reports what this runner can reach and which tools it has; prints only HTTP
+    # status codes and tool names, and never fails the run.
+    continue-on-error: true
+    steps:
+      - run: |
+          printf 'github.com %s\n' "$(curl -s -o /dev/null -m 15 -w '%{http_code}' https://github.com || true)"
+          printf 'pypi.org %s\n' "$(curl -s -o /dev/null -m 15 -w '%{http_code}' https://pypi.org || true)"
+          printf 'files.pythonhosted.org %s\n' "$(curl -s -o /dev/null -m 15 -w '%{http_code}' https://files.pythonhosted.org || true)"
+          command -v node >/dev/null && echo "node yes" || echo "node no"
+          command -v git >/dev/null && echo "git yes" || echo "git no"
+          command -v uv >/dev/null && echo "uv yes" || echo "uv no"

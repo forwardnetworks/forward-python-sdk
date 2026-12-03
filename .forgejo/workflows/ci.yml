@@ -6,7 +6,7 @@ name: CI
 # directory. GitHub does not read it.
 #
 # Linux only: the macOS and Windows tests run on GitHub. The checks match
-# .github/workflows/ci.yml, and scripts/check_forge_ci.py keeps them matching.
+# .github/workflows/ci.yml; change both together.
 # Actions are named by full URL so the Forgejo instance's default action host
 # does not decide where they come from. setup-uv gets an empty github-token: its
 # default is the job token, which here is the forge's and is not for GitHub.

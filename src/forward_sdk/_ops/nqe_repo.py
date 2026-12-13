@@ -25,11 +25,22 @@ def list_queries(
     path: str | None = None,
     with_source: bool = False,
 ) -> RequestSpec:
-    """List queries in a repository, optionally including their source."""
+    """List queries in a repository, optionally including their source.
+
+    Forward lists a whole repository only at its current commit. At any other
+    commit ``path`` is required.
+    """
+    query = {"path": path, "with": "sourceCode" if with_source else None}
+    if (commit_id or HEAD) == HEAD:
+        return spec_for(
+            "getHeadRepositoryQueries", path_params={"repository": repository}, query=query
+        )
+    if path is None:
+        raise ValueError("path is required to list queries at a commit other than head")
     return spec_for(
         "getRepositoryQueries",
-        path_params={"repository": repository, "commitId": commit_id or HEAD},
-        query={"path": path, "with": "sourceCode" if with_source else None},
+        path_params={"repository": repository, "commitId": commit_id},
+        query=query,
     )
 
 
@@ -101,27 +112,6 @@ def commit(
         query={"dryRun": dry_run or None, "snapshotId": snapshot_id},
         json=payload,
         idempotent=dry_run,
-    )
-
-
-@op("startReachabilityJob")
-def start_reachability(*, network_id: str, snapshot_id: str) -> RequestSpec:
-    return spec_for(
-        "startReachabilityJob",
-        path_params={"networkId": network_id, "snapshotId": snapshot_id},
-        idempotent=True,
-    )
-
-
-@op("getReachabilityJob")
-def reachability_status(*, network_id: str, snapshot_id: str, job_key: str) -> RequestSpec:
-    return spec_for(
-        "getReachabilityJob",
-        path_params={
-            "networkId": network_id,
-            "snapshotId": snapshot_id,
-            "jobKey": job_key,
-        },
     )
 
 

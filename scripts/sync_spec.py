@@ -7,7 +7,7 @@ description here and regenerates the models and the operation table from it.
 
 Usage::
 
-    uv run python scripts/sync_spec.py --fwd-root ~/src/fwd
+    uv run python scripts/sync_spec.py --fwd-root ~/src/fwd --release 26.12.0-02
 
 The printed operation diff is the starting point for a changelog entry: it lists
 exactly which operations a Forward release added, removed or deprecated.
@@ -44,30 +44,6 @@ def git(root: Path, *args: str) -> str:
         ["git", "-C", str(root), *args], capture_output=True, text=True, check=False
     )
     return result.stdout.strip() if result.returncode == 0 else ""
-
-
-#: A Forward release version looks like "26.4.1". Anything else -- a snapshot
-#: build, an internal branch tag -- is not a version anyone outside Forward can
-#: interpret, and internal build names do not belong in a published artifact.
-RELEASE_VERSION = re.compile(r"^\d+\.\d+(\.\d+)?([.-]\w+)?$")
-
-UNRELEASED = "unreleased"
-
-
-def _release_version(root: Path) -> str:
-    """The Forward release this description came from, if it is identifiable.
-
-    Pass ``--api-version`` when building from a checkout that is not on a
-    release tag; otherwise the version is recorded as unreleased rather than
-    guessed from an internal build name.
-    """
-    for candidate in (
-        git(root, "describe", "--tags", "--abbrev=0", "--match", "[0-9]*"),
-        git(root, "describe", "--tags", "--abbrev=0"),
-    ):
-        if candidate and RELEASE_VERSION.match(candidate):
-            return candidate
-    return UNRELEASED
 
 
 def operation_summary(doc: dict[str, Any]) -> dict[str, str]:
@@ -115,6 +91,22 @@ def main(argv: list[str] | None = None) -> int:
         help="checkout of the Forward monorepo",
     )
     parser.add_argument(
+        "--release",
+        required=True,
+        help="the Forward release the description comes from, e.g. 26.12.0-02",
+    )
+    parser.add_argument(
+        "--joined",
+        type=Path,
+        default=None,
+        help="the joined description, if it is not in the checkout",
+    )
+    parser.add_argument(
+        "--fwd-commit",
+        default=None,
+        help="the release's fwd commit, if the checkout is not at it",
+    )
+    parser.add_argument(
         "--api-version",
         default=None,
         help="value to substitute for the spec's ${apiVersion} placeholder",
@@ -122,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--skip-generators", action="store_true", help="vendor the spec only")
     args = parser.parse_args(argv)
 
-    source = args.fwd_root / JOINED
+    source = args.joined or args.fwd_root / JOINED
     if not source.exists():
         raise SystemExit(
             f"{source} not found. Build it in the Forward checkout first:\n"
@@ -134,8 +126,11 @@ def main(argv: list[str] | None = None) -> int:
         previous = operation_summary(yaml.safe_load(VENDORED.read_text(encoding="utf-8")))
 
     text = source.read_text(encoding="utf-8")
-    commit = git(args.fwd_root, "rev-parse", "HEAD")
-    api_version = args.api_version or _release_version(args.fwd_root)
+    commit = args.fwd_commit or git(args.fwd_root, "rev-parse", "HEAD")
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise SystemExit(f"not a full fwd commit: {commit!r}; pass --fwd-commit")
+    api_version = args.api_version or args.release.split("-")[0]
+    source_sha256 = hashlib.sha256(source.read_bytes()).hexdigest()
 
     # The upstream description carries a build-time placeholder; a literal
     # "${apiVersion}" makes the document invalid for strict validators.
@@ -146,7 +141,9 @@ def main(argv: list[str] | None = None) -> int:
     SOURCE_METADATA.write_text(
         json.dumps(
             {
+                "release": args.release,
                 "fwd_commit": commit,
+                "source_sha256": source_sha256,
                 "api_version": api_version,
                 "openapi": doc.get("openapi"),
                 "synced_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

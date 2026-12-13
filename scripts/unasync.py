@@ -83,7 +83,6 @@ SUBSTITUTIONS: tuple[tuple[str, str], ...] = (
     (r"\bAsyncNqeExecution\b", "NqeExecution"),
     (r"\bAsyncAiConversation\b", "AiConversation"),
     (r"\bAsyncSnapshotJob\b", "SnapshotJob"),
-    (r"\bAsyncReachabilityJob\b", "ReachabilityJob"),
     (r"\bAsyncChangeSetHandle\b", "ChangeSetHandle"),
     (r"\bAsyncUserEventsService\b", "UserEventsService"),
     (r"\bAsyncTapiNetworkContainersService\b", "TapiNetworkContainersService"),

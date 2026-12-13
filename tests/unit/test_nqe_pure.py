@@ -12,7 +12,7 @@ from forward_sdk.errors import (
     ForwardPaginationError,
     ForwardTimeoutError,
 )
-from forward_sdk.models import Network, Vendor
+from forward_sdk.models import Network, Vendor, Vendor1
 from forward_sdk.nqe import PageGuards, PageTracker, QueryRef, sanitize_commit_id
 from forward_sdk.nqe.enums import NQE_ENUMS
 from forward_sdk.nqe.enums import members as nqe_members
@@ -287,7 +287,8 @@ class TestWhereBuilders:
         helper's docstring points at the NQE reference instead. This test
         records the divergence rather than asserting it away.
         """
-        members = {e.value for e in Vendor}
+        # Vendor1 is the enum a device's `vendor` has; Vendor is a missing device's.
+        members = {e.value for e in Vendor1}
         assert {"MICROSOFT", "GD", "IBM"} <= members, "REST-only names still present"
         assert not ({"AZURE", "GENERAL_DYNAMICS"} & members), (
             "the SDK enum has gained an NQE-only name; re-check the guidance"
@@ -451,7 +452,7 @@ class TestLibraryTypesSerialize:
     def test_both_kinds_answer_to_the_same_method_name(self) -> None:
         """The point of the name: a caller should not have to know the kind."""
         assert hasattr(RepositoryQuery(query_id="q", path="/A"), "to_api")
-        assert hasattr(Network(id="n", name="p", org_id="7"), "to_api")
+        assert hasattr(Network(id="n", name="p", org_id="7", creator="c", creator_id="1"), "to_api")
 
 
 class TestNoBuilderEmitsAnEmptyListLiteral:

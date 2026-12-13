@@ -1,8 +1,10 @@
 {
-  "fwd_commit": "6aa8ff0c29bac70bdec47274802b126316b47d4d",
-  "api_version": "unreleased",
+  "release": "26.12.0-02",
+  "fwd_commit": "f67e25753267405408e69b2c66a57a87c523982d",
+  "source_sha256": "4845218e84a5819b78a5d5f38c1cb448c545df76b52c781989aaea9022e6d83b",
+  "api_version": "26.12.0",
   "openapi": "3.2.0",
-  "synced_at": "2026-09-11T17:02:37Z",
-  "sha256": "390fe91b70888abf959b4e7a9819c42f3b6c01dca5e58a9cfd442b3f1a4a4c4f",
-  "operations": 208
+  "synced_at": "2026-12-12T22:21:03Z",
+  "sha256": "a492d3de3287f7d1e92ff030b1172c6b7d257a76c656ba1f4303c7bc797f174c",
+  "operations": 252
 }

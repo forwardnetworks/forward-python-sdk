@@ -38,6 +38,9 @@ PROCESSED = {
     "state": "PROCESSED",
     "createdAt": "2026-01-02T00:00:00Z",
     "processedAt": "2026-01-02T01:00:00Z",
+    "isDraft": False,
+    "processingTrigger": "COLLECTION",
+    "advancedReachabilityState": "UNPROCESSED",
 }
 
 
@@ -70,7 +73,7 @@ def load(name: str) -> ModuleType:
 
 
 def network(network_id: str, name: str) -> dict[str, str]:
-    return {"id": network_id, "name": name, "orgId": "1"}
+    return {"id": network_id, "name": name, "orgId": "1", "creator": "admin", "creatorId": "1"}
 
 
 def background_query(request: httpx.Request, key: str, rows: list[Any]) -> httpx.Response:
@@ -166,7 +169,8 @@ def test_device_inventory_writes_every_page_to_the_csv(
         "osVersion": "17.1",
     }
     first = [{"name": f"sw{n}", **full} for n in range(500)]
-    forward.add("GET", DEVICES, json_response(first), json_response([{"name": "last"}]))
+    bare = {"name": "last", "type": "UNKNOWN", "vendor": "UNKNOWN", "platform": "unknown"}
+    forward.add("GET", DEVICES, json_response(first), json_response([bare]))
     destination = tmp_path / "inventory.csv"
 
     load("device_inventory").main(str(destination))
@@ -177,7 +181,7 @@ def test_device_inventory_writes_every_page_to_the_csv(
     assert len(table) == 502
     assert table[1] == ["sw0", "SWITCH", "CISCO", "C9300", "cisco_ios_xe", "17.1"]
     # An attribute Forward did not send is an empty cell, not the word "None".
-    assert table[-1] == ["last", "", "", "", "", ""]
+    assert table[-1] == ["last", "UNKNOWN", "UNKNOWN", "", "unknown", ""]
     assert [forward.query_for(i)["limit"] for i in range(2)] == [["500"], ["500"]]
     assert forward.query_for(1)["skip"] == ["500"]
     assert f"wrote 501 devices to {destination}" in capsys.readouterr().out

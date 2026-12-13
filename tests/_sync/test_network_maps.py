@@ -55,14 +55,14 @@ class TestListing:
         with make_client(recorder) as client:
             listing = client.network_maps.get_network_maps()
 
-        first, second = listing.maps
-        assert (first.id, first.name, first.pinned, first.created_by) == (
+        first, second = listing["maps"]
+        assert (first["id"], first["name"], first["pinned"], first["createdBy"]) == (
             "0",
             "Branch A",
             True,
             "me@example.com",
         )
-        assert second.pinned is None and second.created_by is None
+        assert "pinned" not in second and "createdBy" not in second
 
     def test_directories_are_a_flat_list_root_first(self, recorder: Recorder) -> None:
         recorder.add(
@@ -80,9 +80,9 @@ class TestListing:
         with make_client(recorder) as client:
             result = client.network_maps.get_network_map_directories()
 
-        assert [d.path for d in result.directories] == ["/", "/Branch"]
-        assert result.directories[1].map_ids == ["0"]
-        assert result.directories[0].created_by is None
+        assert [d["path"] for d in result["directories"]] == ["/", "/Branch"]
+        assert result["directories"][1]["mapIds"] == ["0"]
+        assert "createdBy" not in result["directories"][0]
 
 
 class TestOneMap:
@@ -95,6 +95,11 @@ class TestOneMap:
                     "id": "0",
                     "name": "Branch A",
                     "directory": "/Branch",
+                    "annotations": [],
+                    "deviceDefaults": {},
+                    "interfaceDefaults": {},
+                    "interfaceSettings": [],
+                    "linkAppearanceRules": [],
                     "devices": [{"name": "sw1", "x": 1.5, "y": 2.0}],
                     "deviceSettings": [{"name": "sw1", "x": 0.0, "y": 40.0, "showName": True}],
                     "bgpSettings": {"enabled": False},
@@ -183,13 +188,13 @@ class TestLinkAppearanceRules:
             json_response({"linkAppearanceRules": [self.RULE]}),
         )
         with make_client(recorder) as client:
-            rules = client.network_maps.get_network_map_link_appearance_rules(map_id="0")
+            rules = client.network_maps.get_link_appearance_rules(map_id="0")
 
-        assert rules.link_appearance_rules[0].selector.peering_type == "EBGP"
+        assert rules["linkAppearanceRules"][0]["selector"]["peeringType"] == "EBGP"
 
     def test_one_rule(self, recorder: Recorder) -> None:
         recorder.add("GET", f"{MAPS}/0/link-appearance-rules/3", json_response(self.RULE))
         with make_client(recorder) as client:
-            rule = client.network_maps.get_network_map_link_appearance_rule(map_id="0", rule_id="3")
+            rule = client.network_maps.get_link_appearance_rule(map_id="0", rule_id="3")
 
         assert rule.id == "3" and rule.stroke_style == "DASHED"

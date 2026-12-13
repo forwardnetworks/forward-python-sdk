@@ -371,23 +371,6 @@ class SnapshotDiffDetailsService(Service):
         )
         return models.DeviceArpDiff.model_validate(payload or {})
 
-    def get_device_diffs(
-        self,
-        *,
-        before_snapshot_id: str,
-        after_snapshot_id: str,
-    ) -> list[models.DeviceDiffEntry]:
-        """Devices added or removed.
-
-        Unpublished: not part of Forward's documented API.
-        """
-        payload = self._send_json(
-            ops.BUILDERS["getDeviceDiffs"](
-                before_snapshot_id=before_snapshot_id, after_snapshot_id=after_snapshot_id
-            )
-        )
-        return [models.DeviceDiffEntry.model_validate(row) for row in payload or []]
-
     def get_device_interface_diffs(
         self,
         *,
@@ -685,6 +668,23 @@ class SnapshotDiffDetailsService(Service):
             )
         )
         return payload
+
+    def get_snapshot_device_diffs(
+        self,
+        *,
+        before_snapshot_id: str,
+        after_snapshot_id: str,
+    ) -> list[models.SnapshotDeviceDiffEntry]:
+        """Devices added or removed.
+
+        Unpublished: not part of Forward's documented API.
+        """
+        payload = self._send_json(
+            ops.BUILDERS["getSnapshotDeviceDiffs"](
+                before_snapshot_id=before_snapshot_id, after_snapshot_id=after_snapshot_id
+            )
+        )
+        return [models.SnapshotDeviceDiffEntry.model_validate(row) for row in payload or []]
 
     def get_topology_diffs(
         self,

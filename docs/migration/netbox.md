@@ -13,7 +13,7 @@ successor, and the plugin can become a thin adapter over it.
 | `get_latest_processed_snapshot(_id)()` | `client.snapshots.latest_processed(_id)()` |
 | `get_latest_collected_snapshot_id()` | `client.snapshots.latest_collected_id()` |
 | `get_snapshot_metrics()` | `client.snapshots.metrics()` |
-| `trigger_snapshot_reachability()` | `client.snapshots.start_reachability_job()` |
+| `trigger_snapshot_reachability()` | `client.snapshots.compute_advanced_reachability()` |
 | `run_nqe_query(..., fetch_all=True)` | `client.nqe.query(...)` |
 | `run_nqe_query(..., fetch_all=False)` | `client.nqe.run(...)` |
 | `run_nqe_diff()` | `client.nqe.diff()` |

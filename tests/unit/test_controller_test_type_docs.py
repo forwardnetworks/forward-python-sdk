@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from forward_sdk._async.services._generated.collection_sources import (
-    AsyncCollectionSourcesService as AsyncService,
+from forward_sdk._async.services._generated.controller_managed_setups import (
+    AsyncControllerManagedSetupsService as AsyncService,
 )
 from forward_sdk._generated.operations import OPERATIONS
-from forward_sdk._sync.services._generated.collection_sources import (
-    CollectionSourcesService as SyncService,
+from forward_sdk._sync.services._generated.controller_managed_setups import (
+    ControllerManagedSetupsService as SyncService,
 )
 
 #: ``ControllerDeviceType`` as Forward 26.11.2 publishes it.

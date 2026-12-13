@@ -81,7 +81,7 @@ def test_one_member_of_a_controller_managed_setup_can_be_removed(method: str, ki
     path = f"/api/networks/101/controller-managed-setups/aci-1/{kind}/apic-2"
     recorder = Recorder().add("DELETE", path, httpx.Response(204))
     with make_client(recorder) as client:
-        getattr(client.collection_sources, method)(setup_name="aci-1", name="apic-2")
+        getattr(client.controller_managed_setups, method)(setup_name="aci-1", name="apic-2")
 
     assert recorder.requests[-1].method == "DELETE"
     assert recorder.requests[-1].url.path == path

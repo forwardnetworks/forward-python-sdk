@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from forward_sdk._generated._base import OpenEnum
+from enum import Enum, IntEnum
 from typing import Annotated, Any, Literal
 from pydantic import AnyUrl, AwareDatetime, ConfigDict, Field, RootModel
 from forward_sdk._generated._base import ForwardModel
@@ -66,14 +67,14 @@ class AccessControlGroupRequest(ForwardModel):
     """
 
 
-class DiffType(OpenEnum):
+class DiffType1(OpenEnum):
     added = "ADDED"
     deleted = "DELETED"
     modified = "MODIFIED"
     unchanged = "UNCHANGED"
 
 
-class Action(OpenEnum):
+class Action1(OpenEnum):
     """
     the action taken by the ACL function
     """
@@ -96,15 +97,15 @@ class AclFunction(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    action: Action | None = None
+    action: Action1
     """
     the action taken by the ACL function
     """
-    context: Context | None = None
+    context: Context
     """
     the context in which the ACL function is applied
     """
-    name: str | None = None
+    name: str
     """
     the name of the ACL that is applied to traffic
     """
@@ -220,6 +221,33 @@ class AdvancedReachabilityState(OpenEnum):
     failed = "FAILED"
     canceled = "CANCELED"
     timed_out = "TIMED_OUT"
+
+
+class AggregateInterfaceProps(ForwardModel):
+    """
+    Properties of aggregate (port channel) interfaces. Absent on other interfaces.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    configured_member_ports: Annotated[
+        list[str] | None,
+        Field(
+            alias="configuredMemberPorts", examples=[["Ethernet1/1", "Ethernet1/2", "Ethernet1/3"]]
+        ),
+    ] = None
+    """
+    All configured members of an aggregate interface, including the active ones in `"memberPorts"`. Absent if the
+    interface isn’t an aggregate.
+    """
+    member_ports: Annotated[
+        list[str] | None, Field(alias="memberPorts", examples=[["Ethernet1/1", "Ethernet1/2"]])
+    ] = None
+    """
+    The active members of an aggregate interface. Absent if the interface isn’t an aggregate.
+    """
 
 
 class Status(OpenEnum):
@@ -601,9 +629,9 @@ class ApiVersion(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    build: Annotated[str | None, Field(examples=["ee9b380"])] = None
-    release: Annotated[str | None, Field(examples=["21.50.1-03"])] = None
-    version: Annotated[str | None, Field(examples=["21.50.1"])] = None
+    build: Annotated[str, Field(examples=["ee9b380"])]
+    release: Annotated[str, Field(examples=["21.50.1-03"])]
+    version: Annotated[str, Field(examples=["21.50.1"])]
 
 
 class Attribution(ForwardModel):
@@ -612,7 +640,7 @@ class Attribution(ForwardModel):
         populate_by_name=True,
     )
     created_at: Annotated[
-        str | None, Field(alias="createdAt", examples=["2021-12-29T16:30:45.111Z"])
+        AwareDatetime | None, Field(alias="createdAt", examples=["2021-12-29T16:30:45.111Z"])
     ] = None
     """
     When this entity was created, if known.
@@ -628,7 +656,7 @@ class Attribution(ForwardModel):
     exist since an administrator can delete accounts.
     """
     updated_at: Annotated[
-        str | None, Field(alias="updatedAt", examples=["2024-10-27T21:44:51.345Z"])
+        AwareDatetime | None, Field(alias="updatedAt", examples=["2024-10-27T21:44:51.345Z"])
     ] = None
     """
     When this entity was most recently updated, if known.
@@ -713,6 +741,17 @@ class AwsExternalId(ForwardModel):
     external_id: Annotated[str | None, Field(alias="externalId")] = None
 
 
+class BasicTableValue(ForwardModel):
+    """
+    A JSON string, number, boolean, or `null`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+
+
 class BetweenColumnFilter(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
@@ -746,7 +785,7 @@ class Origin(OpenEnum):
     default_originate = "DEFAULT_ORIGINATE"
 
 
-class Type5(OpenEnum):
+class Type13(OpenEnum):
     """
     Defaults to EBGP.
     """
@@ -772,7 +811,7 @@ class BgpAdvertisement(ForwardModel):
     next_hop: Annotated[str | None, Field(alias="nextHop")] = None
     origin: Origin | None = None
     prefix: str
-    type: Type5 | None = None
+    type: Type13 | None = None
     """
     Defaults to EBGP.
     """
@@ -839,7 +878,32 @@ class BgpCollectionRequirements(ForwardModel):
     requirements: list[BgpCollectionRequirement] | None = None
 
 
-class Type6(OpenEnum):
+class PeeringType(OpenEnum):
+    """
+    The kind of BGP peering to match: `INTERNAL` for iBGP or `EXTERNAL` for eBGP.
+    """
+
+    internal = "INTERNAL"
+    external = "EXTERNAL"
+
+
+class BgpLinkAppearanceSelector(ForwardModel):
+    """
+    Matches the BGP peerings of the given `peeringType`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    peering_type: Annotated[PeeringType, Field(alias="peeringType", examples=["EXTERNAL"])]
+    """
+    The kind of BGP peering to match: `INTERNAL` for iBGP or `EXTERNAL` for eBGP.
+    """
+    type: Literal["BGP"]
+
+
+class Type5(OpenEnum):
     device_filter = "DeviceFilter"
     device_alias_filter = "DeviceAliasFilter"
 
@@ -921,7 +985,7 @@ class ChangeSetPatch(ForwardModel):
     tags: list[str] | None = None
 
 
-class Action1(OpenEnum):
+class Action4(OpenEnum):
     add = "ADD"
     remove = "REMOVE"
     remove_all = "REMOVE_ALL"
@@ -932,7 +996,7 @@ class Tags(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    action: Action1 | None = None
+    action: Action4 | None = None
     names: list[str] | None = None
 
 
@@ -951,6 +1015,12 @@ class ChangeSetsTagUpdate(ForwardModel):
     )
     change_set_ids: Annotated[list[str], Field(alias="changeSetIds")]
     update: Update
+
+
+class ChangeType(OpenEnum):
+    added = "ADDED"
+    modified = "MODIFIED"
+    removed = "REMOVED"
 
 
 class CheckType(OpenEnum):
@@ -978,7 +1048,7 @@ class CheckPriority(OpenEnum):
     high = "HIGH"
 
 
-class DiffType2(OpenEnum):
+class DiffType(OpenEnum):
     added = "ADDED"
     deleted = "DELETED"
     modified = "MODIFIED"
@@ -996,7 +1066,7 @@ class CheckStatus(OpenEnum):
     requires_additional_snapshot_processing = "REQUIRES_ADDITIONAL_SNAPSHOT_PROCESSING"
 
 
-class CheckType6(OpenEnum):
+class CheckType1(OpenEnum):
     isolation = "Isolation"
     reachability = "Reachability"
     existential = "Existential"
@@ -1005,7 +1075,7 @@ class CheckType6(OpenEnum):
     nqe = "NQE"
 
 
-class BgpAndBmpFailureHandling(OpenEnum):
+class BgpAndBmpFailureHandling1(OpenEnum):
     """
     How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`.
     """
@@ -1017,9 +1087,9 @@ class BgpAndBmpFailureHandling(OpenEnum):
     continue_without_bgp_data = "CONTINUE_WITHOUT_BGP_DATA"
 
 
-class BgpPeerType(OpenEnum):
+class BgpPeerType1(OpenEnum):
     """
-    The BGP peer types from which to collect routes. Honored only if `collectedBgpAdvertisements` is true.
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
     Defaults to `BOTH`.
     """
 
@@ -1028,9 +1098,9 @@ class BgpPeerType(OpenEnum):
     ibgp = "IBGP"
 
 
-class BgpTableType(OpenEnum):
+class BgpTableType1(OpenEnum):
     """
-    The BGP route types to collect. Honored only if `collectedBgpAdvertisements` is true. Defaults
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults
     to `BOTH`.
     """
 
@@ -1039,7 +1109,7 @@ class BgpTableType(OpenEnum):
     adj_rib_out = "ADJ_RIB_OUT"
 
 
-class BgpAndBmpFailureHandling1(OpenEnum):
+class BgpAndBmpFailureHandling(OpenEnum):
     """
     How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`. Use `null` to clear. Omit to leave
     the property alone.
@@ -1052,9 +1122,9 @@ class BgpAndBmpFailureHandling1(OpenEnum):
     continue_without_bgp_data = "CONTINUE_WITHOUT_BGP_DATA"
 
 
-class BgpPeerType1(OpenEnum):
+class BgpPeerType(OpenEnum):
     """
-    The BGP peer types from which to collect routes. Honored only if `collectedBgpAdvertisements` is true.
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
     Defaults to `BOTH`. Use `null` to clear. Omit to leave the property alone.
     """
 
@@ -1063,9 +1133,9 @@ class BgpPeerType1(OpenEnum):
     ibgp = "IBGP"
 
 
-class BgpTableType1(OpenEnum):
+class BgpTableType(OpenEnum):
     """
-    The BGP route types to collect. Honored only if `collectedBgpAdvertisements` is true. Defaults to `BOTH`.
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults to `BOTH`.
     Use `null` to clear. Omit to leave the property alone.
     """
 
@@ -1238,7 +1308,7 @@ class CliCredentialUpdate(ForwardModel):
     """
 
 
-class Protocol(OpenEnum):
+class Protocol1(OpenEnum):
     """
     The collection protocol to use. Defaults to SSH.
     """
@@ -1298,7 +1368,7 @@ class CliNetworkEndpoint(Attribution):
     """
     ID of the endpoint profile to use. Auto-detected during connectivity testing if unspecified.
     """
-    protocol: Annotated[Protocol | None, Field(examples=["SSH"])] = None
+    protocol: Annotated[Protocol1 | None, Field(examples=["SSH"])] = None
     """
     The collection protocol to use. Defaults to SSH.
     """
@@ -1309,7 +1379,7 @@ class CliNetworkEndpoint(Attribution):
     """
 
 
-class Protocol1(OpenEnum):
+class Protocol(OpenEnum):
     """
     The collection protocol to use. Defaults to SSH. Use `null` to clear. Omit to leave this
     property alone.
@@ -1380,14 +1450,19 @@ class CliNetworkEndpointPatch(ForwardModel):
     ID of the endpoint profile to use. Auto-detected during connectivity testing if unspecified. Use `null` to
     clear. Omit to leave this property alone.
     """
-    protocol: Annotated[Protocol1 | None, Field(examples=["SSH"])] = None
+    protocol: Annotated[Protocol | None, Field(examples=["SSH"])] = None
     """
     The collection protocol to use. Defaults to SSH. Use `null` to clear. Omit to leave this
     property alone.
     """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the endpoint, replacing its existing tags. Tags not yet present in the network are created. `[]`
+    removes all the endpoint’s tags. Omit to leave this property alone. `null` isn’t allowed.
+    """
 
 
-class Type8(OpenEnum):
+class Type15(OpenEnum):
     aws = "AWS"
     azure = "AZURE"
     gcp = "GCP"
@@ -1395,7 +1470,7 @@ class Type8(OpenEnum):
     alkira = "ALKIRA"
 
 
-class Type9(OpenEnum):
+class Type14(OpenEnum):
     aws = "AWS"
     azure = "AZURE"
     gcp = "GCP"
@@ -1412,7 +1487,7 @@ class CloudAccountConnectivityTest(ForwardModel):
         populate_by_name=True,
     )
     regions: list[str] | None = None
-    type: Type9 | None = None
+    type: Type14 | None = None
 
 
 class CloudAccountCredential(ForwardModel):
@@ -1424,7 +1499,7 @@ class CloudAccountCredential(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    type: Type9
+    type: Type14
 
 
 class CloudAccountDiscovery(ForwardModel):
@@ -1436,7 +1511,7 @@ class CloudAccountDiscovery(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    type: Type9
+    type: Type14
 
 
 class CloudConnectivityTest(ForwardModel):
@@ -1449,7 +1524,7 @@ class CloudConnectivityTest(ForwardModel):
         populate_by_name=True,
     )
     id: str
-    type: Type8
+    type: Type15
 
 
 class CloudDiscoveryResult(ForwardModel):
@@ -1468,7 +1543,7 @@ class CloudDiscoveryResult(ForwardModel):
     roles: list[str] | None = None
 
 
-class Type14(OpenEnum):
+class Type16(OpenEnum):
     aws = "AWS"
     azure = "AZURE"
     gcp = "GCP"
@@ -1484,7 +1559,7 @@ class CloudExistingAccountDiscovery(ForwardModel):
         populate_by_name=True,
     )
     project_ids: Annotated[list[str] | None, Field(alias="projectIds")] = None
-    type: Type14 | None = None
+    type: Type16 | None = None
 
 
 class CloudObjectFile(ForwardModel):
@@ -1664,7 +1739,7 @@ class CollectorBinding(ForwardModel):
     """
 
 
-class Type15(OpenEnum):
+class Type17(OpenEnum):
     high_cpu = "HIGH_CPU"
     low_memory = "LOW_MEMORY"
     low_disk = "LOW_DISK"
@@ -1680,10 +1755,10 @@ class CollectorHealthIssue(ForwardModel):
     Absent while the issue is ongoing.
     """
     start_time: Annotated[str | None, Field(alias="startTime")] = None
-    type: Type15 | None = None
+    type: Type17 | None = None
 
 
-class Status2(OpenEnum):
+class Status3(OpenEnum):
     healthy = "HEALTHY"
     unhealthy = "UNHEALTHY"
     unknown = "UNKNOWN"
@@ -1695,20 +1770,10 @@ class CollectorHealthSummary(ForwardModel):
         populate_by_name=True,
     )
     issues: list[CollectorHealthIssue] | None = None
-    status: Status2 | None = None
+    status: Status3 | None = None
 
 
-class CollectorStatus(OpenEnum):
-    offline = "OFFLINE"
-    idle = "IDLE"
-    testing = "TESTING"
-    collecting = "COLLECTING"
-    collection_queued = "COLLECTION_QUEUED"
-    discovering = "DISCOVERING"
-    updating = "UPDATING"
-
-
-class Status3(OpenEnum):
+class Status2(OpenEnum):
     """
     The current status of the task.
     """
@@ -1738,7 +1803,7 @@ class CollectorTask(ForwardModel):
     The ID of the user who canceled this task, if the `status` is CANCELED.
     """
     created_at: Annotated[
-        str | None, Field(alias="createdAt", examples=["2024-10-27T16:30:45.111Z"])
+        AwareDatetime | None, Field(alias="createdAt", examples=["2024-10-27T16:30:45.111Z"])
     ] = None
     """
     When this entity was created, if known.
@@ -1754,12 +1819,12 @@ class CollectorTask(ForwardModel):
     exist since an administrator can delete accounts.
     """
     finished_at: Annotated[
-        str | None, Field(alias="finishedAt", examples=["2024-10-28T00:41:31.123Z"])
+        AwareDatetime | None, Field(alias="finishedAt", examples=["2024-10-28T00:41:31.123Z"])
     ] = None
     """
     When this task finished. Absent if the task hasn’t finished yet.
     """
-    id: Annotated[str | None, Field(examples=["P1234"])] = None
+    id: Annotated[str, Field(examples=["P1234"])]
     """
     System-assigned identifier of this task.
     """
@@ -1776,16 +1841,16 @@ class CollectorTask(ForwardModel):
     An optional user-provided note about the task.
     """
     started_at: Annotated[
-        str | None, Field(alias="startedAt", examples=["2024-10-27T21:44:51.345Z"])
+        AwareDatetime | None, Field(alias="startedAt", examples=["2024-10-27T21:44:51.345Z"])
     ] = None
     """
     When this task started. Absent if the task hasn’t started yet.
     """
-    status: Annotated[Status3 | None, Field(examples=["SUCCEEDED"])] = None
+    status: Annotated[Status2, Field(examples=["SUCCEEDED"])]
     """
     The current status of the task.
     """
-    type: Annotated[str | None, Field(examples=["NETWORK_COLLECTION"])] = None
+    type: Annotated[str, Field(examples=["NETWORK_COLLECTION"])]
     """
     The type of the task
     """
@@ -1868,9 +1933,10 @@ class CollectorWithStatus(ForwardModel):
 class Operator(OpenEnum):
     default = "DEFAULT"
     is_between = "IS_BETWEEN"
+    equals_any = "EQUALS_ANY"
 
 
-class ColumnFilter2(BetweenColumnFilter):
+class ColumnFilter1(BetweenColumnFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -1999,6 +2065,7 @@ class ConnectionType(OpenEnum):
 
 
 class ConnectivityTestError(OpenEnum):
+    secret_store_fetch_failed = "SECRET_STORE_FETCH_FAILED"
     ping_failed = "PING_FAILED"
     port_reachability_failed = "PORT_REACHABILITY_FAILED"
     unsupported_ssh_protocol = "UNSUPPORTED_SSH_PROTOCOL"
@@ -2072,7 +2139,127 @@ class ConnectivityTestError(OpenEnum):
     other = "OTHER"
 
 
-class Type16(OpenEnum):
+class ControllerAndManagedDeviceSelection(ForwardModel):
+    """
+    Selects controllers and managed devices by device name or by setup name. Specify exactly one of `names` and
+    `setupNames`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    names: Annotated[list[str] | None, Field(examples=[["apic1", "leaf-101"]])] = None
+    """
+    The names of the controllers and managed devices to select.
+    """
+    setup_names: Annotated[
+        list[str] | None, Field(alias="setupNames", examples=[["my-aci-fabric"]])
+    ] = None
+    """
+    The names of the setups whose controllers and managed devices to select.
+    """
+
+
+class ControllerDeviceType(OpenEnum):
+    field_128t_conductor = "128t_conductor"
+    cisco_apic_api = "cisco_apic_api"
+    silver_peak_orchestrator_api = "silver_peak_orchestrator_api"
+    prisma_sdwan_unified_api = "prisma_sdwan_unified_api"
+    cisco_sdwan_vsmart_ssh = "cisco_sdwan_vsmart_ssh"
+    versa_director_api = "versa_director_api"
+
+
+class ControllerManagedDeviceType(OpenEnum):
+    field_128t_router = "128t_router"
+    cisco_ios_xe_ssh = "cisco_ios_xe_ssh"
+    cisco_ios_xe_telnet = "cisco_ios_xe_telnet"
+    cisco_nxos_aci_ssh = "cisco_nxos_aci_ssh"
+    cisco_ndo_api = "cisco_ndo_api"
+    silver_peak_edgeconnect_ssh = "silver_peak_edgeconnect_ssh"
+    prisma_sdwan_ssh = "prisma_sdwan_ssh"
+    cisco_sdwan_ssh = "cisco_sdwan_ssh"
+    versa_flexvnf_ssh = "versa_flexvnf_ssh"
+    versa_switch_ssh = "versa_switch_ssh"
+
+
+class ControllerManagedDevicesUpdate(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    collect: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to collect from the device. Use `null` to clear. Omit to leave alone.
+    """
+    enable_snmp_collection: Annotated[
+        bool | None, Field(alias="enableSnmpCollection", examples=[False])
+    ] = None
+    """
+    Whether to collect performance data (counters) via SNMP. Use `null` to clear. Omit to leave alone.
+    """
+    note: str | None = None
+    """
+    An optional description or note about the device. Use `null` to clear. Omit to leave alone.
+    """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to every selected device, replacing its existing tags. Tags not yet present in the network are
+    created. `[]` removes all the devices’ tags. Omit to leave alone. `null` isn’t allowed.
+    """
+
+
+class ControllerManagedSetupConnectivityTestRequest(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId", examples=["L-3"])] = (
+        None
+    )
+    """
+    The `id` of a CliCredential of type `LOGIN`. Auto-associated if unspecified.
+    """
+    collector_id: Annotated[str | None, Field(alias="collectorId")] = None
+    """
+    The `id` of the Collector to run the test on. Omit to use the network’s default Collector.
+    """
+    concurrency: Annotated[int | None, Field(ge=1)] = 32
+    """
+    How many managed devices the Collector checks at once for a reachable management IP, for controllers that report
+    more than one IP per device. Capped by the Collector’s and jump server’s concurrency limits.
+    """
+    host: Annotated[str, Field(examples=["10.121.7.13"])]
+    """
+    IP address or hostname of the controller.
+    """
+    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId", examples=["H-2"])] = (
+        None
+    )
+    """
+    The `id` of an HttpCredential of type `LOGIN` or `API_KEY`. Auto-associated if unspecified.
+    """
+    id: Annotated[str, Field(examples=["test-apic1"])]
+    """
+    A caller-chosen identifier for this test. It stands in for the device name, since the controller hasn’t been saved
+    yet.
+    """
+    jump_server_id: Annotated[str | None, Field(alias="jumpServerId", examples=["J-0"])] = None
+    """
+    The `id` of a jump server to reach the controller through, if one is needed.
+    """
+    type: Annotated[ControllerDeviceType | None, Field(examples=["cisco_apic_api"])] = None
+    """
+    The controller’s type. Auto-detected if unspecified.
+    """
+
+
+class ControllerManagedSetupType(OpenEnum):
+    cisco_aci = "CISCO_ACI"
+    sd_wan = "SD_WAN"
+
+
+class Type26(OpenEnum):
     unknown = "UNKNOWN"
     inferred_host = "INFERRED_HOST"
     edge_node = "EDGE_NODE"
@@ -2090,7 +2277,7 @@ class CoveredTopologyHostGroup(ForwardModel):
     """
     Absent for an inferred host.
     """
-    type: Type16
+    type: Type26
 
 
 class CoveredTopologyNode(ForwardModel):
@@ -2124,18 +2311,17 @@ class CreateWorkspaceNetworkRequest(ForwardModel):
         ),
     ] = None
     """
-    Names of the cloud accounts
-    [AWS](https://docs.fwd.app/latest/application/sources/configure-collection/cloud/aws-setup/),
+    Names of the cloud accounts [AWS](https://docs.fwd.app/latest/application/sources/configure-collection/cloud/aws-setup/),
     [GCP](https://docs.fwd.app/latest/application/sources/configure-collection/cloud/gcp-setup/), or
-    [Azure](https://docs.fwd.app/latest/application/sources/configure-collection/cloud/azure-setup/) to
-    include. Can be omitted or empty if `devices` or `vcenters` is nonempty.
+    [Azure](https://docs.fwd.app/latest/application/sources/configure-collection/cloud/azure-setup/) to include. Can be omitted or empty if
+    `devices` or `vcenters` is nonempty.
     """
     devices: Annotated[list[str] | None, Field(examples=[["nyc-dc01-tor01", "nyc-dc01-rtr01"]])] = (
         None
     )
     """
-    Names of the [classic devices](https://docs.fwd.app/latest/api/classic-devices/) to include. Can be omitted or
-    empty if `cloudAccounts` or `vcenters` is nonempty.
+    Names of the [classic devices](https://docs.fwd.app/latest/api/classic-devices/) to include. Can be omitted or empty if `cloudAccounts` or
+    `vcenters` is nonempty.
     """
     name: Annotated[str, Field(examples=["My Network - Workspace A"])]
     note: Annotated[str | None, Field(examples=["For change window 2021-10-30-ABC"])] = None
@@ -2152,9 +2338,8 @@ class CreateWorkspaceNetworkRequest(ForwardModel):
     """
     vcenters: Annotated[list[str] | None, Field(examples=[["vcenter-01"]])] = None
     """
-    Names of the
-    [vCenters](https://docs.fwd.app/latest/application/sources/configure-collection/vmware-account/#adding-a-vcenter-source)
-    to include. Can be omitted or empty if `devices` or `cloudAccounts` is nonempty.
+    Names of the [vCenters](https://docs.fwd.app/latest/application/sources/configure-collection/vmware-account/#adding-a-vcenter-source) to
+    include. Can be omitted or empty if `devices` or `cloudAccounts` is nonempty.
     """
 
 
@@ -2251,8 +2436,8 @@ class CveAnalysisRule(ForwardModel):
         list[str] | None, Field(alias="locationIds", examples=[["atl", "sjc"]])
     ] = None
     """
-    The `id`s of [Network Locations](https://docs.fwd.app/latest/api/network-locations/). A device matches this
-    criterion if it is in any of these locations.
+    The `id`s of [Network Locations](https://docs.fwd.app/latest/api/network-locations/). A device matches this criterion if it is in any of
+    these locations.
     """
     models: Annotated[list[str] | None, Field(examples=[["N9K-C93180YC-EX"]])] = None
     """
@@ -2316,7 +2501,7 @@ class CveInfo(ForwardModel):
     Whether CISA’s [KEV Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) mentions a known
     exploit for this CVE.
     """
-    id: Annotated[str | None, Field(examples=["CVE-2019-0201"])] = None
+    id: Annotated[str, Field(examples=["CVE-2019-0201"])]
     """
     The Common Vulnerabilities and Exposures ([CVE](https://www.cve.org)) ID assigned to this vulnerability in
     the National Vulnerability Database ([NVD](https://nvd.nist.gov)).
@@ -2339,7 +2524,7 @@ class ConfigAnalysis(OpenEnum):
     supported = "SUPPORTED"
 
 
-class Severity(OpenEnum):
+class Severity1(OpenEnum):
     """
     Severity based on one of this vulnerability’s CVSS scores according to the [Qualitative Severity
     Ratings](https://nvd.nist.gov/vuln-metrics/cvss#:~:text=Qualitative%20Severity%20Ratings) table. The priority
@@ -2354,7 +2539,7 @@ class Severity(OpenEnum):
     critical = "CRITICAL"
 
 
-class Type17(OpenEnum):
+class Type18(OpenEnum):
     default = "DEFAULT"
     composed = "COMPOSED"
 
@@ -2395,7 +2580,7 @@ class DashboardDisplaySettings(ForwardModel):
     auto_scroll_speed: Annotated[AutoScrollSpeed | None, Field(alias="autoScrollSpeed")] = None
 
 
-class Type18(OpenEnum):
+class Type19(OpenEnum):
     row = "ROW"
     panel = "PANEL"
 
@@ -2424,7 +2609,7 @@ class DashboardWidget(ForwardModel):
     """
     panel_id: Annotated[str | None, Field(alias="panelId")] = None
     title: str | None = None
-    type: Type18
+    type: Type19
     updated_at: Annotated[str | None, Field(alias="updatedAt")] = None
     updated_by: Annotated[str | None, Field(alias="updatedBy")] = None
     updated_by_id: Annotated[str | None, Field(alias="updatedById")] = None
@@ -2720,7 +2905,7 @@ class DefaultColumnFilter(ForwardModel):
     The name of a column to filter on.
     """
     operator: Literal["DEFAULT"] | None = None
-    value: Annotated[str | None, Field(examples=["ATL"])] = None
+    value: Annotated[str, Field(examples=["ATL"])]
     """
     A value (in its string representation) to match on.
     """
@@ -2739,8 +2924,8 @@ class DetectionResultDeviceCount(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    device_count: Annotated[int | None, Field(alias="deviceCount", examples=[80])] = None
-    result: Annotated[DetectionResult | None, Field(examples=["VULNERABLE"])] = None
+    device_count: Annotated[int, Field(alias="deviceCount", examples=[80])]
+    result: Annotated[DetectionResult, Field(examples=["VULNERABLE"])]
 
 
 class DevRoutingDevice(ForwardModel):
@@ -2803,61 +2988,6 @@ class DevRoutingDeviceDiffs(ForwardModel):
     total_diffs: Annotated[int, Field(alias="totalDiffs")]
 
 
-class RecvAdvertisement(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    nexthop: str | None = None
-    originated_from: Annotated[dict[str, Any] | None, Field(alias="originatedFrom")] = None
-    """
-    Device and VRF the advertisement originated from.
-    """
-    outcome: str | None = None
-
-
-class Vrf(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    more_specific_installed_routes: Annotated[
-        list[str] | None, Field(alias="moreSpecificInstalledRoutes")
-    ] = None
-    recv_advertisements: Annotated[
-        list[RecvAdvertisement] | None, Field(alias="recvAdvertisements")
-    ] = None
-    vrf: str | None = None
-
-
-class DevRoutingDevicePrefixInfo(ForwardModel):
-    """
-    What a device has for a prefix, per VRF (source: the Go SDK's RoutingDevicePrefixInfo).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    device: str | None = None
-    model: str | None = None
-    vendor: str | None = None
-    vrfs: list[Vrf] | None = None
-
-
-class DevRoutingDeviceVrf(ForwardModel):
-    """
-    A device and VRF. An omitted vrf means the default VRF (source: DeviceVRF in the Go SDK; the source's DeviceVrfProtocol carries vrf too).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    device: str
-    vrf: str | None = None
-
-
 class DevRoutingDeviceVrfProtocol(ForwardModel):
     """
     A device, VRF and routing protocol, which tells apart nodes that device and VRF alone do not (source: DeviceVrfProtocol). protocol is one of BGP, OSPF, IS_IS, EIGRP, RIP, CONFIG, OMP or STP (Go SDK list).
@@ -2870,37 +3000,6 @@ class DevRoutingDeviceVrfProtocol(ForwardModel):
     device: str
     protocol: str
     vrf: str | None = None
-
-
-class Line(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    end: int | None = None
-    start: int | None = None
-
-
-class FileLine(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    file: str | None = None
-    lines: list[Line] | None = None
-
-
-class DevRoutingInterfaceNeighbor(ForwardModel):
-    """
-    The device and port at the far end of an interface's outgoing link (source: InterfaceProps.neighbors, DevicePort).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    device: str | None = None
-    port: str | None = None
 
 
 class DevRoutingNode(ForwardModel):
@@ -2961,55 +3060,6 @@ class DevRoutingNodeRef(ForwardModel):
     vrf: str | None = None
 
 
-class DevRoutingPrefixDetails(ForwardModel):
-    """
-    The route a node holds for a prefix (Go SDK RoutingPrefixDetails). attributes is protocol-specific and carries a protocol member; policies maps a rule type (IMPORT, EXPORT, REDISTRIBUTE, ...) to matched rules. Both are open because the shape varies by protocol and vendor.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    attributes: dict[str, Any] | None = None
-    device: str | None = None
-    policies: dict[str, Any] | None = None
-    prefix: str | None = None
-    vrf: str | None = None
-
-
-class DevRoutingPrefixSearchRequest(ForwardModel):
-    """
-    The question of searchBgpPrefix (master fe0daf63c899, source: FrontendRpPrefixSearchRequest; the Go SDK RoutingPrefixSearch). Leave router and originatedFrom out to search every router and origin. When set they are {device, vrf?, protocol} with protocol required. routerKey and originatedFromKey are the OLD body of the primary build (5f7e4ec1841) and are not read by master; send them only to a build that old. Stable builds lack the rp routes.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    originated_from: Annotated[
-        DevRoutingDeviceVrfProtocol | None, Field(alias="originatedFrom")
-    ] = None
-    originated_from_key: Annotated[
-        DevRoutingDeviceVrfProtocol | None, Field(alias="originatedFromKey")
-    ] = None
-    """
-    Old body only (primary build).
-    """
-    outcome: str | None = None
-    """
-    INSTALLED, FILTERED_OUT or NOT_PREFERRED. Set to look only at routers where the prefix has that outcome.
-    """
-    prefix: str
-    """
-    The prefix in CIDR form, for example 192.0.2.0/24.
-    """
-    router: DevRoutingDeviceVrfProtocol | None = None
-    router_key: Annotated[DevRoutingDeviceVrfProtocol | None, Field(alias="routerKey")] = None
-    """
-    Old body only (primary build): the protocol-bearing router, beside a protocol-less router.
-    """
-
-
 class DevRoutingPrefixSearchResult(ForwardModel):
     """
     Where a prefix originates (origin) and which nodes have it per outcome (devicesByOutcome). Empty when Forward has no routing data for the prefix (Go SDK RoutingPrefixSearchResult; the newer source's response body was not traced).
@@ -3025,35 +3075,7 @@ class DevRoutingPrefixSearchResult(ForwardModel):
     origin: list[DevRoutingNodeRef] | None = None
 
 
-class DevRoutingPrefixTraceRequest(ForwardModel):
-    """
-    The question of traceBgpPrefix (master fe0daf63c899, source: FrontendRpPrefixTraceRequest; the Go SDK RoutingTraceRequest). prefix, router, originatedFrom and outcome are all required; router and originatedFrom are {device, vrf?, protocol} with protocol required. routerKey and originatedFromKey are the OLD body of the primary build and are not read by master.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    originated_from: Annotated[DevRoutingDeviceVrfProtocol, Field(alias="originatedFrom")]
-    originated_from_key: Annotated[
-        DevRoutingDeviceVrfProtocol | None, Field(alias="originatedFromKey")
-    ] = None
-    """
-    Old body only (primary build).
-    """
-    outcome: str
-    """
-    INSTALLED, FILTERED_OUT or NOT_PREFERRED.
-    """
-    prefix: str
-    router: DevRoutingDeviceVrfProtocol
-    router_key: Annotated[DevRoutingDeviceVrfProtocol | None, Field(alias="routerKey")] = None
-    """
-    Old body only (primary build).
-    """
-
-
-class RecvAdvertisement1(ForwardModel):
+class RecvAdvertisement(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -3069,7 +3091,7 @@ class RecvAdvertisement1(ForwardModel):
     """
 
 
-class Vrf1(ForwardModel):
+class Vrf(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -3078,7 +3100,7 @@ class Vrf1(ForwardModel):
         list[str] | None, Field(alias="moreSpecificInstalledRoutes")
     ] = None
     recv_advertisements: Annotated[
-        list[RecvAdvertisement1] | None, Field(alias="recvAdvertisements")
+        list[RecvAdvertisement] | None, Field(alias="recvAdvertisements")
     ] = None
     vrf: str | None = None
 
@@ -3099,7 +3121,7 @@ class DevRoutingRpDevicePrefixInfo(ForwardModel):
     """
     model: str | None = None
     vendor: str | None = None
-    vrfs: list[Vrf1] | None = None
+    vrfs: list[Vrf] | None = None
 
 
 class DevRoutingRpNodeRef(ForwardModel):
@@ -3349,6 +3371,7 @@ class DeviceClusterUpdate(ForwardModel):
 class DeviceCollectionError(OpenEnum):
     none = "NONE"
     unknown = "UNKNOWN"
+    secret_store_fetch_failed = "SECRET_STORE_FETCH_FAILED"
     connection_timeout = "CONNECTION_TIMEOUT"
     prompt_discovery_failed = "PROMPT_DISCOVERY_FAILED"
     connection_refused = "CONNECTION_REFUSED"
@@ -3440,13 +3463,13 @@ class DeviceFile(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    bytes: Annotated[int | None, Field(examples=[1234])] = None
+    bytes: Annotated[int, Field(examples=[1234])]
     command: Annotated[str | None, Field(examples=["net show bridge macs"])] = None
     """
     The custom (user-defined) command that was executed to generate the file. Defined only for
-    custom_cli files.
+    custom_cli files (a CLI command) and custom_snmp files (the name of an SNMP OID).
     """
-    name: Annotated[str | None, Field(examples=["configuration.txt"])] = None
+    name: Annotated[str, Field(examples=["configuration.txt"])]
 
 
 class DeviceFiles(ForwardModel):
@@ -3454,7 +3477,7 @@ class DeviceFiles(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    files: list[DeviceFile] | None = None
+    files: list[DeviceFile]
 
 
 class DeviceFilter(ForwardModel):
@@ -3475,7 +3498,26 @@ class DeviceNames(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    names: list[str] | None = None
+    names: list[str]
+
+
+class DeviceNode(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    name: Annotated[str, Field(examples=["atl-core-01"])]
+    """
+    The device’s name. Forward stores it in lowercase.
+    """
+    x: Annotated[float | None, Field(examples=[120.5])] = None
+    """
+    The device’s horizontal position on the map. Absent if the device hasn’t been placed.
+    """
+    y: Annotated[float | None, Field(examples=[80])] = None
+    """
+    The device’s vertical position on the map, increasing downward. Absent if the device hasn’t been placed.
+    """
 
 
 class DevicePort(ForwardModel):
@@ -3483,8 +3525,8 @@ class DevicePort(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    device: str | None = None
-    port: str | None = None
+    device: str
+    port: str
 
 
 class DeviceProcessingError(OpenEnum):
@@ -3503,7 +3545,7 @@ class DeviceSet(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    devices: Annotated[list[str] | None, Field(examples=[["atl-edge-fw01", "ny-edge-fw2"]])] = None
+    devices: Annotated[list[str], Field(examples=[["atl-edge-fw01", "ny-edge-fw2"]])]
 
 
 class DeviceTag(ForwardModel):
@@ -3541,7 +3583,7 @@ class DeviceTagWithDevices(DeviceTag):
         extra="allow",
         populate_by_name=True,
     )
-    devices: Annotated[list[str] | None, Field(examples=[["atl-edge-fw01", "ny-edge-fw2"]])] = None
+    devices: Annotated[list[str], Field(examples=[["atl-edge-fw01", "ny-edge-fw2"]])]
     """
     The names of network devices and/or endpoints associated with this tag.
     """
@@ -3552,7 +3594,7 @@ class DeviceTags(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    tags: list[DeviceTag] | None = None
+    tags: list[DeviceTag]
 
 
 class DeviceTagsWithDevices(ForwardModel):
@@ -3560,7 +3602,7 @@ class DeviceTagsWithDevices(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    tags: list[DeviceTagWithDevices] | None = None
+    tags: list[DeviceTagWithDevices]
 
 
 class Phase(OpenEnum):
@@ -3612,6 +3654,7 @@ class DeviceType(OpenEnum):
     aws_gateway_lb = "AWS_GATEWAY_LB"
     aws_service_endpoint = "AWS_SERVICE_ENDPOINT"
     aws_route_server = "AWS_ROUTE_SERVER"
+    aws_cloud_wan = "AWS_CLOUD_WAN"
     edge_vm = "EDGE_VM"
     azure_cloud = "AZURE_CLOUD"
     azure_subnet = "AZURE_SUBNET"
@@ -3627,6 +3670,7 @@ class DeviceType(OpenEnum):
     azure_express_route_gateway = "AZURE_EXPRESS_ROUTE_GATEWAY"
     azure_virtual_appliance = "AZURE_VIRTUAL_APPLIANCE"
     azure_express_route_circuit = "AZURE_EXPRESS_ROUTE_CIRCUIT"
+    azure_route_server = "AZURE_ROUTE_SERVER"
     gcp_cloud = "GCP_CLOUD"
     gcp_rt = "GCP_RT"
     gcp_subnet = "GCP_SUBNET"
@@ -3636,6 +3680,7 @@ class DeviceType(OpenEnum):
     gcp_nat_gw = "GCP_NAT_GW"
     gcp_service_attachment = "GCP_SERVICE_ATTACHMENT"
     gcp_intercept_deployment = "GCP_INTERCEPT_DEPLOYMENT"
+    gcp_cloud_router = "GCP_CLOUD_ROUTER"
     ibm_cloud = "IBM_CLOUD"
     ibm_subnet = "IBM_SUBNET"
     ibm_route_table = "IBM_ROUTE_TABLE"
@@ -3648,6 +3693,7 @@ class DeviceType(OpenEnum):
     ibm_private_path_service_gateway = "IBM_PRIVATE_PATH_SERVICE_GATEWAY"
     ibm_direct_link_gateway = "IBM_DIRECT_LINK_GATEWAY"
     alkira_cloud = "ALKIRA_CLOUD"
+    illumio_workload = "ILLUMIO_WORKLOAD"
 
 
 class DeviceVrfFilter(ForwardModel):
@@ -3697,8 +3743,8 @@ class DevicesAndTags(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    devices: Annotated[list[str] | None, Field(examples=[["atl-edge-fw01", "ny-edge-fw2"]])] = None
-    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    devices: Annotated[list[str], Field(examples=[["atl-edge-fw01", "ny-edge-fw2"]])]
+    tags: Annotated[list[str], Field(examples=[["SEC"]])]
 
 
 class DiffCount(ForwardModel):
@@ -3824,7 +3870,7 @@ class Disp2AtlasLocation(ForwardModel):
     """
 
 
-class Status5(OpenEnum):
+class Status6(OpenEnum):
     """
     The subtask's state (source: TaskStatus).
     """
@@ -3874,13 +3920,13 @@ class Disp2CollectorSubTask(ForwardModel):
     """
     When the subtask started. Omitted until it does (source: NON_NULL).
     """
-    status: Status5
+    status: Status6
     """
     The subtask's state (source: TaskStatus).
     """
 
 
-class Status6(OpenEnum):
+class Status5(OpenEnum):
     """
     The task's state (source: TaskStatus).
     """
@@ -4013,20 +4059,6 @@ class Disp2MapBgpSettings(ForwardModel):
     show_router_id: Annotated[bool | None, Field(alias="showRouterId")] = None
 
 
-class Disp2MapDevicePlacement(ForwardModel):
-    """
-    A device on a map and where it sits (source: DeviceNodeJson). Names are lower-case.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    name: str
-    x: float | None = None
-    y: float | None = None
-
-
 class Disp2MapDeviceSettings(ForwardModel):
     """
     Which facts a device card shows. Omitted flags inherit the map's defaults (source: NetworkMapDeviceSettings).
@@ -4053,8 +4085,13 @@ class Disp2MapDeviceSettings(ForwardModel):
     show_type: Annotated[bool | None, Field(alias="showType")] = None
 
 
-class FileLine1(Line):
-    pass
+class FileLine(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    end: int | None = None
+    start: int | None = None
 
 
 class Disp2MapInterface(ForwardModel):
@@ -4068,7 +4105,7 @@ class Disp2MapInterface(ForwardModel):
     )
     aliases: list[str] | None = None
     description: str | None = None
-    file_lines: Annotated[dict[str, list[FileLine1]] | None, Field(alias="fileLines")] = None
+    file_lines: Annotated[dict[str, list[FileLine]] | None, Field(alias="fileLines")] = None
     """
     Where in the collected files the interface appears, keyed by file name.
     """
@@ -4192,25 +4229,6 @@ class Disp2MapStructureNode(ForwardModel):
     """
 
 
-class Disp2NetworkMapDirectory(Disp2MapAttribution):
-    """
-    One folder of maps (source: NetworkMapDirectory).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    map_ids: Annotated[list[str], Field(alias="mapIds")]
-    """
-    Maps directly in this folder.
-    """
-    path: str
-    """
-    Full path without a trailing slash; the root is /.
-    """
-
-
 class Disp2NetworkMapInfo(Disp2MapAttribution):
     """
     A map summary (source: NetworkMapInfo).
@@ -4226,14 +4244,6 @@ class Disp2NetworkMapInfo(Disp2MapAttribution):
     """
     Whether the map is pinned. Omitted when never set (live).
     """
-
-
-class Disp2NetworkMapList(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    maps: list[Disp2NetworkMapInfo]
 
 
 class Disp2TaskCollector(ForwardModel):
@@ -4289,17 +4299,23 @@ class Disp2TwoFactorAuthStatus(ForwardModel):
     """
 
 
-class Action2(OpenEnum):
+class Action(OpenEnum):
     add_query = "addQuery"
     edit_query = "editQuery"
     add_dir = "addDir"
 
 
 class Status7(OpenEnum):
+    """
+    The kind of failure:
+    - `NO_LATEST_SNAPSHOT`: The network has no processed snapshot to run the query on.
+    - `QUERY_RUN_ERROR`: Running the query failed.
+    - `COLUMN_DATATYPE_MISMATCH`: The query’s rows aren’t of the connection type this device expects.
+    - `INVALID_IDENTIFIER`: A row contains an invalid value, such as a malformed device or interface name.
+    """
+
     no_latest_snapshot = "NO_LATEST_SNAPSHOT"
-    query_missing = "QUERY_MISSING"
     query_run_error = "QUERY_RUN_ERROR"
-    missing_required_columns = "MISSING_REQUIRED_COLUMNS"
     column_datatype_mismatch = "COLUMN_DATATYPE_MISMATCH"
     invalid_identifier = "INVALID_IDENTIFIER"
 
@@ -4310,7 +4326,17 @@ class DynamicConnectionsComputeError(ForwardModel):
         populate_by_name=True,
     )
     error_msg: Annotated[str, Field(alias="errorMsg")]
+    """
+    A human-readable description of the failure.
+    """
     status: Status7
+    """
+    The kind of failure:
+    - `NO_LATEST_SNAPSHOT`: The network has no processed snapshot to run the query on.
+    - `QUERY_RUN_ERROR`: Running the query failed.
+    - `COLUMN_DATATYPE_MISMATCH`: The query’s rows aren’t of the connection type this device expects.
+    - `INVALID_IDENTIFIER`: A row contains an invalid value, such as a malformed device or interface name.
+    """
 
 
 class EnrichmentSource(OpenEnum):
@@ -4419,11 +4445,33 @@ class EncryptorTunnel(ForwardModel):
     """
 
 
-class EndpointProfile1(Attribution):
+class EndpointProfile3(Attribution):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
+
+
+class EqualsAnyColumnFilter(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    column_name: Annotated[str, Field(alias="columnName", examples=["Name"])]
+    """
+    The name of a column to filter on.
+    """
+    operator: Literal["EQUALS_ANY"]
+    values: Annotated[list[BasicTableValue], Field(examples=[["atl-edge-fw01", "sjc-core-sw02"]])]
+    """
+    Values to match exactly, including case. A row matches if its column value equals any of them. Use `null` to
+    match rows with no value. A list column matches if any of its items equals one of them, so there `null` matches
+    a list that holds a `null` item, and a row with no list never matches. An empty array never matches any rows.
+
+    The column must hold Boolean, integer, float, string, or enum values, or lists of them. Use the JSON type of the
+    column’s values: a string for a string or enum column, a number for a numeric column, a boolean for a Boolean
+    column. A value of another type never matches.
+    """
 
 
 class HttpMethod1(OpenEnum):
@@ -4548,7 +4596,7 @@ class TransitType(OpenEnum):
     egress = "egress"
 
 
-class Type19(OpenEnum):
+class Type1(OpenEnum):
     device_filter = "DeviceFilter"
     interface_filter = "InterfaceFilter"
     tunnel_interface_filter = "TunnelInterfaceFilter"
@@ -4560,7 +4608,7 @@ class Type19(OpenEnum):
     not_filter = "NotFilter"
 
 
-class HopLocationFilter1(DeviceFilter):
+class HopLocationFilter(DeviceFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -4568,7 +4616,7 @@ class HopLocationFilter1(DeviceFilter):
     type: Literal["DeviceFilter"]
 
 
-class HopLocationFilter5(DeviceVrfFilter):
+class HopLocationFilter4(DeviceVrfFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -4576,7 +4624,7 @@ class HopLocationFilter5(DeviceVrfFilter):
     type: Literal["DeviceVrfFilter"]
 
 
-class HopLocationFilter6(DeviceAliasFilter):
+class HopLocationFilter5(DeviceAliasFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -4738,6 +4786,44 @@ class HttpNetworkEndpointPatch(ForwardModel):
     ID of the endpoint profile to use. Auto-detected during connectivity testing if unspecified. Use `null` to
     clear. Omit to leave this property alone.
     """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the endpoint, replacing its existing tags. Tags not yet present in the network are created. `[]`
+    removes all the endpoint’s tags. Omit to leave this property alone. `null` isn’t allowed.
+    """
+
+
+class Type2(OpenEnum):
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+    generic = "GENERIC"
+    access = "ACCESS"
+    trunk = "TRUNK"
+    fabricpath = "FABRICPATH"
+    switch_subinterface = "SWITCH_SUBINTERFACE"
+    l3 = "L3"
+    switched_vlan = "SWITCHED_VLAN"
+    subinterface = "SUBINTERFACE"
+    bridge = "BRIDGE"
+    demux = "DEMUX"
+    tunnel = "TUNNEL"
+    te_tunnel = "TE_TUNNEL"
+    inter_vrf = "INTER_VRF"
+    generic_1 = "GENERIC"
+    access_1 = "ACCESS"
+    trunk_1 = "TRUNK"
+    fabricpath_1 = "FABRICPATH"
+    switch_subinterface_1 = "SWITCH_SUBINTERFACE"
+    l3_1 = "L3"
+    switched_vlan_1 = "SWITCHED_VLAN"
+    subinterface_1 = "SUBINTERFACE"
+    bridge_1 = "BRIDGE"
+    demux_1 = "DEMUX"
+    tunnel_1 = "TUNNEL"
+    te_tunnel_1 = "TE_TUNNEL"
+    inter_vrf_1 = "INTER_VRF"
 
 
 class InterfaceAliasFilter(ForwardModel):
@@ -4774,7 +4860,7 @@ class InterfaceFunctionL2Info(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    interface_name: Annotated[str | None, Field(alias="interfaceName")] = None
+    interface_name: Annotated[str, Field(alias="interfaceName")]
 
 
 class InterfaceFunctionL3Info(ForwardModel):
@@ -4782,11 +4868,31 @@ class InterfaceFunctionL3Info(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    interface_name: Annotated[str | None, Field(alias="interfaceName")] = None
+    interface_name: Annotated[str, Field(alias="interfaceName")]
     vrf: str | None = None
     """
     Null if the interface does not belong to any VRF
     """
+
+
+class InterfaceType(OpenEnum):
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+    generic = "GENERIC"
+    access = "ACCESS"
+    trunk = "TRUNK"
+    fabricpath = "FABRICPATH"
+    switch_subinterface = "SWITCH_SUBINTERFACE"
+    l3 = "L3"
+    switched_vlan = "SWITCHED_VLAN"
+    subinterface = "SUBINTERFACE"
+    bridge = "BRIDGE"
+    demux = "DEMUX"
+    tunnel = "TUNNEL"
+    te_tunnel = "TE_TUNNEL"
+    inter_vrf = "INTER_VRF"
 
 
 class VlanIntfType(OpenEnum):
@@ -4960,178 +5066,80 @@ class JumpServerUpdate(ForwardModel):
     vrf: Annotated[str | None, Field(examples=["Management-vrf"])] = None
 
 
-class L2VpnConnection(ForwardModel):
+class L2VpnConnectionError(ForwardModel):
+    """
+    Problems with an NQE-based connection. Each property describes what’s wrong with the connection’s property of the
+    same name, and is present only if that property is invalid.
+    """
+
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    device: str
+    edge_port: Annotated[str | None, Field(alias="edgePort")] = None
     """
-    The customer edge device.
+    What’s wrong with the connection’s edge port (`device` and `port`).
     """
     name: str | None = None
-    """
-    An optional name for this connection, which will be used as the interface name created on the synthetic
-    device that links to the customer edge device.
-    """
-    port: Annotated[str, Field(examples=["eth1/1"])]
-    """
-    The physical edge port on the customer edge device.
-    """
-    vlan: Annotated[int | None, Field(examples=[100])] = None
+    vlan: str | None = None
 
 
-class L2VpnConnections(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    connections: list[L2VpnConnection]
-
-
-class L2VpnDynamicConnectionsComputeResult(ForwardModel):
+class L3InterfaceProps(ForwardModel):
     """
-    connections is absent when empty; error is present only on failure.
+    Properties of routed (layer 3) interface types.
     """
 
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    connections: list[L2VpnConnection] | None = None
-    error: DynamicConnectionsComputeError | None = None
-
-
-class L2VpnPatch(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    connections: list[L2VpnConnection] | None = None
-    """
-    If specified, this list will **replace** all existing connections on the L2 VPN node.
-    """
-    name: str | None = None
-
-
-class L3SyntheticWanConnection(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    advertises_default_route: Annotated[bool | None, Field(alias="advertisesDefaultRoute")] = None
-    """
-    Whether the CE advertises the default route. Defaults to `false`.
-
-    Note: This property is only used if `subnetAutoDiscovery` is `IP_ROUTES`, which should be the case when BGP
-    collection is not enabled on the CE. If the Adj-RIB-Out is not collected, the RIB is examined and a default
-    route forwarded out `gatewayPort` is skipped if this property is false.
-    """
-    backdoor_link_ports: Annotated[list[DevicePort] | None, Field(alias="backdoorLinkPorts")] = None
-    """
-    L3 interfaces that provide backdoor connectivity between sites.
-    """
-    gateway_port: Annotated[
-        DevicePort | None,
-        Field(alias="gatewayPort", examples=[{"device": "nyc-rtr-01", "port": "vlan100"}]),
-    ] = None
-    """
-    The virtual gateway port, if different than `uplinkPort`.
-    """
-    name: str | None = None
-    """
-    An optional name for this connection, which will be used as the interface name created on the synthetic
-    device that links to the physical edge port.
-    """
-    peer_ips: Annotated[list[str] | None, Field(alias="peerIps", examples=[["1.1.1.1"]])] = None
-    """
-    IP addresses of BGP peers to which this connection’s site subnets are advertised. If empty, routes
-    advertised to all BGP peers are examined.
-
-    Note: This set is only used if `subnetAutoDiscovery` is `BGP_ROUTES`.
-    """
-    site: str | None = None
-    """
-    An optional name for the site in which this connection's gateway device resides. A site is a collection of
-    devices that redistribute routes learned from the synthetic device to each other. Grouping connections
-    together into a single site enables more accurate site subnet autodiscovery when using `IP_ROUTES` or
-    `BGP_ROUTES`.
-    """
-    subnet_auto_discovery: Annotated[
-        AutoDiscoverySource | None, Field(alias="subnetAutoDiscovery", examples=["NONE"])
-    ] = None
-    """
-    The types of routes from which advertised subnets are automatically inferred in the gateway device’s routing
-    table. Defaults to `NONE`. If `INTERFACE_ADDRESSES`, the gateway port’s IP address is used. If `IP_ROUTES`,
-    subnets are inferred from the gateway device’s RIB. If `BGP_ROUTES`, subnets are inferred from the gateway
-    device’s Adj-RIB-Out.
-
-    Note: If not `NONE`, routes are created on the synthetic device for both autodiscovered subnets, as well any
-    subnets specified in `subnets`, that are received by another CE.
-
-    Note: Using `BGP_ROUTES` will automatically enable collection of Adj-RIB-Out from the gateway device in
-    future network collections.
-    """
-    subnets: Annotated[list[str] | None, Field(examples=[["123.223.47.0/24"]])] = None
-    """
-    Advertised subnets. Routes for these subnets are created on the synthetic device if received by another CE.
-    Required (and must not be empty) if `subnetAutoDiscovery` is `NONE`.
-    """
-    uplink_port: Annotated[
-        DevicePort, Field(alias="uplinkPort", examples=[{"device": "nyc-rtr-01", "port": "eth1/1"}])
+    fhrp_ip_addresses: Annotated[
+        list[str], Field(alias="fhrpIpAddresses", examples=[["10.1.1.254/24"]])
     ]
     """
-    The physical uplink port on the edge device.
+    The virtual IP addresses that the interface shares with its first hop redundancy protocol (such as VRRP or HSRP)
+    peers.
     """
-    vlan: Annotated[int | None, Field(examples=[100])] = None
+    ip_addresses: Annotated[list[str], Field(alias="ipAddresses", examples=[["10.1.1.1/24"]])]
     """
-    The VLAN of traffic from `uplinkPort`, if tagged.
+    The IP addresses and subnet masks configured on the interface.
     """
-    vrf: str | None = None
+    vrf_name: Annotated[str | None, Field(alias="vrfName", examples=["blue"])] = None
     """
-    An optional name for the VRF on the synthetic device under which this connection resides.
+    The VRF that the interface belongs to. Absent for the default VRF, for no VRF on platforms without a default one
+    (such as PAN-OS), or for a tunnel that carries any VRF.
     """
 
 
-class L3SyntheticWanConnections(ForwardModel):
+class L3SyntheticWanConnectionError(ForwardModel):
+    """
+    Problems with an NQE-based connection. Each property describes what’s wrong with the connection’s property of the
+    same name, and is present only if that property is invalid.
+    """
+
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    connections: list[L3SyntheticWanConnection]
-
-
-class L3Vpn(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    connections: list[L3SyntheticWanConnection]
-    name: Annotated[str, Field(examples=["l3vpn"])]
-
-
-class L3VpnList(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    l3_vpns: Annotated[list[L3Vpn], Field(alias="l3Vpns")]
-
-
-class L3VpnPatch(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    connections: list[L3SyntheticWanConnection] | None = None
-    """
-    If specified, this list will **replace** all existing connections on the L3 VPN node.
-    """
+    advertises_default_route: Annotated[str | None, Field(alias="advertisesDefaultRoute")] = None
+    backdoor_link_ports: Annotated[str | None, Field(alias="backdoorLinkPorts")] = None
+    gateway_port: Annotated[str | None, Field(alias="gatewayPort")] = None
     name: str | None = None
+    peer_ips: Annotated[str | None, Field(alias="peerIps")] = None
+    site: str | None = None
+    subnet_auto_discovery: Annotated[str | None, Field(alias="subnetAutoDiscovery")] = None
+    subnets: str | None = None
+    uplink_port: Annotated[str | None, Field(alias="uplinkPort")] = None
+    vlan: str | None = None
+    vrf: str | None = None
 
 
-class L7Application(Node):
-    pass
+class L7Application(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    id: str
 
 
 class LicActivationRequest(ForwardModel):
@@ -5476,11 +5484,11 @@ class LineRange(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    end: Annotated[int | None, Field(examples=[27])] = None
+    end: Annotated[int, Field(examples=[27])]
     """
     The 0-based index of the last line in the range (inclusive).
     """
-    start: Annotated[int | None, Field(examples=[23])] = None
+    start: Annotated[int, Field(examples=[23])]
     """
     The 0-based index of the first line in the range.
     """
@@ -5497,13 +5505,37 @@ class Link(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    port1: Annotated[str | None, Field(examples=["atl-core-01 Ethernet2/3"])] = None
+    port1: Annotated[str, Field(examples=["atl-core-01 Ethernet2/3"])]
     """
     One endpoint of the link, as `<device> <interface>`.
     """
-    port2: Annotated[str | None, Field(examples=["atl-edge-01 Ethernet1/1"])] = None
+    port2: Annotated[str, Field(examples=["atl-edge-01 Ethernet1/1"])]
     """
     The other endpoint of the link, as `<device> <interface>`.
+    """
+
+
+class Type3(OpenEnum):
+    """
+    Which kind of link the rule matches:
+    * `PHYSICAL`: links between interfaces.
+    * `BGP`: BGP peerings, which the map draws only if its BGP layer is enabled.
+    """
+
+    physical = "PHYSICAL"
+    bgp = "BGP"
+
+
+class LinkAppearanceSelector1(BgpLinkAppearanceSelector):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Annotated[Literal["BGP"], Field(examples=["PHYSICAL"])]
+    """
+    Which kind of link the rule matches:
+    * `PHYSICAL`: links between interfaces.
+    * `BGP`: BGP peerings, which the map draws only if its BGP layer is enabled.
     """
 
 
@@ -5517,11 +5549,11 @@ class LinkOverrides(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    absent: list[Link] | None = None
+    absent: list[Link]
     """
     Links forced to be absent, even if they were discovered or inferred.
     """
-    present: list[Link] | None = None
+    present: list[Link]
     """
     Links forced to be present, even if they were not discovered or inferred.
     """
@@ -5651,7 +5683,7 @@ class LocationConnDiffStat(ForwardModel):
     outgoing: ConnChangeStats | None = None
 
 
-class Type28(OpenEnum):
+class Type4(OpenEnum):
     host_filter = "HostFilter"
     device_filter = "DeviceFilter"
     interface_filter = "InterfaceFilter"
@@ -5666,7 +5698,7 @@ class Type28(OpenEnum):
     not_filter = "NotFilter"
 
 
-class LocationFilter1(HostFilter):
+class LocationFilter(HostFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -5674,11 +5706,11 @@ class LocationFilter1(HostFilter):
     type: Literal["HostFilter"]
 
 
-class LocationFilter2(HopLocationFilter1):
+class LocationFilter1(HopLocationFilter):
     type: Literal["DeviceFilter"]
 
 
-class LocationFilter3(InterfaceFilter):
+class LocationFilter2(InterfaceFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -5686,11 +5718,11 @@ class LocationFilter3(InterfaceFilter):
     type: Literal["InterfaceFilter"]
 
 
-class LocationFilter6(HopLocationFilter5):
+class LocationFilter5(HopLocationFilter4):
     type: Literal["DeviceVrfFilter"]
 
 
-class LocationFilter7(HostAliasFilter):
+class LocationFilter6(HostAliasFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -5698,11 +5730,11 @@ class LocationFilter7(HostAliasFilter):
     type: Literal["HostAliasFilter"]
 
 
-class LocationFilter8(HopLocationFilter6):
+class LocationFilter7(HopLocationFilter5):
     type: Literal["DeviceAliasFilter"]
 
 
-class LocationFilter9(InterfaceAliasFilter):
+class LocationFilter8(InterfaceAliasFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -5768,86 +5800,15 @@ class LoginType(OpenEnum):
     saml = "SAML"
 
 
-class MiscControllerManagedDevicePatch(ForwardModel):
-    """
-    Partial update of one controller or guest device in a controller-managed setup (source: ControllerDevicePatch / ManagedDevicePatch, JsonProp fields). Absent leaves a field unchanged; an explicit null clears a clearable field. name cannot be cleared (Forward answers 400). concurrency and ndoName are controllers only, and each field notes its own scope. Not traced: the server's accepted values for type, paginationMode, bgpAndBmpFailureHandling, bgpTableType and bgpPeerType (the Go SDK has no enum for them).
-    """
-
+class MacEntryInfo(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    bgp_and_bmp_failure_handling: Annotated[str | None, Field(alias="bgpAndBmpFailureHandling")] = (
-        None
-    )
-    bgp_peer_type: Annotated[str | None, Field(alias="bgpPeerType")] = None
-    bgp_subnets_to_collect: Annotated[list[str] | None, Field(alias="bgpSubnetsToCollect")] = None
-    """
-    IP subnets to collect BGP from.
-    """
-    bgp_table_type: Annotated[str | None, Field(alias="bgpTableType")] = None
-    bmp_station_host: Annotated[str | None, Field(alias="bmpStationHost")] = None
-    cli_credential2_id: Annotated[str | None, Field(alias="cliCredential2Id")] = None
-    """
-    The PRIVILEGED_MODE or ESCALATION_LOGIN credential.
-    """
-    cli_credential3_id: Annotated[str | None, Field(alias="cliCredential3Id")] = None
-    """
-    The EXPERT_MODE credential.
-    """
-    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId")] = None
-    collect: bool | None = None
-    collect_bgp_advertisements: Annotated[bool | None, Field(alias="collectBgpAdvertisements")] = (
-        None
-    )
-    concurrency: int | None = None
-    """
-    Controllers only. Not on the managed-device patch.
-    """
-    disable_ipv6_collection: Annotated[bool | None, Field(alias="disableIpv6Collection")] = None
-    enable_snmp_collection: Annotated[bool | None, Field(alias="enableSnmpCollection")] = None
-    full_collection_log: Annotated[bool | None, Field(alias="fullCollectionLog")] = None
-    high_cpu_usage: Annotated[float | None, Field(alias="highCpuUsage")] = None
-    high_input_utilization: Annotated[float | None, Field(alias="highInputUtilization")] = None
-    high_memory_usage: Annotated[float | None, Field(alias="highMemoryUsage")] = None
-    high_output_utilization: Annotated[float | None, Field(alias="highOutputUtilization")] = None
-    host: str | None = None
-    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId")] = None
-    """
-    An H- id of a LOGIN credential for an API-collected controller.
-    """
-    jump_server_id: Annotated[str | None, Field(alias="jumpServerId")] = None
-    large_rtt: Annotated[bool | None, Field(alias="largeRtt")] = None
-    max_connections_per_min: Annotated[int | None, Field(alias="maxConnectionsPerMin")] = None
-    medium_cpu_usage: Annotated[float | None, Field(alias="mediumCpuUsage")] = None
-    medium_input_utilization: Annotated[float | None, Field(alias="mediumInputUtilization")] = None
-    medium_memory_usage: Annotated[float | None, Field(alias="mediumMemoryUsage")] = None
-    medium_output_utilization: Annotated[float | None, Field(alias="mediumOutputUtilization")] = (
-        None
-    )
-    min_bytes_read_per_sec: Annotated[int | None, Field(alias="minBytesReadPerSec")] = None
-    name: str | None = None
-    """
-    Rename. Done in place; not idempotent (the old name answers 404 afterwards).
-    """
-    ndo_name: Annotated[str | None, Field(alias="ndoName")] = None
-    """
-    Controllers only. The Nexus Dashboard Orchestrator linked to this controller.
-    """
-    note: str | None = None
-    pagination_mode: Annotated[str | None, Field(alias="paginationMode")] = None
-    port: int | None = None
-    prompt: str | None = None
-    prompt_response: Annotated[str | None, Field(alias="promptResponse")] = None
-    snmp_credential_id: Annotated[str | None, Field(alias="snmpCredentialId")] = None
-    terminal_width: Annotated[int | None, Field(alias="terminalWidth")] = None
-    type: str | None = None
-    """
-    Connection type of the device, a DeviceConnType name. Values not traced.
-    """
-    use_file_transfer_for_large_output: Annotated[
-        bool | None, Field(alias="useFileTransferForLargeOutput")
-    ] = None
+    file_lines: Annotated[dict[str, list[LineRange]] | None, Field(alias="fileLines")] = None
+    mac_address: Annotated[str | None, Field(alias="macAddress")] = None
+    ports: list[str] | None = None
+    vlan: str | None = None
 
 
 class MiscNqeExplainParams(ForwardModel):
@@ -5871,7 +5832,7 @@ class DiscoveryMethod(OpenEnum):
     ospf = "OSPF"
 
 
-class Type40(OpenEnum):
+class Type20(OpenEnum):
     """
     Detected device type. Absent if undetermined. Never `"unknown"`.
     """
@@ -5902,7 +5863,7 @@ class Type40(OpenEnum):
     unknown = "unknown"
 
 
-class Vendor1(OpenEnum):
+class Vendor(OpenEnum):
     """
     Inferred vendor of the missing device. Present when the vendor could be determined from CDP/LLDP data or
     MAC address, even if the exact device type is unknown. Absent if the vendor could not be determined.
@@ -5951,24 +5912,20 @@ class MissingDevice(ForwardModel):
     """
     The method/protocol via which this device was discovered.
     """
-    ip_addresses: Annotated[
-        list[str] | None, Field(alias="ipAddresses", examples=[["10.10.10.10"]])
-    ] = None
-    name: Annotated[str | None, Field(examples=["nyc-dc01-rtr02"])] = None
+    ip_addresses: Annotated[list[str], Field(alias="ipAddresses", examples=[["10.10.10.10"]])]
+    name: Annotated[str, Field(examples=["nyc-dc01-rtr02"])]
     """
     A device name different from the names of all network devices already modeled
     """
-    neighbors: Annotated[
-        list[str] | None, Field(examples=[["nyc-dc01-tor01", "nyc-dc01-rtr01"]])
-    ] = None
+    neighbors: Annotated[list[str], Field(examples=[["nyc-dc01-tor01", "nyc-dc01-rtr01"]])]
     """
     The names of the modeled devices from which this device was discovered.
     """
-    type: Annotated[Type40 | None, Field(examples=["cisco_ios_ssh"])] = None
+    type: Annotated[Type20 | None, Field(examples=["cisco_ios_ssh"])] = None
     """
     Detected device type. Absent if undetermined. Never `"unknown"`.
     """
-    vendor: Annotated[Vendor1 | None, Field(examples=["CISCO"])] = None
+    vendor: Annotated[Vendor | None, Field(examples=["CISCO"])] = None
     """
     Inferred vendor of the missing device. Present when the vendor could be determined from CDP/LLDP data or
     MAC address, even if the exact device type is unknown. Absent if the vendor could not be determined.
@@ -5980,7 +5937,7 @@ class MissingDevices(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    devices: list[MissingDevice] | None = None
+    devices: list[MissingDevice]
 
 
 class NameAndIpAddress(ForwardModel):
@@ -5994,6 +5951,12 @@ class NameAndIpAddress(ForwardModel):
     )
     ip_address: Annotated[str | None, Field(alias="ipAddress")] = None
     name: str | None = None
+    unique_identifier: Annotated[
+        str | None, Field(alias="uniqueIdentifier", examples=["EXAMPLE0001"])
+    ] = None
+    """
+    The controller's own identifier for the device, such as a serial number. Preview: Forward returns it but leaves it out of its API description.
+    """
 
 
 class NatType(OpenEnum):
@@ -6020,24 +5983,27 @@ class Network(ForwardModel):
         populate_by_name=True,
     )
     created_at: Annotated[
-        str | None, Field(alias="createdAt", examples=["2022-04-06T20:34:45.118Z"])
+        AwareDatetime | None, Field(alias="createdAt", examples=["2022-04-06T20:34:45.118Z"])
     ] = None
-    creator: Annotated[str | None, Field(examples=["mary"])] = None
+    creator: Annotated[str, Field(examples=["mary"])]
     """
     The username of the user who created the network, or null if the account was deleted
     """
-    creator_id: Annotated[str | None, Field(alias="creatorId", examples=["123"])] = None
+    creator_id: Annotated[str, Field(alias="creatorId", examples=["123"])]
     """
     The id of the user who created the network, or null if the account was deleted
     """
-    id: str
+    id: Annotated[str, Field(examples=["12345"])]
+    """
+    The network identifier
+    """
     name: Annotated[str, Field(examples=["My Network"])]
     note: str | None = None
     """
     An optional network description.
     """
-    org_id: Annotated[str, Field(alias="orgId")]
-    parent_id: Annotated[str | None, Field(alias="parentId")] = None
+    org_id: Annotated[str, Field(alias="orgId", examples=["99"])]
+    parent_id: Annotated[str | None, Field(alias="parentId", examples=["11111"])] = None
     """
     The network from which this Workspace network was created. Absent if this network is not a
     Workspace.
@@ -6051,6 +6017,287 @@ class Network(ForwardModel):
     """
     Number of seconds without use before the network expires. Present for temporary Workspace
     networks only.
+    """
+
+
+class NetworkMapBgpSettings(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    enabled: Annotated[bool | None, Field(examples=[True])] = None
+    """
+    Whether the map draws its devices’ BGP peerings as links. Absent if not set, which means `false`.
+    """
+    show_as_number: Annotated[bool | None, Field(alias="showAsNumber", examples=[True])] = None
+    """
+    Whether to label BGP links with the AS number each device advertises. Absent if not set.
+    """
+    show_router_id: Annotated[bool | None, Field(alias="showRouterId", examples=[False])] = None
+    """
+    Whether to label BGP links with the router ID each device advertises. Absent if not set.
+    """
+
+
+class NetworkMapDevicePatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    devices_to_add: Annotated[list[DeviceNode] | None, Field(alias="devicesToAdd")] = None
+    """
+    Devices to add. A device already in the map keeps its position if it has one.
+    """
+    devices_to_remove: Annotated[
+        list[str] | None, Field(alias="devicesToRemove", examples=[["atl-edge-01"]])
+    ] = None
+    """
+    Names of devices to remove. Names of devices not in the map are ignored. Must not overlap `devicesToAdd`
+    (ignoring case).
+    """
+
+
+class NetworkMapDeviceSettings(ForwardModel):
+    """
+    Which attributes to display in a device’s attribute card. Each property is absent if not set. In a map’s
+    `deviceDefaults`, an unset property takes the default given in its description. In a device’s own
+    `deviceSettings` entry, an unset property takes its value from `deviceDefaults`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    hidden: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to hide the device’s attribute card, even if it would show some attributes. The default is `false`.
+    """
+    show_collection_ip: Annotated[bool | None, Field(alias="showCollectionIp", examples=[True])] = (
+        None
+    )
+    """
+    Whether to display the IP address that Forward collects from. The default is `false`.
+    """
+    show_location: Annotated[bool | None, Field(alias="showLocation", examples=[False])] = None
+    """
+    Whether to display the device’s location. The default is `true`.
+    """
+    show_management_ips: Annotated[
+        bool | None, Field(alias="showManagementIps", examples=[True])
+    ] = None
+    """
+    Whether to display the device’s management IP addresses. The default is `false`.
+    """
+    show_model: Annotated[bool | None, Field(alias="showModel", examples=[True])] = None
+    """
+    Whether to display the device’s model. The default is `false`.
+    """
+    show_name: Annotated[bool | None, Field(alias="showName", examples=[False])] = None
+    """
+    Whether to display the device’s name. The default is `true`.
+    """
+    show_os: Annotated[bool | None, Field(alias="showOs", examples=[True])] = None
+    """
+    Whether to display the device’s operating system. The default is `false`.
+    """
+    show_os_version: Annotated[bool | None, Field(alias="showOsVersion", examples=[False])] = None
+    """
+    Whether to display the device’s OS version. The default is `true`.
+    """
+    show_platform: Annotated[bool | None, Field(alias="showPlatform", examples=[False])] = None
+    """
+    Whether to display the device’s vendor. The default is `true`.
+    """
+    show_status: Annotated[bool | None, Field(alias="showStatus", examples=[True])] = None
+    """
+    Whether to display the device’s status. The default is `false`.
+    """
+    show_tags: Annotated[bool | None, Field(alias="showTags", examples=[True])] = None
+    """
+    Whether to display the device’s tags. The default is `false`.
+    """
+    show_type: Annotated[bool | None, Field(alias="showType", examples=[True])] = None
+    """
+    Whether to display the device’s type. The default is `false`.
+    """
+
+
+class NetworkMapDirectory(Attribution):
+    """
+    A map directory. The root directory has no attribution properties.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    map_ids: Annotated[list[str], Field(alias="mapIds", examples=[["17", "21"]])]
+    """
+    The `id`s of the maps directly in the directory, sorted numerically. May be empty.
+    """
+    path: Annotated[str, Field(examples=["/datacenters/east"])]
+    """
+    The directory’s path.
+    """
+
+
+class NetworkMapDirectoryPatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    map_ids_to_move: Annotated[list[str] | None, Field(alias="mapIdsToMove", examples=[["17"]])] = (
+        None
+    )
+    """
+    The `id`s of maps to move into the directory from wherever they are. Each must be the `id` of one of the
+    network’s maps. Omit to move no maps.
+    """
+    path: Annotated[str | None, Field(examples=["/datacenters/southeast"])] = None
+    """
+    The directory’s new path. Its parent must exist, and can’t be the directory or one of its descendants. Its name
+    must follow the same rules as when adding a directory. Can’t be `/`. Omit to leave the directory where it is.
+    """
+
+
+class NetworkMapInfo(Attribution):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    id: Annotated[str, Field(examples=["17"])]
+    """
+    The map’s ID, unique within the organization.
+    """
+    name: Annotated[str, Field(examples=["Atlanta core"])]
+    """
+    The map’s name, unique (ignoring case) among the network’s maps.
+    """
+    pinned: Annotated[bool | None, Field(examples=[True])] = None
+    """
+    Whether the map is pinned for quick access in the application. Absent if not set.
+    """
+
+
+class NetworkMapInterfaceSettings(ForwardModel):
+    """
+    Which attributes to display for an interface, as labels on its link or in its attribute card. Each property is
+    absent if not set. In a map’s `interfaceDefaults`, an unset property takes the default given in its description.
+    In an interface’s own `interfaceSettings` entry, an unset property takes its value from `interfaceDefaults`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    hidden: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to hide the interface’s attribute card and link labels, even if they would show some attributes. The
+    default is `false`.
+    """
+    show_access_vlan: Annotated[bool | None, Field(alias="showAccessVlan", examples=[True])] = None
+    """
+    Whether to display the interface’s access VLAN in its card. The default is `false`.
+    """
+    show_description: Annotated[bool | None, Field(alias="showDescription", examples=[True])] = None
+    """
+    Whether to display the interface’s description in its card. The default is `false`.
+    """
+    show_duplex_mode: Annotated[bool | None, Field(alias="showDuplexMode", examples=[True])] = None
+    """
+    Whether to display the interface’s duplex mode in its card. The default is `false`.
+    """
+    show_inbound_acl: Annotated[bool | None, Field(alias="showInboundAcl", examples=[True])] = None
+    """
+    Whether to display the interface’s inbound ACL in its card. The default is `false`.
+    """
+    show_ip: Annotated[bool | None, Field(alias="showIp", examples=[False])] = None
+    """
+    Whether to label the link with the interface’s IP address. The default is `true`.
+    """
+    show_mac_address: Annotated[bool | None, Field(alias="showMacAddress", examples=[True])] = None
+    """
+    Whether to display the interface’s MAC address in its card. The default is `false`.
+    """
+    show_members: Annotated[bool | None, Field(alias="showMembers", examples=[True])] = None
+    """
+    Whether to display an aggregate interface’s members in its card. The default is `false`.
+    """
+    show_mtu: Annotated[bool | None, Field(alias="showMtu", examples=[True])] = None
+    """
+    Whether to display the interface’s MTU in its card. The default is `false`.
+    """
+    show_name: Annotated[bool | None, Field(alias="showName", examples=[False])] = None
+    """
+    Whether to label the link with the interface’s name. The default is `true`.
+    """
+    show_native_vlan: Annotated[bool | None, Field(alias="showNativeVlan", examples=[True])] = None
+    """
+    Whether to display the interface’s native VLAN in its card. The default is `false`.
+    """
+    show_outbound_acl: Annotated[bool | None, Field(alias="showOutboundAcl", examples=[True])] = (
+        None
+    )
+    """
+    Whether to display the interface’s outbound ACL in its card. The default is `false`.
+    """
+    show_speed: Annotated[bool | None, Field(alias="showSpeed", examples=[False])] = None
+    """
+    Whether to label the link with the interface’s speed. The default is `true`.
+    """
+    show_status: Annotated[bool | None, Field(alias="showStatus", examples=[True])] = None
+    """
+    Whether to display the interface’s status in its card. The default is `false`.
+    """
+    show_type: Annotated[bool | None, Field(alias="showType", examples=[True])] = None
+    """
+    Whether to display the interface’s type in its card. The default is `false`.
+    """
+    show_vrf: Annotated[bool | None, Field(alias="showVrf", examples=[True])] = None
+    """
+    Whether to display the interface’s VRF in its card. The default is `false`.
+    """
+
+
+class NetworkMapNamedDeviceSettings(NetworkMapDeviceSettings):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    name: Annotated[str, Field(examples=["atl-core-01"])]
+    """
+    The name of a device in the map. Forward stores it in lowercase.
+    """
+    x: Annotated[float | None, Field(examples=[40])] = None
+    """
+    The horizontal offset of the device’s attribute card from its default position. Present if and only if `y`
+    is.
+    """
+    y: Annotated[float | None, Field(examples=[-25])] = None
+    """
+    The vertical offset of the device’s attribute card from its default position. Present if and only if `x` is.
+    """
+
+
+class NetworkMapNamedInterfaceSettings(NetworkMapInterfaceSettings):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    name: Annotated[str, Field(examples=["atl-core-01 Ethernet2/3"])]
+    """
+    The interface, as `<device> <interface>`, of a device in the map. Forward stores the device name in
+    lowercase.
+    """
+    x: Annotated[float | None, Field(examples=[15])] = None
+    """
+    The horizontal offset of the interface’s attribute card from its default position. Present if and only if
+    `y` is.
+    """
+    y: Annotated[float | None, Field(examples=[10])] = None
+    """
+    The vertical offset of the interface’s attribute card from its default position. Present if and only if `x`
+    is.
     """
 
 
@@ -6243,9 +6490,13 @@ class NewCliNetworkEndpoint(ForwardModel):
     """
     ID of the endpoint profile to use. Auto-detected during connectivity testing if unspecified.
     """
-    protocol: Annotated[Protocol | None, Field(examples=["SSH"])] = None
+    protocol: Annotated[Protocol1 | None, Field(examples=["SSH"])] = None
     """
     The collection protocol to use. Defaults to SSH.
+    """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the endpoint. Tags not yet present in the network are created.
     """
     type: Literal["CLI"]
 
@@ -6323,6 +6574,10 @@ class NewHttpNetworkEndpoint(ForwardModel):
     profile_id: Annotated[str | None, Field(alias="profileId", examples=["HTTP-4"])] = None
     """
     ID of the endpoint profile to use. Auto-detected during connectivity testing if unspecified.
+    """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the endpoint. Tags not yet present in the network are created.
     """
     type: Literal["HTTP"]
 
@@ -6477,6 +6732,10 @@ class NewSnmpNetworkEndpoint(ForwardModel):
     """
     ID of the endpoint profile to use. Auto-detected during connectivity testing if unspecified.
     """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the endpoint. Tags not yet present in the network are created.
+    """
     type: Literal["SNMP"]
 
 
@@ -6543,7 +6802,7 @@ class NotFilter(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    clause: dict[str, Any] | None = None
+    clause: dict[str, Any]
     """
     A filter that would be permitted in the place of this NotFilter. Cannot be another NotFilter.
     """
@@ -6655,7 +6914,7 @@ class NqeCheckResultValues(ForwardModel):
     """
 
 
-class Type45(OpenEnum):
+class Type21(OpenEnum):
     """
     Describes the type of difference between `before` and `after`:
     * If `MODIFIED`, then both `before` and `after` will be present, but will differ in at least one property;
@@ -6679,7 +6938,7 @@ class NqeDiffEntry(ForwardModel):
     )
     after: dict[str, Any] | None = None
     before: dict[str, Any] | None = None
-    type: Type45 | None = None
+    type: Type21
     """
     Describes the type of difference between `before` and `after`:
     * If `MODIFIED`, then both `before` and `after` will be present, but will differ in at least one property;
@@ -6693,14 +6952,14 @@ class NqeDiffResult(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    rows: list[NqeDiffEntry] | None = None
+    rows: list[NqeDiffEntry]
     """
     The NQE query diff's rows, as a list of objects. Each object represents either an added row, a deleted row,
     or a modified row. In the case of a modified row, the before and after rows are matched up by their values
     on the key columns for the before and after tables. In particular, the key columns are the smallest set of
     left-most columns that uniquely identify rows within the before table and the after table.
     """
-    total_num_rows: Annotated[int | None, Field(alias="totalNumRows")] = None
+    total_num_rows: Annotated[int, Field(alias="totalNumRows")]
     """
     The number of diff rows that would be present if there were no limit. If there are column filters, then it is the
     number of rows that satisfy the column filters (if there were no limit).
@@ -6855,21 +7114,21 @@ class NqeQuery(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    intent: str | None = None
+    intent: str
     """
     The intent of the query in the latest commit
     """
-    path: Annotated[str | None, Field(examples=["/L2/MtuConsistency"])] = None
+    path: Annotated[str, Field(examples=["/L2/MtuConsistency"])]
     """
     The unique path of the query, including its name, in the latest commit
     """
     query_id: Annotated[
-        str | None, Field(alias="queryId", examples=["FQ_ac651cb2901b067fe7dbfb511613ab44776d8029"])
-    ] = None
+        str, Field(alias="queryId", examples=["FQ_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ]
     """
     The ID of the query
     """
-    repository: Annotated[Repository | None, Field(examples=["ORG"])] = None
+    repository: Annotated[Repository, Field(examples=["ORG"])]
 
 
 class ItemFormat(OpenEnum):
@@ -6895,7 +7154,7 @@ class NqeRunResult(ForwardModel):
         populate_by_name=True,
     )
     items: Annotated[
-        list[dict[str, Any]] | None,
+        list[dict[str, Any]],
         Field(
             examples=[
                 [
@@ -6909,17 +7168,17 @@ class NqeRunResult(ForwardModel):
                 ]
             ]
         ),
-    ] = None
+    ]
     """
     The query's results, as a list of objects. Each object corresponds to a row returned by the query, and is an
     object with properties of simple values, where a simple value is either a basic value or a list of basic values. A
     basic value is either a number, boolean, string, or null.
     """
-    snapshot_id: Annotated[str | None, Field(alias="snapshotId", examples=["101"])] = None
+    snapshot_id: Annotated[str, Field(alias="snapshotId", examples=["101"])]
     """
     The ID of the Snapshot that the query was run against.
     """
-    total_num_items: Annotated[int | None, Field(alias="totalNumItems")] = None
+    total_num_items: Annotated[int, Field(alias="totalNumItems")]
     """
     The total number of items in the query's results. This number could be different than the length of `items` if a
     filter is used.
@@ -6937,7 +7196,7 @@ class NqeRunResult(ForwardModel):
         return self.total_num_items is not None and self.total_num_items > len(self.items or [])
 
 
-class Operator2(OpenEnum):
+class Operator1(OpenEnum):
     """
     "IDENTITY" means to add the number at `path` in the previous request’s response to the previous request’s
     offset value. "LENGTH" means to add the length of the array at `path` in the previous request’s response to
@@ -6955,7 +7214,7 @@ class OffsetIncrementExpression(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    operator: Annotated[Operator2, Field(examples=["LENGTH"])]
+    operator: Annotated[Operator1, Field(examples=["LENGTH"])]
     """
     "IDENTITY" means to add the number at `path` in the previous request’s response to the previous request’s
     offset value. "LENGTH" means to add the length of the array at `path` in the previous request’s response to
@@ -7059,7 +7318,7 @@ class KnownExploitSource(OpenEnum):
     vendor = "VENDOR"
 
 
-class Severity1(OpenEnum):
+class Severity(OpenEnum):
     none = "NONE"
     low = "LOW"
     medium = "MEDIUM"
@@ -7113,13 +7372,13 @@ class PacketFilter(ForwardModel):
     values: Annotated[dict[str, list[str]], Field(examples=[{"ipv4_dst": ["10.10.10.0/24"]}])]
 
 
-class Type46(OpenEnum):
+class Type6(OpenEnum):
     packet_filter = "PacketFilter"
     packet_alias_filter = "PacketAliasFilter"
     not_filter = "NotFilter"
 
 
-class PacketHeaderFilter1(PacketFilter):
+class PacketHeaderFilter(PacketFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -7127,7 +7386,7 @@ class PacketHeaderFilter1(PacketFilter):
     type: Literal["PacketFilter"]
 
 
-class PacketHeaderFilter2(PacketAliasFilter):
+class PacketHeaderFilter1(PacketAliasFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -7135,7 +7394,7 @@ class PacketHeaderFilter2(PacketAliasFilter):
     type: Literal["PacketAliasFilter"]
 
 
-class PacketHeaderFilter3(NotFilter):
+class PacketHeaderFilter2(NotFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -7149,13 +7408,13 @@ class PaginationMode(OpenEnum):
     enable_pagination = "ENABLE_PAGINATION"
 
 
-class Type49(OpenEnum):
+class Type7(OpenEnum):
     offset = "OFFSET"
     url_cursor = "URL_CURSOR"
     parameter_cursor = "PARAMETER_CURSOR"
 
 
-class Type52(OpenEnum):
+class Type22(OpenEnum):
     tabular = "TABULAR"
     metric = "METRIC"
 
@@ -7311,11 +7570,16 @@ class PathSearchQuery(ForwardModel):
     """
     icmp_type: Annotated[int | None, Field(alias="icmpType", ge=0, le=255)] = None
     """
-    the ICMP type. Implies ipProto = 1.
+    the ICMP type. Implies ipProto = 1 for an IPv4 dstIp, or ipProto = 58 for an IPv6 dstIp.
     """
     ip_proto: Annotated[int | None, Field(alias="ipProto", examples=[6], ge=0, le=255)] = None
     """
-    the IP protocol
+    The IP protocol. Omit to use a default:
+    * If `icmpType` is set: 1 for an IPv4 `dstIp`, or 58 for an IPv6 `dstIp`.
+    * If `fin`, `syn`, `rst`, `psh`, `ack`, or `urg` is set: 6.
+    * If `srcPort` and `dstPort` are omitted and the `appId` application has known protocols but no known ports
+      (as with `ping`): that application’s protocols.
+    * Otherwise: 6 or 17 (TCP or UDP).
     """
     psh: Annotated[int | None, Field(examples=[1], ge=0, le=1)] = None
     """
@@ -7346,8 +7610,7 @@ class PathSearchQuery(ForwardModel):
     """
     the L7 URL that traffic of interest is trying to access. Prefix wildcards are supported for subdomains.
     Suffix wildcards are supported for top-level domains and URL paths. See [Path Analysis with Layer 7
-    URL](https://docs.fwd.app/latest/application/search/path-analysis/layer7-url/) for more policy patterns supported
-    in the model.
+    URL](https://docs.fwd.app/latest/application/search/path-analysis/layer7-url/) for more policy patterns supported in the model.
     """
     user_group_id: Annotated[str | None, Field(alias="userGroupId", examples=["group1"])] = None
     """
@@ -7567,33 +7830,6 @@ class PerfDeviceMetricHistoryResponse(ForwardModel):
     metrics: list[PerfDeviceMetricHistory]
 
 
-class PerfDevicePerfSample(ForwardModel):
-    """
-    One device's CPU and memory sample (DevicePerfSample.java). PerfDeviceHealth flattens these keys into its own object.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    cpu_usage: Annotated[float | None, Field(alias="cpuUsage", ge=0.0, le=1.0)] = None
-    """
-    CPU fraction.
-    """
-    instant: int | None = None
-    """
-    Sample time, epoch milliseconds (Jackson NUMBER shape).
-    """
-    memory_usage: Annotated[float | None, Field(alias="memoryUsage", ge=0.0, le=1.0)] = None
-    """
-    Memory fraction.
-    """
-    uptime_seconds: Annotated[int | None, Field(alias="uptimeSeconds")] = None
-    """
-    The device's uptime at the sample.
-    """
-
-
 class PerfDevicesHealth(RootModel[dict[str, PerfDeviceHealth]]):
     """
     Health keyed by device name (Map<DeviceName, DeviceHealth>). A device with no data maps to {}.
@@ -7718,77 +7954,6 @@ class Direction1(OpenEnum):
     egress = "EGRESS"
 
 
-class PerfInterfacePerfSample(ForwardModel):
-    """
-    One interface's counters and rates (InterfacePerfSample.java). PerfInterfaceHealth flattens these keys into its own object.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    in_discards: Annotated[int | None, Field(alias="inDiscards", ge=0)] = None
-    """
-    Cumulative input discards.
-    """
-    in_errors: Annotated[int | None, Field(alias="inErrors", ge=0)] = None
-    """
-    Cumulative input errors.
-    """
-    in_octets: Annotated[int | None, Field(alias="inOctets", ge=0)] = None
-    """
-    Cumulative input octets (unsigned 64-bit).
-    """
-    input_discards_per_min: Annotated[float | None, Field(alias="inputDiscardsPerMin")] = None
-    """
-    Input discards per minute, derived from the counter difference (not traced beyond the Go SDK's note).
-    """
-    input_errors_per_min: Annotated[float | None, Field(alias="inputErrorsPerMin")] = None
-    """
-    Input errors per minute, derived from the counter difference.
-    """
-    input_utilization: Annotated[float | None, Field(alias="inputUtilization", ge=0.0, le=1.0)] = (
-        None
-    )
-    """
-    Input utilization fraction.
-    """
-    instant: int | None = None
-    """
-    Sample time, epoch milliseconds (Jackson NUMBER shape).
-    """
-    out_discards: Annotated[int | None, Field(alias="outDiscards", ge=0)] = None
-    """
-    Cumulative output discards.
-    """
-    out_errors: Annotated[int | None, Field(alias="outErrors", ge=0)] = None
-    """
-    Cumulative output errors.
-    """
-    out_octets: Annotated[int | None, Field(alias="outOctets", ge=0)] = None
-    """
-    Cumulative output octets (unsigned 64-bit).
-    """
-    output_discards_per_min: Annotated[float | None, Field(alias="outputDiscardsPerMin")] = None
-    """
-    Output discards per minute, derived from the counter difference.
-    """
-    output_errors_per_min: Annotated[float | None, Field(alias="outputErrorsPerMin")] = None
-    """
-    Output errors per minute, derived from the counter difference.
-    """
-    output_utilization: Annotated[
-        float | None, Field(alias="outputUtilization", ge=0.0, le=1.0)
-    ] = None
-    """
-    Output utilization fraction.
-    """
-    speed_mbps: Annotated[int | None, Field(alias="speedMbps")] = None
-    """
-    Interface speed, Mbps.
-    """
-
-
 class PerfInterfaceWithDirection(ForwardModel):
     """
     An interface and a direction (InterfaceWithDirection.java).
@@ -7886,7 +8051,88 @@ class PerfUnhealthyThreshold(OpenEnum):
     medium = "MEDIUM"
 
 
-class PortRange(Line):
+class LinkSpeedMbps(IntEnum):
+    """
+    The link speed to match, in Mbps. Absent if the rule doesn’t match on speed.
+    """
+
+    integer_100 = 100
+    integer_1000 = 1000
+    integer_2500 = 2500
+    integer_5000 = 5000
+    integer_10000 = 10000
+    integer_25000 = 25000
+    integer_40000 = 40000
+    integer_50000 = 50000
+    integer_100000 = 100000
+    integer_200000 = 200000
+    integer_400000 = 400000
+    integer_800000 = 800000
+    integer_1600000 = 1600000
+
+
+class LinkType(OpenEnum):
+    """
+    The link type to match. `FP` is a FabricPath tunnel. `MANAGEMENT` is a physical link with a management interface
+    at one end or both. Absent if the rule doesn’t match on link type.
+    """
+
+    physical = "PHYSICAL"
+    ipsec = "IPSEC"
+    vxlan = "VXLAN"
+    gre = "GRE"
+    ip_in_ip = "IP_IN_IP"
+    l2_vpn = "L2VPN"
+    openvpn = "OPENVPN"
+    otv = "OTV"
+    geneve = "GENEVE"
+    fp = "FP"
+    management = "MANAGEMENT"
+
+
+class PhysicalLinkAppearanceSelector(ForwardModel):
+    """
+    Matches links that have both the given `linkType` and `linkSpeedMbps`. Specify at least one of them.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    link_speed_mbps: Annotated[
+        LinkSpeedMbps | None, Field(alias="linkSpeedMbps", examples=[10000])
+    ] = None
+    """
+    The link speed to match, in Mbps. Absent if the rule doesn’t match on speed.
+    """
+    link_type: Annotated[LinkType | None, Field(alias="linkType", examples=["PHYSICAL"])] = None
+    """
+    The link type to match. `FP` is a FabricPath tunnel. `MANAGEMENT` is a physical link with a management interface
+    at one end or both. Absent if the rule doesn’t match on link type.
+    """
+    type: Literal["PHYSICAL"]
+
+
+class PortInterfaceProps(ForwardModel):
+    """
+    Properties of interface types that can be physical ports.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    full_duplex: Annotated[bool, Field(alias="fullDuplex", examples=[True])]
+    """
+    `true` unless the device reports half duplex.
+    """
+    speed_mbps: Annotated[int | None, Field(alias="speedMbps", examples=[10000])] = None
+    """
+    The interface’s speed in megabits per second. Absent if the device doesn’t report one.
+    """
+
+
+class PortRange(FileLine):
     pass
 
 
@@ -8040,12 +8286,12 @@ class PredictConfigNodesResponse(ForwardModel):
     config_nodes: Annotated[list[dict[str, Any]], Field(alias="configNodes")]
 
 
-class Type53(OpenEnum):
+class Type23(OpenEnum):
     ip = "IP"
     mpls = "MPLS"
 
 
-class CheckType7(OpenEnum):
+class CheckType2(OpenEnum):
     """
     Matched exactly and in lower case: any other value is silently marked PASS.
     """
@@ -8198,44 +8444,6 @@ class PredictProtocolModelingError(ForwardModel):
     """
 
 
-class PredictProtocolModelingStatus(ForwardModel):
-    """
-    Whether protocol modeling has finished for a snapshot (source BenchmarkController.getProtocolModelingStatus).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    done: bool
-    """
-    True once a successful result is stored. A failed job also reads false.
-    """
-
-
-class AnalysisMode3(OpenEnum):
-    """
-    BEHAVIORAL for legacy data.
-    """
-
-    behavioral = "BEHAVIORAL"
-    config_only = "CONFIG_ONLY"
-
-
-class PredictSnapshotRef(ForwardModel):
-    """
-    A snapshot identified lightly (source: SnapshotIdentificationLight).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    creation_instant: Annotated[AwareDatetime | None, Field(alias="creationInstant")] = None
-    id: str | None = None
-    network_id: Annotated[str | None, Field(alias="networkId")] = None
-
-
 class PredictedSnapshotMeta(ForwardModel):
     """
     The snapshot Predict created. Created, not yet processed.
@@ -8277,7 +8485,7 @@ class QueryStringCheck(ForwardModel):
     )
     check_type: Annotated[Literal["QueryStringBased"], Field(alias="checkType")]
     for_request: Annotated[str | None, Field(alias="forRequest")] = None
-    value: str | None = None
+    value: str
 
 
 class Rapid7Info(ForwardModel):
@@ -8296,21 +8504,6 @@ class Rapid7Info(ForwardModel):
         dict[str, int], Field(alias="severityToVulnerabilityCount")
     ]
     source_id: Annotated[int, Field(alias="sourceId")]
-
-
-class ReachabilityJob(ForwardModel):
-    """
-    A reachability computation. The identifier has been observed under three names, so all three are declared.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    execution_key: Annotated[str | None, Field(alias="executionKey")] = None
-    id: str | None = None
-    job_key: Annotated[str | None, Field(alias="jobKey")] = None
-    status: Annotated[str | None, Field(examples=["COMPLETED"])] = None
 
 
 class RepositoryCommit(ForwardModel):
@@ -8381,13 +8574,13 @@ class RepositoryQueryPage(ForwardModel):
     queries: list[RepositoryQuery] | None = None
 
 
-class Type54(OpenEnum):
+class Type8(OpenEnum):
     device_zone = "DEVICE_ZONE"
     on_prem = "ON_PREM"
     cloud = "CLOUD"
 
 
-class ResourcePool1(DeviceZoneResourcePool):
+class ResourcePool(DeviceZoneResourcePool):
     """
     A named group of endpoints, for the security matrix and blast radius.
     """
@@ -8399,7 +8592,7 @@ class ResourcePool1(DeviceZoneResourcePool):
     type: Literal["DEVICE_ZONE"]
 
 
-class ResourcePool2(OnPremResourcePool):
+class ResourcePool1(OnPremResourcePool):
     """
     A named group of endpoints, for the security matrix and blast radius.
     """
@@ -8411,7 +8604,7 @@ class ResourcePool2(OnPremResourcePool):
     type: Literal["ON_PREM"]
 
 
-class ResourcePool3(CloudResourcePool):
+class ResourcePool2(CloudResourcePool):
     """
     A named group of endpoints, for the security matrix and blast radius.
     """
@@ -8620,7 +8813,7 @@ class SaseScimConfig(ForwardModel):
     """
 
 
-class Type57(OpenEnum):
+class Type24(OpenEnum):
     """
     Always ZSCALER (the only SASE type).
     """
@@ -8628,7 +8821,7 @@ class Type57(OpenEnum):
     zscaler = "ZSCALER"
 
 
-class Type58(OpenEnum):
+class Type25(OpenEnum):
     zscaler = "ZSCALER"
 
 
@@ -8878,7 +9071,7 @@ class SecurityMatrixFilter(ForwardModel):
     last_edited_by_user_id: Annotated[str | None, Field(alias="lastEditedByUserId")] = None
     name: str | None = None
     resource_pools: Annotated[
-        list[Annotated[ResourcePool1 | ResourcePool2 | ResourcePool3, Field(discriminator="type")]]
+        list[Annotated[ResourcePool | ResourcePool1 | ResourcePool2, Field(discriminator="type")]]
         | None,
         Field(alias="resourcePools"),
     ] = None
@@ -8897,7 +9090,7 @@ class SecurityMatrixFilterUpdate(ForwardModel):
     name: str | None = None
     protocol_exclusions: Annotated[list[int] | None, Field(alias="protocolExclusions")] = None
     resource_pools: Annotated[
-        list[Annotated[ResourcePool1 | ResourcePool2 | ResourcePool3, Field(discriminator="type")]]
+        list[Annotated[ResourcePool | ResourcePool1 | ResourcePool2, Field(discriminator="type")]]
         | None,
         Field(alias="resourcePools"),
     ] = None
@@ -8972,7 +9165,7 @@ class SecurityRuleApplicationSpecification(ForwardModel):
     objects: list[SecurityObjectId] | None = None
 
 
-class Action3(OpenEnum):
+class Action2(OpenEnum):
     deny = "DENY"
     drop = "DROP"
     permit = "PERMIT"
@@ -9281,7 +9474,7 @@ class SetupPhaseResult(ForwardModel):
     phase: Literal["SETUP"]
 
 
-class Action4(OpenEnum):
+class Action3(OpenEnum):
     """
     ALLOW: only the listed devices. BLOCK: all but the listed devices.
     """
@@ -9295,7 +9488,7 @@ class SnapDeviceAccessInfo(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    action: Action4 | None = None
+    action: Action3 | None = None
     """
     ALLOW: only the listed devices. BLOCK: all but the listed devices.
     """
@@ -9355,6 +9548,16 @@ class SnapStoredFileInfo(ForwardModel):
     """
 
 
+class SnapshotDeviceDiffEntry(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    a: InventoryDeviceInfo | None = None
+    b: InventoryDeviceInfo | None = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
+
+
 class SnapshotExceptionType(OpenEnum):
     """
     PARSING and MODELING are per device; the rest are snapshot-wide.
@@ -9392,8 +9595,7 @@ class SnapshotExportParams(ForwardModel):
         str | None, Field(alias="obfuscationKey", examples=["a-sEcr3t-kEy-th4t-i$-h4rd-to-guE$$"])
     ] = None
     """
-    If specified, sensitive data will be
-    [obfuscated](https://docs.fwd.app/latest/application/settings/system/obfuscate-snapshot/).
+    If specified, sensitive data will be [obfuscated](https://docs.fwd.app/latest/application/settings/system/obfuscate-snapshot/).
     """
 
 
@@ -9403,6 +9605,7 @@ class ProcessingTrigger(OpenEnum):
     import_ = "IMPORT"
     reprocess = "REPROCESS"
     fork = "FORK"
+    predict = "PREDICT"
 
 
 class LastMonth(OpenEnum):
@@ -9529,16 +9732,18 @@ class SnapshotState(OpenEnum):
 
 
 class SnapshotStateChange(ForwardModel):
-    """
-    A snapshot's processing state before and after a request.
-    """
-
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    previous_state: Annotated[SnapshotState | None, Field(alias="previousState")] = None
-    state: SnapshotState | None = None
+    previous_state: Annotated[SnapshotState, Field(alias="previousState", examples=["PROCESSED"])]
+    """
+    State of the Snapshot before the request
+    """
+    state: Annotated[SnapshotState, Field(examples=["UNPROCESSED"])]
+    """
+    State of the Snapshot after the request
+    """
 
 
 class AuthType(OpenEnum):
@@ -9857,6 +10062,11 @@ class SnmpNetworkEndpointPatch(ForwardModel):
     ID of the endpoint profile to use. Auto-detected during connectivity testing if unspecified. Use `null` to
     clear. Omit to leave this property alone.
     """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the endpoint, replacing its existing tags. Tags not yet present in the network are created. `[]`
+    removes all the endpoint’s tags. Omit to leave this property alone. `null` isn’t allowed.
+    """
 
 
 class Order(OpenEnum):
@@ -9955,7 +10165,9 @@ class SourceConnectivityResult(ForwardModel):
     """
     The device type auto-discovered during the connectivity test.
     """
-    end_time: Annotated[str, Field(alias="endTime", examples=["2025-05-28T12:33:33.333Z"])]
+    end_time: Annotated[
+        AwareDatetime, Field(alias="endTime", examples=["2025-05-28T12:33:33.333Z"])
+    ]
     """
     When this connectivity test ended, according to the Collector’s system clock.
     """
@@ -9984,12 +10196,16 @@ class SourceConnectivityResult(ForwardModel):
     """
     Other names this device answers to, from the QUERY phase. Preview: hidden from Forward's API description. Observed on live results.
     """
-    saved_at: Annotated[str, Field(alias="savedAt", examples=["2025-05-28T12:34:56.789Z"])]
+    saved_at: Annotated[
+        AwareDatetime, Field(alias="savedAt", examples=["2025-05-28T12:34:56.789Z"])
+    ]
     """
     When this connectivity test result was saved to the database, according to the server’s system
     clock.
     """
-    start_time: Annotated[str, Field(alias="startTime", examples=["2025-05-28T12:33:00.000Z"])]
+    start_time: Annotated[
+        AwareDatetime, Field(alias="startTime", examples=["2025-05-28T12:33:00.000Z"])
+    ]
     """
     When this connectivity test began, according to the Collector’s system clock.
     """
@@ -10019,36 +10235,7 @@ class SrcAttribution(ForwardModel):
     updated_by_id: Annotated[str | None, Field(alias="updatedById")] = None
 
 
-class SrcAwsCapCredential(ForwardModel):
-    """
-    An AWS CAP credential (Java AwsCapCredential<SecretId>, serialized with clientCertificateBase64). Source-only; not observed live because no credential id is reachable on the read-only account.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    base_cap_server_url: Annotated[str | None, Field(alias="baseCapServerUrl")] = None
-    certificate_authority_base64: Annotated[
-        str | None, Field(alias="certificateAuthorityBase64")
-    ] = None
-    """
-    Certificate authority bundle, base64 (source-only; present when set).
-    """
-    client_certificate_base64: Annotated[str | None, Field(alias="clientCertificateBase64")] = None
-    """
-    The client's PKCS12 certificate, base64. This is secret material that Java serializes into the response (source-only; the Go SDK reads it off the wire and drops it).
-    """
-    client_certificate_password_id: Annotated[
-        str | None, Field(alias="clientCertificatePasswordId")
-    ] = None
-    """
-    Id of the secret holding the certificate password (an id, not the secret).
-    """
-    id: str | None = None
-
-
-class Type59(OpenEnum):
+class Type9(OpenEnum):
     cloud = "CLOUD"
 
 
@@ -10065,7 +10252,7 @@ class SrcCloudDiscoveryParams(ForwardModel):
     type: Literal["CLOUD"]
 
 
-class Type60(OpenEnum):
+class Type27(OpenEnum):
     meraki = "MERAKI"
     velo_cloud = "VELO_CLOUD"
     mist = "MIST"
@@ -10097,7 +10284,7 @@ class SrcCloudManagedSetup(ForwardModel):
     """
     Last discovery outcome; shape per type (MIST: savedAt, error, discoveredHosts).
     """
-    type: Type60
+    type: Type27
 
 
 class SrcCmdbConfigurationItemField(ForwardModel):
@@ -10146,53 +10333,7 @@ class SrcConfigurationItemFieldRelation(ForwardModel):
     """
 
 
-class SrcControllerAndManagedDeviceSelection(ForwardModel):
-    """
-    Selects devices for a test or bulk delete. Exactly one of names or setupNames must be non-empty (Java Requests.validate, 400 otherwise).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    names: list[str] | None = None
-    setup_names: Annotated[list[str] | None, Field(alias="setupNames")] = None
-
-
-class SrcControllerInfo(ForwardModel):
-    """
-    A device name and address a controller or guest reported during a test.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    ip_address: Annotated[str | None, Field(alias="ipAddress")] = None
-    name: str | None = None
-    unique_identifier: Annotated[str | None, Field(alias="uniqueIdentifier")] = None
-
-
-class Type61(OpenEnum):
-    cisco_aci = "CISCO_ACI"
-    sd_wan = "SD_WAN"
-
-
-class SrcControllerManagedSetupTestRequest(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId")] = None
-    collector_id: Annotated[str | None, Field(alias="collectorId")] = None
-    host: str
-    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId")] = None
-    id: str
-    jump_server_id: Annotated[str | None, Field(alias="jumpServerId")] = None
-    type: str | None = None
-
-
-class Type62(OpenEnum):
+class Type28(OpenEnum):
     cli = "CLI"
     snmp = "SNMP"
 
@@ -10298,7 +10439,7 @@ class SrcDeviceStatus(ForwardModel):
     total_chars_received: Annotated[int | None, Field(alias="totalCharsReceived")] = None
 
 
-class Type63(OpenEnum):
+class Type10(OpenEnum):
     direct = "DIRECT"
 
 
@@ -10359,7 +10500,7 @@ class Counts(ForwardModel):
     queued: int | None = None
 
 
-class Type64(OpenEnum):
+class Type29(OpenEnum):
     subnet_scan = "SUBNET_SCAN"
     seeded = "SEEDED"
     direct = "DIRECT"
@@ -10393,7 +10534,7 @@ class SrcDiscoveryJob(ForwardModel):
     Epoch milliseconds (live).
     """
     started_by: Annotated[str | None, Field(alias="startedBy")] = None
-    type: Type64
+    type: Type29
 
 
 class SrcEndHostScanner(ForwardModel):
@@ -10675,7 +10816,7 @@ class SrcRapid7SourcePatch(ForwardModel):
     report_names: Annotated[list[str] | None, Field(alias="reportNames")] = None
 
 
-class Type65(OpenEnum):
+class Type11(OpenEnum):
     seeded = "SEEDED"
 
 
@@ -10778,53 +10919,11 @@ class SrcServiceNowSettings(ForwardModel):
     username: str | None = None
 
 
-class SrcSetupTestResult(ForwardModel):
-    """
-    Last connectivity test result for a controller or guest (returned only with with=testResult). Live-verified keys: savedAt, startTime, endTime, controllerInfos, managedDevices, nameAliases, hostIps. error, errorPhase, discoveredType and the unauthorizedCommands and discovered*CredentialId keys are source-only (the live sample had no failing test). An empty result is not a pass unless endTime is set.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    controller_infos: Annotated[list[SrcControllerInfo] | None, Field(alias="controllerInfos")] = (
-        None
-    )
-    dependent_name_and_aliases: Annotated[
-        list[str] | None, Field(alias="dependentNameAndAliases")
-    ] = None
-    discovered_cli_credential2_id: Annotated[
-        str | None, Field(alias="discoveredCliCredential2Id")
-    ] = None
-    discovered_cli_credential3_id: Annotated[
-        str | None, Field(alias="discoveredCliCredential3Id")
-    ] = None
-    discovered_cli_credential_id: Annotated[
-        str | None, Field(alias="discoveredCliCredentialId")
-    ] = None
-    discovered_http_credential_id: Annotated[
-        str | None, Field(alias="discoveredHttpCredentialId")
-    ] = None
-    discovered_snmp_credential_id: Annotated[
-        str | None, Field(alias="discoveredSnmpCredentialId")
-    ] = None
-    discovered_type: Annotated[str | None, Field(alias="discoveredType")] = None
-    end_time: Annotated[AwareDatetime | None, Field(alias="endTime")] = None
-    error: str | None = None
-    error_phase: Annotated[str | None, Field(alias="errorPhase")] = None
-    host_ips: Annotated[list[str] | None, Field(alias="hostIps")] = None
-    managed_devices: Annotated[list[SrcControllerInfo] | None, Field(alias="managedDevices")] = None
-    name_aliases: Annotated[list[str] | None, Field(alias="nameAliases")] = None
-    saved_at: Annotated[AwareDatetime | None, Field(alias="savedAt")] = None
-    start_time: Annotated[AwareDatetime | None, Field(alias="startTime")] = None
-    unauthorized_commands: Annotated[list[str] | None, Field(alias="unauthorizedCommands")] = None
-
-
 class ConnectionScanPort(RootModel[int]):
     root: Annotated[int, Field(ge=1, le=65535)]
 
 
-class Type66(OpenEnum):
+class Type12(OpenEnum):
     subnet_scan = "SUBNET_SCAN"
 
 
@@ -10923,7 +11022,7 @@ class StartCollectionResponse(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    task_id: Annotated[str | None, Field(alias="taskId", examples=["P1234"])] = None
+    task_id: Annotated[str, Field(alias="taskId", examples=["P1234"])]
     """
     The system-assigned identifier of the new network collection task.
     """
@@ -10975,12 +11074,22 @@ class StoredVulnerabilityScanner(Attribution):
     """
 
 
+class StrokeStyle(OpenEnum):
+    """
+    The pattern of a line or outline.
+    """
+
+    solid = "SOLID"
+    dashed = "DASHED"
+    dotted = "DOTTED"
+
+
 class SubnetConnDiffDetail(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
     value: dict[str, Any] | None = None
 
 
@@ -11257,7 +11366,7 @@ class SysCliCommandAssessment(ForwardModel):
     unapproved: list[str]
 
 
-class Type67(OpenEnum):
+class Type30(OpenEnum):
     backup = "BACKUP"
     restore = "RESTORE"
 
@@ -11282,7 +11391,7 @@ class SysClusterOperation(ForwardModel):
     """
     The state of each snapshot involved, keyed by snapshot id.
     """
-    type: Type67 | None = None
+    type: Type30 | None = None
 
 
 class SysClusterOperationResult(ForwardModel):
@@ -11867,7 +11976,7 @@ class SysNewCustomBanner(ForwardModel):
     network_ids: Annotated[list[str], Field(alias="networkIds", min_length=1)]
 
 
-class Protocol3(OpenEnum):
+class Protocol2(OpenEnum):
     http = "http"
     https = "https"
 
@@ -11886,7 +11995,7 @@ class SysNewProxyServer(ForwardModel):
     name: str | None = None
     password: str | None = None
     port: Annotated[int | None, Field(ge=1, le=65535)] = None
-    protocol: Protocol3 | None = None
+    protocol: Protocol2 | None = None
     username: str | None = None
 
 
@@ -12004,7 +12113,7 @@ class SysProxyServerConfig(ForwardModel):
     A secret reference when a password is set. Absent otherwise.
     """
     port: Annotated[int, Field(ge=1, le=65535)]
-    protocol: Protocol3
+    protocol: Protocol2
     username: str | None = None
     """
     Absent when none is set.
@@ -12028,7 +12137,7 @@ class SysProxyServerConfigPatch(ForwardModel):
     """
     password: str | None = None
     port: Annotated[int | None, Field(ge=1, le=65535)] = None
-    protocol: Protocol3 | None = None
+    protocol: Protocol2 | None = None
     username: str | None = None
 
 
@@ -12246,11 +12355,11 @@ class TextPosition(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    character: int | None = None
+    character: int
     """
     Position on the line (by number of characters, starting at 0)
     """
-    line: int | None = None
+    line: int
     """
     Line number (starting at 0)
     """
@@ -12261,11 +12370,11 @@ class TextRegion(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    end: TextPosition | None = None
+    end: TextPosition
     """
     The region's ending position.
     """
-    start: TextPosition | None = None
+    start: TextPosition
     """
     The region's starting position (starting at (0, 0)).
     """
@@ -12390,7 +12499,7 @@ class ThreatOpenDetail(ForwardModel):
     )
 
 
-class Protocol6(OpenEnum):
+class Protocol3(OpenEnum):
     tcp = "TCP"
     udp = "UDP"
 
@@ -12408,7 +12517,7 @@ class ThreatProtocolPorts(ForwardModel):
     """
     Port numbers or ranges, e.g. 22, 80, 90-101.
     """
-    protocol: Protocol6
+    protocol: Protocol3
 
 
 class ThreatTablePagingOptions(ForwardModel):
@@ -12502,16 +12611,88 @@ class TimeZone(OpenEnum):
     europe_rome = "Europe/Rome"
 
 
+class Type31(OpenEnum):
+    """
+    The annotation’s shape.
+    """
+
+    rectangle = "RECTANGLE"
+    ellipse = "ELLIPSE"
+    line = "LINE"
+
+
+class TopologyAnnotation(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    delta_x: Annotated[float | None, Field(alias="deltaX", examples=[300])] = None
+    """
+    For a `LINE`, the horizontal distance from its start to its end, which may be negative. For another shape, its
+    width, which must be positive.
+    """
+    delta_y: Annotated[float | None, Field(alias="deltaY", examples=[160])] = None
+    """
+    For a `LINE`, the vertical distance from its start to its end, which may be negative. For another shape, its
+    height, which must be positive.
+    """
+    end_arrow: Annotated[bool | None, Field(alias="endArrow", examples=[True])] = None
+    """
+    Whether a `LINE` has an arrowhead at its end. Allowed only on a `LINE`. Absent unless `true`.
+    """
+    fill_color: Annotated[str | None, Field(alias="fillColor", examples=["#e8f1fa"])] = None
+    """
+    The color that fills the shape, as `#rrggbb`. Absent if not set.
+    """
+    font_size: Annotated[int | None, Field(alias="fontSize", examples=[14], ge=1)] = None
+    """
+    The size of `text`. Absent if not set.
+    """
+    start_arrow: Annotated[bool | None, Field(alias="startArrow", examples=[True])] = None
+    """
+    Whether a `LINE` has an arrowhead at its start. Allowed only on a `LINE`. Absent unless `true`.
+    """
+    stroke_color: Annotated[str | None, Field(alias="strokeColor", examples=["#1f77b4"])] = None
+    """
+    The color of the outline or line, as `#rrggbb`. Absent if not set.
+    """
+    stroke_style: Annotated[StrokeStyle | None, Field(alias="strokeStyle")] = None
+    stroke_width: Annotated[int | None, Field(alias="strokeWidth", examples=[2], ge=1)] = None
+    """
+    The width of the outline or line. Absent if not set.
+    """
+    text: Annotated[str | None, Field(examples=["Atlanta data center"])] = None
+    """
+    Text to display in the annotation. Absent if empty.
+    """
+    text_color: Annotated[str | None, Field(alias="textColor", examples=["#333333"])] = None
+    """
+    The color of `text`, as `#rrggbb`. Absent if not set.
+    """
+    type: Annotated[Type31, Field(examples=["RECTANGLE"])]
+    """
+    The annotation’s shape.
+    """
+    x: Annotated[float | None, Field(examples=[100])] = None
+    """
+    The horizontal position of a line’s start, or of another shape’s top-left corner. Defaults to 0.
+    """
+    y: Annotated[float | None, Field(examples=[40])] = None
+    """
+    The vertical position of a line’s start, or of another shape’s top-left corner. Defaults to 0.
+    """
+
+
 class TopologyLink(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    source_port: Annotated[str | None, Field(alias="sourcePort")] = None
-    target_port: Annotated[str | None, Field(alias="targetPort")] = None
+    source_port: Annotated[str, Field(alias="sourcePort")]
+    target_port: Annotated[str, Field(alias="targetPort")]
 
 
-class Type68(OpenEnum):
+class Type32(OpenEnum):
     """
     Specifies the type of total hits.
     *LOWER_BOUND*: There may be additional hits that were not included in the results either because the
@@ -12536,14 +12717,14 @@ class TotalHits(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    type: Type68 | None = None
+    type: Type32
     """
     Specifies the type of total hits.
     *LOWER_BOUND*: There may be additional hits that were not included in the results either because the
     requested number of hits were found, or the request timed out.
     *EXACT*: There are exactly this many hits.
     """
-    value: int | None = None
+    value: int
 
 
 class TraceAction(ForwardModel):
@@ -12676,7 +12857,7 @@ class TraceHopDiff(ForwardModel):
     """
 
 
-class TraceLineRange(Line):
+class TraceLineRange(FileLine):
     pass
 
 
@@ -12883,7 +13064,7 @@ class TrafficAliasBuilder(ForwardModel):
     )
     name: str
     type: AliasType
-    values: dict[str, list[str]] | None = None
+    values: dict[str, list[str]]
 
 
 class TrustedCertificate(Attribution):
@@ -12933,6 +13114,24 @@ class TunnelInterfaceFilter(ForwardModel):
     )
     type: Literal["TunnelInterfaceFilter"]
     value: Annotated[str, Field(examples=["nyc-dc01-rtr-01 ge3"])]
+
+
+class TunnelType(OpenEnum):
+    """
+    A tunnel interface’s encapsulation.
+    """
+
+    ipsec = "IPSEC"
+    vxlan = "VXLAN"
+    l2_gre = "L2_GRE"
+    gre = "GRE"
+    ip_in_ip = "IP_IN_IP"
+    l2_vpn = "L2_VPN"
+    openvpn = "OPENVPN"
+    otv = "OTV"
+    wifi_essid = "WIFI_ESSID"
+    geneve = "GENEVE"
+    fp_tunnel = "FP_TUNNEL"
 
 
 class TypeDiscoveryPhaseResult(ForwardModel):
@@ -13035,7 +13234,7 @@ class User(ForwardModel):
     on the Engagement page.
     """
     last_active: Annotated[
-        str | None, Field(alias="lastActive", examples=["2024-12-31T23:59:59.789Z"])
+        AwareDatetime | None, Field(alias="lastActive", examples=["2024-12-31T23:59:59.789Z"])
     ] = None
     """
     The approximate time of the most recent authenticated request from this account
@@ -13180,7 +13379,7 @@ class Users(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    users: list[User] | None = None
+    users: list[User]
 
 
 class VariantsAwsAssumeRoleInfo(ForwardModel):
@@ -13326,7 +13525,7 @@ class VariantsResolveGlobsResponse(ForwardModel):
     ] = None
 
 
-class Vendor(OpenEnum):
+class Vendor1(OpenEnum):
     unknown = "UNKNOWN"
     cisco = "CISCO"
     juniper = "JUNIPER"
@@ -13367,6 +13566,7 @@ class Vendor(OpenEnum):
     alkira = "ALKIRA"
     edge_core = "EDGE_CORE"
     zscaler = "ZSCALER"
+    illumio = "ILLUMIO"
     forward_custom = "FORWARD_CUSTOM"
 
 
@@ -13396,6 +13596,7 @@ class VendorOs(OpenEnum):
     aws_gateway_lb = "aws_gateway_lb"
     aws_service_endpoint = "aws_service_endpoint"
     aws_route_server = "aws_route_server"
+    aws_cloud_wan = "aws_cloud_wan"
     azure_cloud = "azure_cloud"
     azure_subnet = "azure_subnet"
     azure_vnet = "azure_vnet"
@@ -13410,6 +13611,7 @@ class VendorOs(OpenEnum):
     azure_express_route_gateway = "azure_express_route_gateway"
     azure_virtual_appliance = "azure_virtual_appliance"
     azure_express_route_circuit = "azure_express_route_circuit"
+    azure_route_server = "azure_route_server"
     google_cloud = "google_cloud"
     gcp_rt = "gcp_rt"
     gcp_subnet = "gcp_subnet"
@@ -13419,6 +13621,7 @@ class VendorOs(OpenEnum):
     gcp_nat_gw = "gcp_nat_gw"
     gcp_service_attachment = "gcp_service_attachment"
     gcp_intercept_deployment = "gcp_intercept_deployment"
+    gcp_cloud_router = "gcp_cloud_router"
     ibm_cloud = "ibm_cloud"
     ibm_subnet = "ibm_subnet"
     ibm_route_table = "ibm_route_table"
@@ -13461,6 +13664,8 @@ class VendorOs(OpenEnum):
     meraki_ms = "meraki_ms"
     meraki_mr = "meraki_mr"
     meraki_mx = "meraki_mx"
+    catalyst_router = "catalyst_router"
+    catalyst_switch = "catalyst_switch"
     viptela = "viptela"
     viptela_smart = "viptela_smart"
     citrix_netscaler = "citrix_netscaler"
@@ -13644,6 +13849,14 @@ class VulnerabilityDetectionResult(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
+    depends_on_config: Annotated[
+        Literal[False] | None, Field(alias="dependsOnConfig", examples=[False])
+    ] = None
+    """
+    Present (false) only when the device is vulnerable regardless of its configuration, so no config query ran;
+    omitted for every other device. A CVE whose `dependsOnConfig` is true can have some config-independent devices
+    (running an old OS version, for example).
+    """
     device: Annotated[str, Field(examples=["dev01"])]
     file_lines: Annotated[
         dict[str, list[LineRange]] | None,
@@ -13669,13 +13882,11 @@ class VulnerabilityDevice(ForwardModel):
     """
     Whether the device can receive internet traffic.
     """
-    location_id: Annotated[str | None, Field(alias="locationId", examples=["nyc"])] = None
+    location_id: Annotated[str, Field(alias="locationId", examples=["nyc"])]
     """
     The `id` of the device’s assigned [location](https://docs.fwd.app/latest/api/network-locations/).
     """
-    management_ips: Annotated[
-        list[str] | None, Field(alias="managementIps", examples=[["10.10.10.10"]])
-    ] = None
+    management_ips: Annotated[list[str], Field(alias="managementIps", examples=[["10.10.10.10"]])]
     """
     The device’s management IP addresses.
     """
@@ -13683,14 +13894,13 @@ class VulnerabilityDevice(ForwardModel):
     """
     The device’s model name.
     """
-    name: Annotated[str | None, Field(examples=["nyc-dc01-fw02"])] = None
+    name: Annotated[str, Field(examples=["nyc-dc01-fw02"])]
     """
     The name that uniquely identifies the device in the network. For most devices, this is the user-assigned
-    [classic device](https://docs.fwd.app/latest/api/classic-devices/) name. For a virtual context, this is the
-    classic device name plus context name. For a cloud device, this is a globally unique identifier assigned by the
-    cloud provider.
+    [classic device](https://docs.fwd.app/latest/api/classic-devices/) name. For a virtual context, this is the classic device name plus context
+    name. For a cloud device, this is a globally unique identifier assigned by the cloud provider.
     """
-    os_version: Annotated[str | None, Field(alias="osVersion", examples=["4.15.0F"])] = None
+    os_version: Annotated[str, Field(alias="osVersion", examples=["4.15.0F"])]
     """
     The device’s operating system version in the network Snapshot.
     """
@@ -13724,15 +13934,13 @@ class VulnerabilityDeviceWithResult(VulnerabilityDevice):
     ] = None
     """
     Relevant line ranges in the device’s configuration. Property names in this object are filenames. Use
-    [Get device data file content](https://docs.fwd.app/latest/api/network-devices/get-device-file-content/) to
-    obtain a referenced file.
+    [Get device data file content](https://docs.fwd.app/latest/api/network-devices/get-device-file-content/) to obtain a referenced file.
     """
-    result: Annotated[DetectionResult | None, Field(examples=["VULNERABLE"])] = None
+    result: Annotated[DetectionResult, Field(examples=["VULNERABLE"])]
     """
-    The device’s [detection result](https://docs.fwd.app/latest/application/security/vulnerability/#detection-results)
-    for the CVE.
+    The device’s [detection result](https://docs.fwd.app/latest/application/security/vulnerability/#detection-results) for the CVE.
     """
-    status: Annotated[Status17 | None, Field(examples=["VULNERABLE"])] = None
+    status: Annotated[Status17, Field(examples=["VULNERABLE"])]
     """
     The device’s vulnerability status for the CVE.
     """
@@ -13934,7 +14142,7 @@ class WanCircuitPatch(ForwardModel):
     name: Annotated[str | None, Field(examples=["wan-circuit-01"])] = None
 
 
-class Type69(OpenEnum):
+class Type33(OpenEnum):
     basic_auth = "BASIC_AUTH"
 
 
@@ -13948,11 +14156,11 @@ class WebhookCredential(ForwardModel):
         populate_by_name=True,
     )
     password: str | None = None
-    type: Type69 | None = None
+    type: Type33 | None = None
     username: str | None = None
 
 
-class Type70(OpenEnum):
+class Type34(OpenEnum):
     snapshot_ready = "SNAPSHOT_READY"
     nqe_verification_failure = "NQE_VERIFICATION_FAILURE"
     intent_verification_failure = "INTENT_VERIFICATION_FAILURE"
@@ -13968,7 +14176,7 @@ class WebhookEventParams(ForwardModel):
         populate_by_name=True,
     )
     network_ids: Annotated[list[str] | None, Field(alias="networkIds")] = None
-    type: Type70
+    type: Type34
 
 
 class PayloadFormat(OpenEnum):
@@ -14031,6 +14239,21 @@ class AccessControlGroup(Attribution):
     """
 
 
+class AclDiffEntryInfo(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    acl_context: Annotated[str | None, Field(alias="aclContext")] = None
+    action: str | None = None
+    file_lines: Annotated[dict[str, list[LineRange]] | None, Field(alias="fileLines")] = None
+    input_interfaces: Annotated[list[str] | None, Field(alias="inputInterfaces")] = None
+    matches: list[FieldAndValues] | None = None
+    name: str | None = None
+    negated_matches: Annotated[list[FieldAndValues] | None, Field(alias="negatedMatches")] = None
+    output_interfaces: Annotated[list[str] | None, Field(alias="outputInterfaces")] = None
+
+
 class AddressObjectCollection(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
@@ -14039,21 +14262,6 @@ class AddressObjectCollection(ForwardModel):
     address_objects: Annotated[list[ScopedAddressObject] | None, Field(alias="addressObjects")] = (
         None
     )
-
-
-class AdjacentNetworkPatch(ForwardModel):
-    """
-    Omitted means unchanged; an explicit null queryId clears it.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    connections: list[L3SyntheticWanConnection] | None = None
-    name: str | None = None
-    owned_subnets: Annotated[list[str] | None, Field(alias="ownedSubnets")] = None
-    query_id: Annotated[str | None, Field(alias="queryId")] = None
 
 
 class AdmTenableSource(ForwardModel):
@@ -14101,7 +14309,7 @@ class AdminNetwork(Network):
         extra="allow",
         populate_by_name=True,
     )
-    creator: Annotated[str | None, Field(examples=["mary"])] = None
+    creator: Annotated[str, Field(examples=["mary"])]
     """
     The creator's username, or null if the account was deleted.
     """
@@ -14162,7 +14370,9 @@ class Alias(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    created_at: Annotated[str, Field(alias="createdAt", examples=["2022-04-06T20:34:45.118Z"])]
+    created_at: Annotated[
+        AwareDatetime, Field(alias="createdAt", examples=["2022-04-06T20:34:45.118Z"])
+    ]
     creator_id: Annotated[str, Field(alias="creatorId")]
     name: str
     type: AliasType
@@ -14314,11 +14524,23 @@ class AnalyzedResourcePool(ForwardModel):
         populate_by_name=True,
     )
     resource_pools: Annotated[
-        list[Annotated[ResourcePool1 | ResourcePool2 | ResourcePool3, Field(discriminator="type")]]
+        list[Annotated[ResourcePool | ResourcePool1 | ResourcePool2, Field(discriminator="type")]]
         | None,
         Field(alias="resourcePools"),
     ] = None
     timed_out: Annotated[bool | None, Field(alias="timedOut")] = None
+
+
+class ArpEntryInfo(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    file_lines: Annotated[dict[str, list[LineRange]] | None, Field(alias="fileLines")] = None
+    ip_address: Annotated[str | None, Field(alias="ipAddress")] = None
+    mac_address: Annotated[str | None, Field(alias="macAddress")] = None
+    port: str | None = None
+    vrf_name: Annotated[str | None, Field(alias="vrfName")] = None
 
 
 class AuditLogPage(ForwardModel):
@@ -14372,11 +14594,9 @@ class AvailablePredefinedCheck(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    description: str | None = None
-    name: str | None = None
-    predefined_check_type: Annotated[
-        PredefinedCheckType | None, Field(alias="predefinedCheckType")
-    ] = None
+    description: str
+    name: str
+    predefined_check_type: Annotated[PredefinedCheckType, Field(alias="predefinedCheckType")]
 
 
 class BgpAdvertisementDiff(ForwardModel):
@@ -14408,11 +14628,11 @@ class BidirectionalVulnerabilityDiff(ForwardModel):
     warnings: VulnerabilityDiffCount | None = None
 
 
-class BypassFilter1(HopLocationFilter1):
+class BypassFilter(HopLocationFilter):
     type: Literal["DeviceFilter"]
 
 
-class BypassFilter2(HopLocationFilter6):
+class BypassFilter1(HopLocationFilter5):
     type: Literal["DeviceAliasFilter"]
 
 
@@ -14533,7 +14753,7 @@ class ChangeSetSummary(ForwardModel):
     tags: list[str] | None = None
 
 
-class CheckDefinition4(QueryStringCheck):
+class CheckDefinition3(QueryStringCheck):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -14541,7 +14761,7 @@ class CheckDefinition4(QueryStringCheck):
     check_type: Annotated[Literal["QueryStringBased"], Field(alias="checkType")]
 
 
-class CheckDefinition6(NqeCheck):
+class CheckDefinition5(NqeCheck):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -14571,17 +14791,17 @@ class ClassicDevice(Attribution):
         populate_by_name=True,
     )
     bgp_and_bmp_failure_handling: Annotated[
-        BgpAndBmpFailureHandling | None,
+        BgpAndBmpFailureHandling1 | None,
         Field(alias="bgpAndBmpFailureHandling", examples=["SWITCH_TO_CLI"]),
     ] = None
     """
     How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`.
     """
-    bgp_peer_type: Annotated[BgpPeerType | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
+    bgp_peer_type: Annotated[BgpPeerType1 | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
         None
     )
     """
-    The BGP peer types from which to collect routes. Honored only if `collectedBgpAdvertisements` is true.
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
     Defaults to `BOTH`.
     """
     bgp_subnets_to_collect: Annotated[
@@ -14592,17 +14812,17 @@ class ClassicDevice(Attribution):
     `collectBgpAdvertisements` is `true`.
     """
     bgp_table_type: Annotated[
-        BgpTableType | None, Field(alias="bgpTableType", examples=["BOTH"])
+        BgpTableType1 | None, Field(alias="bgpTableType", examples=["BOTH"])
     ] = None
     """
-    The BGP route types to collect. Honored only if `collectedBgpAdvertisements` is true. Defaults
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults
     to `BOTH`.
     """
     bmp_station_host: Annotated[
         str | None, Field(alias="bmpStationHost", examples=["10.121.7.33"])
     ] = None
     """
-    IP address or hostname of the BMP station from which BMP collection should be peformed for this device. If
+    IP address or hostname of the BMP station from which BMP collection should be performed for this device. If
     set, a jump server won’t be used for BMP collection.
     """
     cli_credential2_id: Annotated[
@@ -14661,8 +14881,7 @@ class ClassicDevice(Attribution):
     ] = None
     """
     Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is
-    required to model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this
-    device.
+    required to model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this device.
     """
     disable_ipv6_collection: Annotated[
         bool | None, Field(alias="disableIpv6Collection", examples=[False])
@@ -14730,9 +14949,8 @@ class ClassicDevice(Attribution):
     """
     location_id: Annotated[str | None, Field(alias="locationId", examples=["atl"])] = None
     """
-    The `id` of the device’s assigned Location (see
-    [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if specifically
-    requested. Defaults to "default" (the Unassigned location).
+    The `id` of the device’s assigned Location (see [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if
+    specifically requested. Defaults to "default" (the Unassigned location).
     """
     max_connections_per_min: Annotated[
         int | None, Field(alias="maxConnectionsPerMin", examples=[10])
@@ -14852,7 +15070,7 @@ class ClassicDevice(Attribution):
     The collector serving this source when one was set for it, in Forward's "C3" form. Absent when the source uses the network's default. Preview: Forward returns it but leaves it out of its API description.
     """
     created_at: Annotated[
-        str | None, Field(alias="createdAt", examples=["2021-12-29T16:30:45.111Z"])
+        AwareDatetime | None, Field(alias="createdAt", examples=["2021-12-29T16:30:45.111Z"])
     ] = None
     """
     When this source was created, ISO-8601. Observed on every live device.
@@ -14866,7 +15084,7 @@ class ClassicDevice(Attribution):
     ID of the user who created this source. Observed on every live device.
     """
     updated_at: Annotated[
-        str | None, Field(alias="updatedAt", examples=["2024-10-27T21:44:51.345Z"])
+        AwareDatetime | None, Field(alias="updatedAt", examples=["2024-10-27T21:44:51.345Z"])
     ] = None
     """
     When this source was most recently updated, ISO-8601. Observed on every live device.
@@ -14887,18 +15105,18 @@ class ClassicDevicePatch(ForwardModel):
         populate_by_name=True,
     )
     bgp_and_bmp_failure_handling: Annotated[
-        BgpAndBmpFailureHandling1 | None,
+        BgpAndBmpFailureHandling | None,
         Field(alias="bgpAndBmpFailureHandling", examples=["SWITCH_TO_CLI"]),
     ] = None
     """
     How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`. Use `null` to clear. Omit to leave
     the property alone.
     """
-    bgp_peer_type: Annotated[BgpPeerType1 | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
+    bgp_peer_type: Annotated[BgpPeerType | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
         None
     )
     """
-    The BGP peer types from which to collect routes. Honored only if `collectedBgpAdvertisements` is true.
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
     Defaults to `BOTH`. Use `null` to clear. Omit to leave the property alone.
     """
     bgp_subnets_to_collect: Annotated[
@@ -14909,17 +15127,17 @@ class ClassicDevicePatch(ForwardModel):
     `collectBgpAdvertisements` is `true`. Use `null` to clear. Omit to leave the property alone.
     """
     bgp_table_type: Annotated[
-        BgpTableType1 | None, Field(alias="bgpTableType", examples=["BOTH"])
+        BgpTableType | None, Field(alias="bgpTableType", examples=["BOTH"])
     ] = None
     """
-    The BGP route types to collect. Honored only if `collectedBgpAdvertisements` is true. Defaults to `BOTH`.
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults to `BOTH`.
     Use `null` to clear. Omit to leave the property alone.
     """
     bmp_station_host: Annotated[
         str | None, Field(alias="bmpStationHost", examples=["10.121.7.33"])
     ] = None
     """
-    IP address or hostname of the BMP station from which BMP collection should be peformed for this device. If
+    IP address or hostname of the BMP station from which BMP collection should be performed for this device. If
     set, a jump server won’t be used for BMP collection. Use `null` to clear. Omit to leave the property alone.
     """
     cli_credential2_id: Annotated[
@@ -14959,9 +15177,9 @@ class ClassicDevicePatch(ForwardModel):
         bool | None, Field(alias="collectBgpAdvertisements", examples=[False])
     ] = None
     """
-    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is
-    required to model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this
-    device. Use `null` to clear. Omit to leave the property alone.
+    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is required to
+    model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this device. Use `null` to clear. Omit to leave
+    the property alone.
     """
     collector_id: Annotated[str | None, Field(alias="collectorId", examples=["C3"])] = None
     """
@@ -15132,6 +15350,11 @@ class ClassicDevicePatch(ForwardModel):
     property is unspecified and collecting from this device requires this kind of credential. Use `null` to
     clear. Omit to leave the property alone.
     """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the device, replacing its existing tags. Tags not yet present in the network are created. `[]`
+    removes all the device’s tags. Omit to leave the property alone. `null` isn’t allowed.
+    """
     terminal_width: Annotated[
         int | None, Field(alias="terminalWidth", examples=[500], ge=80, le=500)
     ] = None
@@ -15162,7 +15385,7 @@ class ClassicDevices(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    devices: list[ClassicDevice] | None = None
+    devices: list[ClassicDevice]
 
 
 class ClassicDevicesPatch(ForwardModel):
@@ -15170,8 +15393,8 @@ class ClassicDevicesPatch(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    names: list[str] | None = None
-    update: ClassicDevicePatch | None = None
+    names: list[str]
+    update: ClassicDevicePatch
 
 
 class CliCredential(ForwardModel):
@@ -15184,14 +15407,10 @@ class CliCredential(ForwardModel):
     Whether this credential can be attempted on devices not explicitly configured to use it.
     Defaults to true.
     """
-    id: Annotated[str | None, Field(examples=["L-3"])] = None
+    id: Annotated[str, Field(examples=["L-3"])]
     name: Annotated[str, Field(examples=["admin (sjc)"])]
     """
     For display purposes in the application
-    """
-    password: Annotated[str, Field(examples=["my-s3cr3t-p4s$w0rd"])]
-    """
-    A system-generated identifier is substituted for the actual password in responses.
     """
     privilege_level: Annotated[int | None, Field(alias="privilegeLevel", examples=[15])] = None
     """
@@ -15487,7 +15706,7 @@ class CloudAccount(ForwardModel):
     """
     Azure: the last test result per subscription ID. Observed on live AZURE accounts.
     """
-    type: Type8
+    type: Type15
     use_forward_account_to_assume_role: Annotated[
         bool | None, Field(alias="useForwardAccountToAssumeRole")
     ] = None
@@ -15552,7 +15771,7 @@ class CloudAccountPatch(ForwardModel):
     """
     AZURE: replaces the subscription IDs. Presence-aware (JsonProp): omit to leave unchanged. Whether an explicit null clears them is not verified against the source.
     """
-    type: Type8
+    type: Type15
 
 
 class CloudAccountWithMeta(CloudAccount):
@@ -15570,7 +15789,7 @@ class CloudObjectDiffEntry(ForwardModel):
     )
     a: CloudObjectMetadata | None = None
     b: CloudObjectMetadata | None = None
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
 
 
 class CloudObjectDiffStat(ForwardModel):
@@ -15653,27 +15872,20 @@ class CollectionScheduleDefinition(ForwardModel):
     """
 
 
-class CollectorState(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    busy_status: Annotated[CollectorStatus | None, Field(alias="busyStatus")] = None
-    """
-    Absent if the network has no Collector assigned
-    """
-    is_set: Annotated[bool, Field(alias="isSet")]
-    """
-    Whether the network has a Collector assigned
-    """
-
-
-class ColumnFilter1(DefaultColumnFilter):
+class ColumnFilter(DefaultColumnFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
     operator: Literal["DEFAULT"]
+
+
+class ColumnFilter2(EqualsAnyColumnFilter):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    operator: Literal["EQUALS_ANY"]
 
 
 class CommandValidationResponse(ForwardModel):
@@ -15737,7 +15949,7 @@ class ConnectivityDetailsRequest(ForwardModel):
         populate_by_name=True,
     )
     dst_resource_pool: Annotated[
-        ResourcePool1 | ResourcePool2 | ResourcePool3,
+        ResourcePool | ResourcePool1 | ResourcePool2,
         Field(alias="dstResourcePool", discriminator="type"),
     ]
     """
@@ -15745,7 +15957,7 @@ class ConnectivityDetailsRequest(ForwardModel):
     """
     protocol_exclusions: Annotated[list[int] | None, Field(alias="protocolExclusions")] = None
     src_resource_pool: Annotated[
-        ResourcePool1 | ResourcePool2 | ResourcePool3,
+        ResourcePool | ResourcePool1 | ResourcePool2,
         Field(alias="srcResourcePool", discriminator="type"),
     ]
     """
@@ -15763,6 +15975,1403 @@ class ConnectivityTestResult(SourceConnectivityResult):
         populate_by_name=True,
     )
     device_name: Annotated[str, Field(alias="deviceName")]
+
+
+class ControllerDevice(Attribution):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    bgp_and_bmp_failure_handling: Annotated[
+        BgpAndBmpFailureHandling1 | None,
+        Field(alias="bgpAndBmpFailureHandling", examples=["SWITCH_TO_CLI"]),
+    ] = None
+    """
+    How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`.
+    """
+    bgp_peer_type: Annotated[BgpPeerType1 | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
+        None
+    )
+    """
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
+    Defaults to `BOTH`.
+    """
+    bgp_subnets_to_collect: Annotated[
+        list[str] | None, Field(alias="bgpSubnetsToCollect", examples=[["123.223.47.0/24"]])
+    ] = None
+    """
+    Restricts collection of BGP advertisements to specific subnets if the device supports it. Honored only if
+    `collectBgpAdvertisements` is `true`.
+    """
+    bgp_table_type: Annotated[
+        BgpTableType1 | None, Field(alias="bgpTableType", examples=["BOTH"])
+    ] = None
+    """
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults
+    to `BOTH`.
+    """
+    bmp_station_host: Annotated[
+        str | None, Field(alias="bmpStationHost", examples=["10.121.7.33"])
+    ] = None
+    """
+    IP address or hostname of the BMP station from which BMP collection should be performed for this device. If
+    set, a jump server won’t be used for BMP collection.
+    """
+    cli_credential2_id: Annotated[
+        str | None, Field(alias="cliCredential2Id", examples=["PM-2"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `PRIVILEGED_MODE` (for Cisco-like or Checkpoint devices) or `SHELL` (for
+    Avi controllers). On Checkpoint, this credential is used for TACACS privilege escalation. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential.
+    """
+    cli_credential3_id: Annotated[
+        str | None, Field(alias="cliCredential3Id", examples=["EM-6"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `EXPERT_MODE` (for Checkpoint devices). Can be set with or without a
+    `PRIVILEGED_MODE` credential for `cliCredential2Id`. Credential auto-association will be attempted using
+    credentials configured to allow it if this property is unspecified and collecting from this device requires
+    this kind of credential.
+    """
+    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId", examples=["L-3"])] = (
+        None
+    )
+    """
+    The `id` of a CliCredential of type `LOGIN`. Relevant for devices collected via SSH or Telnet. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential.
+    """
+    collect: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to collect from the device. Defaults to true.
+    """
+    collect_bgp_advertisements: Annotated[
+        bool | None, Field(alias="collectBgpAdvertisements", examples=[False])
+    ] = None
+    """
+    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is
+    required to model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this device.
+    """
+    disable_ipv6_collection: Annotated[
+        bool | None, Field(alias="disableIpv6Collection", examples=[False])
+    ] = None
+    """
+    Disables collection of any IPv6 forwarding state on the device. Defaults to false.
+    """
+    enable_snmp_collection: Annotated[
+        bool | None, Field(alias="enableSnmpCollection", examples=[False])
+    ] = None
+    """
+    Whether to collect performance data (counters) via SNMP. Defaults to false.
+    """
+    full_collection_log: Annotated[
+        bool | None, Field(alias="fullCollectionLog", examples=[False])
+    ] = None
+    """
+    Enables more detailed logging during collection. Defaults to false.
+    """
+    high_cpu_usage: Annotated[
+        float | None, Field(alias="highCpuUsage", examples=[0.85], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which CPU usage is considered high. Defaults to 0.8 (80.0%).
+    """
+    high_input_utilization: Annotated[
+        float | None, Field(alias="highInputUtilization", examples=[0.8], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered high. Defaults to 0.9
+    (90.0%).
+    """
+    high_memory_usage: Annotated[
+        float | None, Field(alias="highMemoryUsage", examples=[0.92], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which memory usage is considered high. Defaults to 0.9 (90.0%).
+    """
+    high_output_utilization: Annotated[
+        float | None, Field(alias="highOutputUtilization", examples=[0.88], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered high. Defaults to 0.9
+    (90.0%).
+    """
+    host: Annotated[str, Field(examples=["10.121.7.13"])]
+    """
+    IP address or hostname used to connect to the device.
+    """
+    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId", examples=["H-5"])] = (
+        None
+    )
+    """
+    The `id` of an HttpCredential of type `LOGIN` or `API_KEY`. Relevant for devices collected via HTTPS or
+    HTTP. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential.
+    """
+    jump_server_id: Annotated[str | None, Field(alias="jumpServerId", examples=["J-0"])] = None
+    """
+    The `id` of the JumpServer that should be used to collect from this device.
+    """
+    large_rtt: Annotated[bool | None, Field(alias="largeRtt", examples=[False])] = None
+    """
+    Whether the device has a large round-trip time (requires a longer response timeout).
+    """
+    location_id: Annotated[str | None, Field(alias="locationId", examples=["atl"])] = None
+    """
+    The `id` of the device’s assigned Location (see [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if
+    specifically requested. Defaults to "default" (the Unassigned location).
+    """
+    max_connections_per_min: Annotated[
+        int | None, Field(alias="maxConnectionsPerMin", examples=[10])
+    ] = None
+    """
+    The maximum number of connections to this device that should be attempted per minute. Setting this property
+    can prevent spurious connectivity test failures if the device’s SSH server is configured with a connection
+    rate limit.
+    """
+    medium_cpu_usage: Annotated[
+        float | None, Field(alias="mediumCpuUsage", examples=[0.7], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which CPU usage is considered medium high. Has no default value.
+    """
+    medium_input_utilization: Annotated[
+        float | None, Field(alias="mediumInputUtilization", examples=[0.72], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered medium high. Has no
+    default value.
+    """
+    medium_memory_usage: Annotated[
+        float | None, Field(alias="mediumMemoryUsage", examples=[0.71], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which memory usage is considered medium high. Has no default value.
+    """
+    medium_output_utilization: Annotated[
+        float | None, Field(alias="mediumOutputUtilization", examples=[0.73], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered medium high. Has no
+    default value.
+    """
+    min_bytes_read_per_sec: Annotated[
+        int | None, Field(alias="minBytesReadPerSec", examples=[1000])
+    ] = None
+    """
+    The minimum read rate in bytes/sec required to prevent collection from failing with a
+    `SLOW_READ_RATE_DETECTED` error. Defaults to 500.
+    """
+    name: Annotated[str, Field(examples=["apic1"])]
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names. May consist of
+    letters, digits, dots, hyphens, and underscores.
+    """
+    ndo_name: Annotated[str | None, Field(alias="ndoName")] = None
+    """
+    The `name` of the Cisco Nexus Dashboard Orchestrator (NDO) host linked to this APIC, if any.
+    """
+    note: str | None = None
+    """
+    An optional description or note about the device.
+    """
+    pagination_mode: Annotated[
+        PaginationMode | None, Field(alias="paginationMode", examples=["KEEP_UNCHANGED"])
+    ] = None
+    """
+    The pagination mode to use during collection. Relevant for devices collected via SSH or Telnet. Defaults to
+    `DISABLE_PAGINATION`. Per-command pagination (such as appending `| more`) may be used if set to
+    `ENABLE_PAGINATION` for a device that doesn’t have a per-session pagination mode setting.
+    """
+    port: Annotated[int | None, Field(examples=[22], ge=1, le=65535)] = None
+    """
+    Port used to connect to the device. The default value depends on the collection protocol: 22 for SSH, 443
+    for HTTPS, etc.
+    """
+    prompt: Annotated[str | None, Field(examples=["y/n"])] = None
+    """
+    A case-insensitive glob pattern used to identify an interactive prompt. When this pattern matches the end of
+    the prompt, ignoring any trailing whitespace, the Collector will enter the configured `promptResponse`.
+    Relevant for devices collected via SSH or Telnet.
+    """
+    prompt_response: Annotated[str | None, Field(alias="promptResponse", examples=["y"])] = None
+    """
+    What the Collector should enter in response to a device prompt matching `prompt` in order to proceed.
+    Relevant for devices collected via SSH or Telnet. Required if `prompt` is set.
+    """
+    snmp_credential_id: Annotated[str | None, Field(alias="snmpCredentialId", examples=["S-4"])] = (
+        None
+    )
+    """
+    The `id` of an SnmpCredential. Used to collect performance data (counters) if `enableSnmpCollection` is
+    true. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential.
+    """
+    tags: list[str] | None = None
+    """
+    Tags assigned to the device. Present only if specifically requested.
+    """
+    terminal_width: Annotated[
+        int | None, Field(alias="terminalWidth", examples=[500], ge=80, le=500)
+    ] = None
+    """
+    Width of pseudo-terminal in characters. A high value can prevent long lines from wrapping. Defaults to 500.
+    Relevant for devices collected via SSH or Telnet.
+    """
+    test_result: Annotated[SourceConnectivityResult | None, Field(alias="testResult")] = None
+    """
+    The device’s most recent connectivity test result. Present only if specifically requested. Absent if the
+    device’s connectivity hasn’t been tested since the last substantial edit to the device.
+    """
+    type: Annotated[ControllerDeviceType | None, Field(examples=["cisco_apic_api"])] = None
+    """
+    Auto-detected during connectivity testing if unspecified.
+    """
+    use_file_transfer_for_large_output: Annotated[
+        bool | None, Field(alias="useFileTransferForLargeOutput", examples=[False])
+    ] = None
+    """
+    Whether to use file transfer instead of printing large command output directly to the shell. This is
+    currently only supported for Juniper devices when executing routing table commands. The primary purpose is
+    to avoid printing large outputs directly to the shell, which on Juniper devices can interfere with packet
+    forwarding performance. Instead, the command output is written to a temporary file on the device and then
+    transferred over a separate connection. After the transfer is complete, the temporary file is deleted to
+    prevent unnecessary disk usage on the device.
+    """
+
+
+class ControllerDevicePatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    bgp_and_bmp_failure_handling: Annotated[
+        BgpAndBmpFailureHandling | None,
+        Field(alias="bgpAndBmpFailureHandling", examples=["SWITCH_TO_CLI"]),
+    ] = None
+    """
+    How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`. Use `null` to clear. Omit to leave
+    the property alone.
+    """
+    bgp_peer_type: Annotated[BgpPeerType | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
+        None
+    )
+    """
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
+    Defaults to `BOTH`. Use `null` to clear. Omit to leave the property alone.
+    """
+    bgp_subnets_to_collect: Annotated[
+        list[str] | None, Field(alias="bgpSubnetsToCollect", examples=[["123.223.47.0/24"]])
+    ] = None
+    """
+    Restricts collection of BGP advertisements to specific subnets if the device supports it. Honored only if
+    `collectBgpAdvertisements` is `true`. Use `null` to clear. Omit to leave the property alone.
+    """
+    bgp_table_type: Annotated[
+        BgpTableType | None, Field(alias="bgpTableType", examples=["BOTH"])
+    ] = None
+    """
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults to `BOTH`.
+    Use `null` to clear. Omit to leave the property alone.
+    """
+    bmp_station_host: Annotated[
+        str | None, Field(alias="bmpStationHost", examples=["10.121.7.33"])
+    ] = None
+    """
+    IP address or hostname of the BMP station from which BMP collection should be performed for this device. If
+    set, a jump server won’t be used for BMP collection. Use `null` to clear. Omit to leave the property alone.
+    """
+    cli_credential2_id: Annotated[
+        str | None, Field(alias="cliCredential2Id", examples=["PM-2"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `PRIVILEGED_MODE` (for Cisco-like or Checkpoint devices) or `SHELL` (for
+    Avi controllers). On Checkpoint, this credential is used for TACACS privilege escalation. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    cli_credential3_id: Annotated[
+        str | None, Field(alias="cliCredential3Id", examples=["EM-6"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `EXPERT_MODE` (for Checkpoint devices). Can be set with or without a
+    `PRIVILEGED_MODE` credential for `cliCredential2Id`. Credential auto-association will be attempted using
+    credentials configured to allow it if this property is unspecified and collecting from this device requires
+    this kind of credential. Use `null` to clear. Omit to leave the property alone.
+    """
+    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId", examples=["L-3"])] = (
+        None
+    )
+    """
+    The `id` of a CliCredential of type `LOGIN`. Relevant for devices collected via SSH or Telnet. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    collect: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to collect from the device. Defaults to true. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    collect_bgp_advertisements: Annotated[
+        bool | None, Field(alias="collectBgpAdvertisements", examples=[False])
+    ] = None
+    """
+    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is required to
+    model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this device. Use `null` to clear. Omit to leave
+    the property alone.
+    """
+    concurrency: int | None = None
+    """
+    How many sessions Forward opens to the device at once. Preview: Forward accepts it but leaves it out of its API description.
+    """
+    disable_ipv6_collection: Annotated[
+        bool | None, Field(alias="disableIpv6Collection", examples=[False])
+    ] = None
+    """
+    Disables collection of any IPv6 forwarding state on the device. Defaults to false. Use `null` to clear. Omit
+    to leave the property alone.
+    """
+    enable_snmp_collection: Annotated[
+        bool | None, Field(alias="enableSnmpCollection", examples=[False])
+    ] = None
+    """
+    Whether to collect performance data (counters) via SNMP. Defaults to false. Use `null` to clear. Omit to
+    leave the property alone.
+    """
+    full_collection_log: Annotated[
+        bool | None, Field(alias="fullCollectionLog", examples=[False])
+    ] = None
+    """
+    Enables more detailed logging during collection. Defaults to false. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    high_cpu_usage: Annotated[float | None, Field(alias="highCpuUsage", examples=[0.85])] = None
+    """
+    Threshold at or above which CPU usage is considered high. Defaults to 0.8 (80.0%). Use `null` to clear. Omit
+    to leave the property alone.
+    """
+    high_input_utilization: Annotated[
+        float | None, Field(alias="highInputUtilization", examples=[0.8])
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered high. Defaults to 0.9 (90.0%). Use
+    `null` to clear. Omit to leave the property alone.
+    """
+    high_memory_usage: Annotated[float | None, Field(alias="highMemoryUsage", examples=[0.92])] = (
+        None
+    )
+    """
+    Threshold at or above which memory usage is considered high. Defaults to 0.9 (90.0%). Use `null` to clear.
+    Omit to leave the property alone.
+    """
+    high_output_utilization: Annotated[
+        float | None, Field(alias="highOutputUtilization", examples=[0.88])
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered high. Defaults to 0.9 (90.0%). Use
+    `null` to clear. Omit to leave the property alone.
+    """
+    host: Annotated[str | None, Field(examples=["10.121.7.13"])] = None
+    """
+    IP address or hostname used to connect to the device. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId", examples=["H-5"])] = (
+        None
+    )
+    """
+    The `id` of an HttpCredential of type `LOGIN` or `API_KEY`. Relevant for devices collected via HTTPS or
+    HTTP. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential. Use `null` to
+    clear. Omit to leave the property alone.
+    """
+    jump_server_id: Annotated[str | None, Field(alias="jumpServerId", examples=["J-0"])] = None
+    """
+    The `id` of the JumpServer that should be used to collect from this device. Use `null` to clear. Omit to
+    leave the property alone.
+    """
+    large_rtt: Annotated[bool | None, Field(alias="largeRtt", examples=[False])] = None
+    """
+    Whether the device has a large round-trip time (requires a longer response timeout). Use `null` to clear.
+    Omit to leave the property alone.
+    """
+    max_connections_per_min: Annotated[
+        int | None, Field(alias="maxConnectionsPerMin", examples=[10])
+    ] = None
+    """
+    The maximum number of connections to this device that should be attempted per minute. Setting this property
+    can prevent spurious connectivity test failures if the device’s SSH server is configured with a connection
+    rate limit. Use `null` to clear. Omit to leave the property alone.
+    """
+    medium_cpu_usage: Annotated[float | None, Field(alias="mediumCpuUsage", examples=[0.7])] = None
+    """
+    Threshold at or above which CPU usage is considered medium high. Has no default value. Use `null` to clear.
+    Omit to leave the property alone.
+    """
+    medium_input_utilization: Annotated[
+        float | None, Field(alias="mediumInputUtilization", examples=[0.72])
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered medium high. Has no default value. Use
+    `null` to clear. Omit to leave the property alone.
+    """
+    medium_memory_usage: Annotated[
+        float | None, Field(alias="mediumMemoryUsage", examples=[0.71])
+    ] = None
+    """
+    Threshold at or above which memory usage is considered medium high. Has no default value. Use `null` to
+    clear. Omit to leave the property alone.
+    """
+    medium_output_utilization: Annotated[
+        float | None, Field(alias="mediumOutputUtilization", examples=[0.73])
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered medium high. Has no default value.
+    Use `null` to clear. Omit to leave the property alone.
+    """
+    min_bytes_read_per_sec: Annotated[
+        int | None, Field(alias="minBytesReadPerSec", examples=[1000])
+    ] = None
+    """
+    The minimum read rate in bytes/sec required to prevent collection from failing with a
+    `SLOW_READ_RATE_DETECTED` error. Defaults to 500. Use `null` to clear. Omit to leave the property alone.
+    """
+    name: Annotated[str | None, Field(examples=["apic1"])] = None
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names. May consist of
+    letters, digits, dots, hyphens, and underscores. Use `null` to clear. Omit to leave the property alone.
+    """
+    ndo_name: Annotated[str | None, Field(alias="ndoName")] = None
+    """
+    The `name` of the Cisco Nexus Dashboard Orchestrator (NDO) host linked to this APIC, if any. Use `null` to clear.
+    Omit to leave the property alone.
+    """
+    note: str | None = None
+    """
+    An optional description or note about the device. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    pagination_mode: Annotated[
+        PaginationMode | None, Field(alias="paginationMode", examples=["KEEP_UNCHANGED"])
+    ] = None
+    """
+    The pagination mode to use during collection. Relevant for devices collected via SSH or Telnet. Defaults to
+    `DISABLE_PAGINATION`. Per-command pagination (such as appending `| more`) may be used if set to
+    `ENABLE_PAGINATION` for a device that doesn’t have a per-session pagination mode setting. Use `null` to
+    clear. Omit to leave the property alone.
+    """
+    port: Annotated[int | None, Field(examples=[22])] = None
+    """
+    Port used to connect to the device. The default value depends on the collection protocol: 22 for SSH, 443
+    for HTTPS, etc. Use `null` to clear. Omit to leave the property alone.
+    """
+    prompt: Annotated[str | None, Field(examples=["y/n"])] = None
+    """
+    A case-insensitive glob pattern used to identify an interactive prompt. When this pattern matches the end of
+    the prompt, ignoring any trailing whitespace, the Collector will enter the configured `promptResponse`.
+    Relevant for devices collected via SSH or Telnet. Use `null` to clear. Omit to leave the property alone.
+    """
+    prompt_response: Annotated[str | None, Field(alias="promptResponse", examples=["y"])] = None
+    """
+    What the Collector should enter in response to a device prompt matching `prompt` in order to proceed.
+    Relevant for devices collected via SSH or Telnet. Required if `prompt` is set. Use `null` to clear. Omit to
+    leave the property alone.
+    """
+    snmp_credential_id: Annotated[str | None, Field(alias="snmpCredentialId", examples=["S-4"])] = (
+        None
+    )
+    """
+    The `id` of an SnmpCredential. Used to collect performance data (counters) if `enableSnmpCollection` is
+    true. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential. Use `null` to
+    clear. Omit to leave the property alone.
+    """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the device, replacing its existing tags. Tags not yet present in the network are created. `[]`
+    removes all the device’s tags. Omit to leave the property alone. `null` isn’t allowed.
+    """
+    terminal_width: Annotated[int | None, Field(alias="terminalWidth", examples=[500])] = None
+    """
+    Width of pseudo-terminal in characters. A high value can prevent long lines from wrapping. Defaults to 500.
+    Relevant for devices collected via SSH or Telnet. Use `null` to clear. Omit to leave the property alone.
+    """
+    type: Annotated[ControllerDeviceType | None, Field(examples=["cisco_apic_api"])] = None
+    """
+    Auto-detected during connectivity testing if unspecified. Use `null` to clear. Omit to leave the property
+    alone.
+    """
+    use_file_transfer_for_large_output: Annotated[
+        bool | None, Field(alias="useFileTransferForLargeOutput", examples=[False])
+    ] = None
+    """
+    Whether to use file transfer instead of printing large command output directly to the shell. This is
+    currently only supported for Juniper devices when executing routing table commands. The primary purpose is
+    to avoid printing large outputs directly to the shell, which on Juniper devices can interfere with packet
+    forwarding performance. Instead, the command output is written to a temporary file on the device and then
+    transferred over a separate connection. After the transfer is complete, the temporary file is deleted to
+    prevent unnecessary disk usage on the device. Use `null` to clear. Omit to leave the property alone.
+    """
+
+
+class ControllerDeviceWithMeta(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    bgp_and_bmp_failure_handling: Annotated[
+        BgpAndBmpFailureHandling1 | None,
+        Field(alias="bgpAndBmpFailureHandling", examples=["SWITCH_TO_CLI"]),
+    ] = None
+    """
+    How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`.
+    """
+    bgp_peer_type: Annotated[BgpPeerType1 | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
+        None
+    )
+    """
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
+    Defaults to `BOTH`.
+    """
+    bgp_subnets_to_collect: Annotated[
+        list[str] | None, Field(alias="bgpSubnetsToCollect", examples=[["123.223.47.0/24"]])
+    ] = None
+    """
+    Restricts collection of BGP advertisements to specific subnets if the device supports it. Honored only if
+    `collectBgpAdvertisements` is `true`.
+    """
+    bgp_table_type: Annotated[
+        BgpTableType1 | None, Field(alias="bgpTableType", examples=["BOTH"])
+    ] = None
+    """
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults
+    to `BOTH`.
+    """
+    bmp_station_host: Annotated[
+        str | None, Field(alias="bmpStationHost", examples=["10.121.7.33"])
+    ] = None
+    """
+    IP address or hostname of the BMP station from which BMP collection should be performed for this device. If
+    set, a jump server won’t be used for BMP collection.
+    """
+    cli_credential2_id: Annotated[
+        str | None, Field(alias="cliCredential2Id", examples=["PM-2"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `PRIVILEGED_MODE` (for Cisco-like or Checkpoint devices) or `SHELL` (for
+    Avi controllers). On Checkpoint, this credential is used for TACACS privilege escalation. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential.
+    """
+    cli_credential3_id: Annotated[
+        str | None, Field(alias="cliCredential3Id", examples=["EM-6"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `EXPERT_MODE` (for Checkpoint devices). Can be set with or without a
+    `PRIVILEGED_MODE` credential for `cliCredential2Id`. Credential auto-association will be attempted using
+    credentials configured to allow it if this property is unspecified and collecting from this device requires
+    this kind of credential.
+    """
+    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId", examples=["L-3"])] = (
+        None
+    )
+    """
+    The `id` of a CliCredential of type `LOGIN`. Relevant for devices collected via SSH or Telnet. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential.
+    """
+    collect: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to collect from the device. Defaults to true.
+    """
+    collect_bgp_advertisements: Annotated[
+        bool | None, Field(alias="collectBgpAdvertisements", examples=[False])
+    ] = None
+    """
+    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is required to
+    model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this device.
+    """
+    disable_ipv6_collection: Annotated[
+        bool | None, Field(alias="disableIpv6Collection", examples=[False])
+    ] = None
+    """
+    Disables collection of any IPv6 forwarding state on the device. Defaults to false.
+    """
+    enable_snmp_collection: Annotated[
+        bool | None, Field(alias="enableSnmpCollection", examples=[False])
+    ] = None
+    """
+    Whether to collect performance data (counters) via SNMP. Defaults to false.
+    """
+    full_collection_log: Annotated[
+        bool | None, Field(alias="fullCollectionLog", examples=[False])
+    ] = None
+    """
+    Enables more detailed logging during collection. Defaults to false.
+    """
+    high_cpu_usage: Annotated[
+        float | None, Field(alias="highCpuUsage", examples=[0.85], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which CPU usage is considered high. Defaults to 0.8 (80.0%).
+    """
+    high_input_utilization: Annotated[
+        float | None, Field(alias="highInputUtilization", examples=[0.8], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered high. Defaults to 0.9
+    (90.0%).
+    """
+    high_memory_usage: Annotated[
+        float | None, Field(alias="highMemoryUsage", examples=[0.92], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which memory usage is considered high. Defaults to 0.9 (90.0%).
+    """
+    high_output_utilization: Annotated[
+        float | None, Field(alias="highOutputUtilization", examples=[0.88], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered high. Defaults to 0.9
+    (90.0%).
+    """
+    host: Annotated[str, Field(examples=["10.121.7.13"])]
+    """
+    IP address or hostname used to connect to the device.
+    """
+    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId", examples=["H-5"])] = (
+        None
+    )
+    """
+    The `id` of an HttpCredential of type `LOGIN` or `API_KEY`. Relevant for devices collected via HTTPS or
+    HTTP. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential.
+    """
+    jump_server_id: Annotated[str | None, Field(alias="jumpServerId", examples=["J-0"])] = None
+    """
+    The `id` of the JumpServer that should be used to collect from this device.
+    """
+    large_rtt: Annotated[bool | None, Field(alias="largeRtt", examples=[False])] = None
+    """
+    Whether the device has a large round-trip time (requires a longer response timeout).
+    """
+    max_connections_per_min: Annotated[
+        int | None, Field(alias="maxConnectionsPerMin", examples=[10])
+    ] = None
+    """
+    The maximum number of connections to this device that should be attempted per minute. Setting this property
+    can prevent spurious connectivity test failures if the device’s SSH server is configured with a connection
+    rate limit.
+    """
+    medium_cpu_usage: Annotated[
+        float | None, Field(alias="mediumCpuUsage", examples=[0.7], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which CPU usage is considered medium high. Has no default value.
+    """
+    medium_input_utilization: Annotated[
+        float | None, Field(alias="mediumInputUtilization", examples=[0.72], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered medium high. Has no
+    default value.
+    """
+    medium_memory_usage: Annotated[
+        float | None, Field(alias="mediumMemoryUsage", examples=[0.71], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which memory usage is considered medium high. Has no default value.
+    """
+    medium_output_utilization: Annotated[
+        float | None, Field(alias="mediumOutputUtilization", examples=[0.73], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered medium high. Has no
+    default value.
+    """
+    min_bytes_read_per_sec: Annotated[
+        int | None, Field(alias="minBytesReadPerSec", examples=[1000])
+    ] = None
+    """
+    The minimum read rate in bytes/sec required to prevent collection from failing with a
+    `SLOW_READ_RATE_DETECTED` error. Defaults to 500.
+    """
+    name: Annotated[str, Field(examples=["apic1"])]
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names. May consist of
+    letters, digits, dots, hyphens, and underscores.
+    """
+    ndo_name: Annotated[str | None, Field(alias="ndoName")] = None
+    """
+    The `name` of the Cisco Nexus Dashboard Orchestrator (NDO) host linked to this APIC, if any.
+    """
+    note: str | None = None
+    """
+    An optional description or note about the device.
+    """
+    pagination_mode: Annotated[
+        PaginationMode | None, Field(alias="paginationMode", examples=["KEEP_UNCHANGED"])
+    ] = None
+    """
+    The pagination mode to use during collection. Relevant for devices collected via SSH or Telnet. Defaults to
+    `DISABLE_PAGINATION`. Per-command pagination (such as appending `| more`) may be used if set to
+    `ENABLE_PAGINATION` for a device that doesn’t have a per-session pagination mode setting.
+    """
+    port: Annotated[int | None, Field(examples=[22], ge=1, le=65535)] = None
+    """
+    Port used to connect to the device. The default value depends on the collection protocol: 22 for SSH, 443
+    for HTTPS, etc.
+    """
+    prompt: Annotated[str | None, Field(examples=["y/n"])] = None
+    """
+    A case-insensitive glob pattern used to identify an interactive prompt. When this pattern matches the end of
+    the prompt, ignoring any trailing whitespace, the Collector will enter the configured `promptResponse`.
+    Relevant for devices collected via SSH or Telnet.
+    """
+    prompt_response: Annotated[str | None, Field(alias="promptResponse", examples=["y"])] = None
+    """
+    What the Collector should enter in response to a device prompt matching `prompt` in order to proceed.
+    Relevant for devices collected via SSH or Telnet. Required if `prompt` is set.
+    """
+    snmp_credential_id: Annotated[str | None, Field(alias="snmpCredentialId", examples=["S-4"])] = (
+        None
+    )
+    """
+    The `id` of an SnmpCredential. Used to collect performance data (counters) if `enableSnmpCollection` is
+    true. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential.
+    """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the device. Tags not yet present in the network are created. When replacing an existing
+    device, omit `tags` to keep its tags or specify a (possibly empty) `tags` array to replace them.
+    """
+    terminal_width: Annotated[
+        int | None, Field(alias="terminalWidth", examples=[500], ge=80, le=500)
+    ] = None
+    """
+    Width of pseudo-terminal in characters. A high value can prevent long lines from wrapping. Defaults to 500.
+    Relevant for devices collected via SSH or Telnet.
+    """
+    type: Annotated[ControllerDeviceType | None, Field(examples=["cisco_apic_api"])] = None
+    """
+    Auto-detected during connectivity testing if unspecified.
+    """
+    use_file_transfer_for_large_output: Annotated[
+        bool | None, Field(alias="useFileTransferForLargeOutput", examples=[False])
+    ] = None
+    """
+    Whether to use file transfer instead of printing large command output directly to the shell. This is
+    currently only supported for Juniper devices when executing routing table commands. The primary purpose is
+    to avoid printing large outputs directly to the shell, which on Juniper devices can interfere with packet
+    forwarding performance. Instead, the command output is written to a temporary file on the device and then
+    transferred over a separate connection. After the transfer is complete, the temporary file is deleted to
+    prevent unnecessary disk usage on the device.
+    """
+
+
+class ControllerManagedDevice(Attribution):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    bgp_and_bmp_failure_handling: Annotated[
+        BgpAndBmpFailureHandling1 | None,
+        Field(alias="bgpAndBmpFailureHandling", examples=["SWITCH_TO_CLI"]),
+    ] = None
+    """
+    How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`.
+    """
+    bgp_peer_type: Annotated[BgpPeerType1 | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
+        None
+    )
+    """
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
+    Defaults to `BOTH`.
+    """
+    bgp_subnets_to_collect: Annotated[
+        list[str] | None, Field(alias="bgpSubnetsToCollect", examples=[["123.223.47.0/24"]])
+    ] = None
+    """
+    Restricts collection of BGP advertisements to specific subnets if the device supports it. Honored only if
+    `collectBgpAdvertisements` is `true`.
+    """
+    bgp_table_type: Annotated[
+        BgpTableType1 | None, Field(alias="bgpTableType", examples=["BOTH"])
+    ] = None
+    """
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults
+    to `BOTH`.
+    """
+    bmp_station_host: Annotated[
+        str | None, Field(alias="bmpStationHost", examples=["10.121.7.33"])
+    ] = None
+    """
+    IP address or hostname of the BMP station from which BMP collection should be performed for this device. If
+    set, a jump server won’t be used for BMP collection.
+    """
+    cli_credential2_id: Annotated[
+        str | None, Field(alias="cliCredential2Id", examples=["PM-2"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `PRIVILEGED_MODE` (for Cisco-like or Checkpoint devices) or `SHELL` (for
+    Avi controllers). On Checkpoint, this credential is used for TACACS privilege escalation. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential.
+    """
+    cli_credential3_id: Annotated[
+        str | None, Field(alias="cliCredential3Id", examples=["EM-6"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `EXPERT_MODE` (for Checkpoint devices). Can be set with or without a
+    `PRIVILEGED_MODE` credential for `cliCredential2Id`. Credential auto-association will be attempted using
+    credentials configured to allow it if this property is unspecified and collecting from this device requires
+    this kind of credential.
+    """
+    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId", examples=["L-3"])] = (
+        None
+    )
+    """
+    The `id` of a CliCredential of type `LOGIN`. Relevant for devices collected via SSH or Telnet. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential.
+    """
+    collect: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to collect from the device. Defaults to true.
+    """
+    collect_bgp_advertisements: Annotated[
+        bool | None, Field(alias="collectBgpAdvertisements", examples=[False])
+    ] = None
+    """
+    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is
+    required to model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this device.
+    """
+    disable_ipv6_collection: Annotated[
+        bool | None, Field(alias="disableIpv6Collection", examples=[False])
+    ] = None
+    """
+    Disables collection of any IPv6 forwarding state on the device. Defaults to false.
+    """
+    enable_snmp_collection: Annotated[
+        bool | None, Field(alias="enableSnmpCollection", examples=[False])
+    ] = None
+    """
+    Whether to collect performance data (counters) via SNMP. Defaults to false.
+    """
+    full_collection_log: Annotated[
+        bool | None, Field(alias="fullCollectionLog", examples=[False])
+    ] = None
+    """
+    Enables more detailed logging during collection. Defaults to false.
+    """
+    high_cpu_usage: Annotated[
+        float | None, Field(alias="highCpuUsage", examples=[0.85], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which CPU usage is considered high. Defaults to 0.8 (80.0%).
+    """
+    high_input_utilization: Annotated[
+        float | None, Field(alias="highInputUtilization", examples=[0.8], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered high. Defaults to 0.9
+    (90.0%).
+    """
+    high_memory_usage: Annotated[
+        float | None, Field(alias="highMemoryUsage", examples=[0.92], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which memory usage is considered high. Defaults to 0.9 (90.0%).
+    """
+    high_output_utilization: Annotated[
+        float | None, Field(alias="highOutputUtilization", examples=[0.88], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered high. Defaults to 0.9
+    (90.0%).
+    """
+    host: Annotated[str, Field(examples=["10.121.7.13"])]
+    """
+    IP address or hostname used to connect to the device.
+    """
+    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId", examples=["H-5"])] = (
+        None
+    )
+    """
+    The `id` of an HttpCredential of type `LOGIN` or `API_KEY`. Relevant for devices collected via HTTPS or
+    HTTP. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential.
+    """
+    jump_server_id: Annotated[str | None, Field(alias="jumpServerId", examples=["J-0"])] = None
+    """
+    The `id` of the JumpServer that should be used to collect from this device.
+    """
+    large_rtt: Annotated[bool | None, Field(alias="largeRtt", examples=[False])] = None
+    """
+    Whether the device has a large round-trip time (requires a longer response timeout).
+    """
+    location_id: Annotated[str | None, Field(alias="locationId", examples=["atl"])] = None
+    """
+    The `id` of the device’s assigned Location (see [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if
+    specifically requested. Defaults to "default" (the Unassigned location).
+    """
+    max_connections_per_min: Annotated[
+        int | None, Field(alias="maxConnectionsPerMin", examples=[10])
+    ] = None
+    """
+    The maximum number of connections to this device that should be attempted per minute. Setting this property
+    can prevent spurious connectivity test failures if the device’s SSH server is configured with a connection
+    rate limit.
+    """
+    medium_cpu_usage: Annotated[
+        float | None, Field(alias="mediumCpuUsage", examples=[0.7], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which CPU usage is considered medium high. Has no default value.
+    """
+    medium_input_utilization: Annotated[
+        float | None, Field(alias="mediumInputUtilization", examples=[0.72], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered medium high. Has no
+    default value.
+    """
+    medium_memory_usage: Annotated[
+        float | None, Field(alias="mediumMemoryUsage", examples=[0.71], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which memory usage is considered medium high. Has no default value.
+    """
+    medium_output_utilization: Annotated[
+        float | None, Field(alias="mediumOutputUtilization", examples=[0.73], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered medium high. Has no
+    default value.
+    """
+    min_bytes_read_per_sec: Annotated[
+        int | None, Field(alias="minBytesReadPerSec", examples=[1000])
+    ] = None
+    """
+    The minimum read rate in bytes/sec required to prevent collection from failing with a
+    `SLOW_READ_RATE_DETECTED` error. Defaults to 500.
+    """
+    name: Annotated[str, Field(examples=["leaf-101"])]
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names. May consist of
+    letters, digits, dots, hyphens, and underscores.
+    """
+    note: str | None = None
+    """
+    An optional description or note about the device.
+    """
+    pagination_mode: Annotated[
+        PaginationMode | None, Field(alias="paginationMode", examples=["KEEP_UNCHANGED"])
+    ] = None
+    """
+    The pagination mode to use during collection. Relevant for devices collected via SSH or Telnet. Defaults to
+    `DISABLE_PAGINATION`. Per-command pagination (such as appending `| more`) may be used if set to
+    `ENABLE_PAGINATION` for a device that doesn’t have a per-session pagination mode setting.
+    """
+    port: Annotated[int | None, Field(examples=[22], ge=1, le=65535)] = None
+    """
+    Port used to connect to the device. The default value depends on the collection protocol: 22 for SSH, 443
+    for HTTPS, etc.
+    """
+    prompt: Annotated[str | None, Field(examples=["y/n"])] = None
+    """
+    A case-insensitive glob pattern used to identify an interactive prompt. When this pattern matches the end of
+    the prompt, ignoring any trailing whitespace, the Collector will enter the configured `promptResponse`.
+    Relevant for devices collected via SSH or Telnet.
+    """
+    prompt_response: Annotated[str | None, Field(alias="promptResponse", examples=["y"])] = None
+    """
+    What the Collector should enter in response to a device prompt matching `prompt` in order to proceed.
+    Relevant for devices collected via SSH or Telnet. Required if `prompt` is set.
+    """
+    snmp_credential_id: Annotated[str | None, Field(alias="snmpCredentialId", examples=["S-4"])] = (
+        None
+    )
+    """
+    The `id` of an SnmpCredential. Used to collect performance data (counters) if `enableSnmpCollection` is
+    true. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential.
+    """
+    tags: list[str] | None = None
+    """
+    Tags assigned to the device. Present only if specifically requested.
+    """
+    terminal_width: Annotated[
+        int | None, Field(alias="terminalWidth", examples=[500], ge=80, le=500)
+    ] = None
+    """
+    Width of pseudo-terminal in characters. A high value can prevent long lines from wrapping. Defaults to 500.
+    Relevant for devices collected via SSH or Telnet.
+    """
+    test_result: Annotated[SourceConnectivityResult | None, Field(alias="testResult")] = None
+    """
+    The device’s most recent connectivity test result. Present only if specifically requested. Absent if the
+    device’s connectivity hasn’t been tested since the last substantial edit to the device.
+    """
+    type: Annotated[ControllerManagedDeviceType | None, Field(examples=["cisco_nxos_aci_ssh"])] = (
+        None
+    )
+    """
+    Auto-detected during connectivity testing if unspecified.
+    """
+    use_file_transfer_for_large_output: Annotated[
+        bool | None, Field(alias="useFileTransferForLargeOutput", examples=[False])
+    ] = None
+    """
+    Whether to use file transfer instead of printing large command output directly to the shell. This is
+    currently only supported for Juniper devices when executing routing table commands. The primary purpose is
+    to avoid printing large outputs directly to the shell, which on Juniper devices can interfere with packet
+    forwarding performance. Instead, the command output is written to a temporary file on the device and then
+    transferred over a separate connection. After the transfer is complete, the temporary file is deleted to
+    prevent unnecessary disk usage on the device.
+    """
+
+
+class ControllerManagedDeviceWithMeta(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    bgp_and_bmp_failure_handling: Annotated[
+        BgpAndBmpFailureHandling1 | None,
+        Field(alias="bgpAndBmpFailureHandling", examples=["SWITCH_TO_CLI"]),
+    ] = None
+    """
+    How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`.
+    """
+    bgp_peer_type: Annotated[BgpPeerType1 | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
+        None
+    )
+    """
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
+    Defaults to `BOTH`.
+    """
+    bgp_subnets_to_collect: Annotated[
+        list[str] | None, Field(alias="bgpSubnetsToCollect", examples=[["123.223.47.0/24"]])
+    ] = None
+    """
+    Restricts collection of BGP advertisements to specific subnets if the device supports it. Honored only if
+    `collectBgpAdvertisements` is `true`.
+    """
+    bgp_table_type: Annotated[
+        BgpTableType1 | None, Field(alias="bgpTableType", examples=["BOTH"])
+    ] = None
+    """
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults
+    to `BOTH`.
+    """
+    bmp_station_host: Annotated[
+        str | None, Field(alias="bmpStationHost", examples=["10.121.7.33"])
+    ] = None
+    """
+    IP address or hostname of the BMP station from which BMP collection should be performed for this device. If
+    set, a jump server won’t be used for BMP collection.
+    """
+    cli_credential2_id: Annotated[
+        str | None, Field(alias="cliCredential2Id", examples=["PM-2"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `PRIVILEGED_MODE` (for Cisco-like or Checkpoint devices) or `SHELL` (for
+    Avi controllers). On Checkpoint, this credential is used for TACACS privilege escalation. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential.
+    """
+    cli_credential3_id: Annotated[
+        str | None, Field(alias="cliCredential3Id", examples=["EM-6"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `EXPERT_MODE` (for Checkpoint devices). Can be set with or without a
+    `PRIVILEGED_MODE` credential for `cliCredential2Id`. Credential auto-association will be attempted using
+    credentials configured to allow it if this property is unspecified and collecting from this device requires
+    this kind of credential.
+    """
+    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId", examples=["L-3"])] = (
+        None
+    )
+    """
+    The `id` of a CliCredential of type `LOGIN`. Relevant for devices collected via SSH or Telnet. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential.
+    """
+    collect: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to collect from the device. Defaults to true.
+    """
+    collect_bgp_advertisements: Annotated[
+        bool | None, Field(alias="collectBgpAdvertisements", examples=[False])
+    ] = None
+    """
+    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is required to
+    model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this device.
+    """
+    disable_ipv6_collection: Annotated[
+        bool | None, Field(alias="disableIpv6Collection", examples=[False])
+    ] = None
+    """
+    Disables collection of any IPv6 forwarding state on the device. Defaults to false.
+    """
+    enable_snmp_collection: Annotated[
+        bool | None, Field(alias="enableSnmpCollection", examples=[False])
+    ] = None
+    """
+    Whether to collect performance data (counters) via SNMP. Defaults to false.
+    """
+    full_collection_log: Annotated[
+        bool | None, Field(alias="fullCollectionLog", examples=[False])
+    ] = None
+    """
+    Enables more detailed logging during collection. Defaults to false.
+    """
+    high_cpu_usage: Annotated[
+        float | None, Field(alias="highCpuUsage", examples=[0.85], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which CPU usage is considered high. Defaults to 0.8 (80.0%).
+    """
+    high_input_utilization: Annotated[
+        float | None, Field(alias="highInputUtilization", examples=[0.8], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered high. Defaults to 0.9
+    (90.0%).
+    """
+    high_memory_usage: Annotated[
+        float | None, Field(alias="highMemoryUsage", examples=[0.92], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which memory usage is considered high. Defaults to 0.9 (90.0%).
+    """
+    high_output_utilization: Annotated[
+        float | None, Field(alias="highOutputUtilization", examples=[0.88], ge=0.75, le=1.0)
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered high. Defaults to 0.9
+    (90.0%).
+    """
+    host: Annotated[str, Field(examples=["10.121.7.13"])]
+    """
+    IP address or hostname used to connect to the device.
+    """
+    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId", examples=["H-5"])] = (
+        None
+    )
+    """
+    The `id` of an HttpCredential of type `LOGIN` or `API_KEY`. Relevant for devices collected via HTTPS or
+    HTTP. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential.
+    """
+    jump_server_id: Annotated[str | None, Field(alias="jumpServerId", examples=["J-0"])] = None
+    """
+    The `id` of the JumpServer that should be used to collect from this device.
+    """
+    large_rtt: Annotated[bool | None, Field(alias="largeRtt", examples=[False])] = None
+    """
+    Whether the device has a large round-trip time (requires a longer response timeout).
+    """
+    max_connections_per_min: Annotated[
+        int | None, Field(alias="maxConnectionsPerMin", examples=[10])
+    ] = None
+    """
+    The maximum number of connections to this device that should be attempted per minute. Setting this property
+    can prevent spurious connectivity test failures if the device’s SSH server is configured with a connection
+    rate limit.
+    """
+    medium_cpu_usage: Annotated[
+        float | None, Field(alias="mediumCpuUsage", examples=[0.7], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which CPU usage is considered medium high. Has no default value.
+    """
+    medium_input_utilization: Annotated[
+        float | None, Field(alias="mediumInputUtilization", examples=[0.72], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered medium high. Has no
+    default value.
+    """
+    medium_memory_usage: Annotated[
+        float | None, Field(alias="mediumMemoryUsage", examples=[0.71], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which memory usage is considered medium high. Has no default value.
+    """
+    medium_output_utilization: Annotated[
+        float | None, Field(alias="mediumOutputUtilization", examples=[0.73], ge=0.5, le=1.0)
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered medium high. Has no
+    default value.
+    """
+    min_bytes_read_per_sec: Annotated[
+        int | None, Field(alias="minBytesReadPerSec", examples=[1000])
+    ] = None
+    """
+    The minimum read rate in bytes/sec required to prevent collection from failing with a
+    `SLOW_READ_RATE_DETECTED` error. Defaults to 500.
+    """
+    name: Annotated[str, Field(examples=["leaf-101"])]
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names. May consist of
+    letters, digits, dots, hyphens, and underscores.
+    """
+    note: str | None = None
+    """
+    An optional description or note about the device.
+    """
+    pagination_mode: Annotated[
+        PaginationMode | None, Field(alias="paginationMode", examples=["KEEP_UNCHANGED"])
+    ] = None
+    """
+    The pagination mode to use during collection. Relevant for devices collected via SSH or Telnet. Defaults to
+    `DISABLE_PAGINATION`. Per-command pagination (such as appending `| more`) may be used if set to
+    `ENABLE_PAGINATION` for a device that doesn’t have a per-session pagination mode setting.
+    """
+    port: Annotated[int | None, Field(examples=[22], ge=1, le=65535)] = None
+    """
+    Port used to connect to the device. The default value depends on the collection protocol: 22 for SSH, 443
+    for HTTPS, etc.
+    """
+    prompt: Annotated[str | None, Field(examples=["y/n"])] = None
+    """
+    A case-insensitive glob pattern used to identify an interactive prompt. When this pattern matches the end of
+    the prompt, ignoring any trailing whitespace, the Collector will enter the configured `promptResponse`.
+    Relevant for devices collected via SSH or Telnet.
+    """
+    prompt_response: Annotated[str | None, Field(alias="promptResponse", examples=["y"])] = None
+    """
+    What the Collector should enter in response to a device prompt matching `prompt` in order to proceed.
+    Relevant for devices collected via SSH or Telnet. Required if `prompt` is set.
+    """
+    snmp_credential_id: Annotated[str | None, Field(alias="snmpCredentialId", examples=["S-4"])] = (
+        None
+    )
+    """
+    The `id` of an SnmpCredential. Used to collect performance data (counters) if `enableSnmpCollection` is
+    true. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential.
+    """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the device. Tags not yet present in the network are created. When replacing an existing
+    device, omit `tags` to keep its tags or specify a (possibly empty) `tags` array to replace them.
+    """
+    terminal_width: Annotated[
+        int | None, Field(alias="terminalWidth", examples=[500], ge=80, le=500)
+    ] = None
+    """
+    Width of pseudo-terminal in characters. A high value can prevent long lines from wrapping. Defaults to 500.
+    Relevant for devices collected via SSH or Telnet.
+    """
+    type: Annotated[ControllerManagedDeviceType | None, Field(examples=["cisco_nxos_aci_ssh"])] = (
+        None
+    )
+    """
+    Auto-detected during connectivity testing if unspecified.
+    """
+    use_file_transfer_for_large_output: Annotated[
+        bool | None, Field(alias="useFileTransferForLargeOutput", examples=[False])
+    ] = None
+    """
+    Whether to use file transfer instead of printing large command output directly to the shell. This is
+    currently only supported for Juniper devices when executing routing table commands. The primary purpose is
+    to avoid printing large outputs directly to the shell, which on Juniper devices can interfere with packet
+    forwarding performance. Instead, the command output is written to a temporary file on the device and then
+    transferred over a separate connection. After the transfer is complete, the temporary file is deleted to
+    prevent unnecessary disk usage on the device.
+    """
+
+
+class ControllerManagedDevicesBulkPatch(ControllerAndManagedDeviceSelection):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    update: ControllerManagedDevicesUpdate
+    """
+    The changes to apply to every selected device.
+    """
+
+
+class ControllerManagedSetup(Attribution):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    collector_id: Annotated[str | None, Field(alias="collectorId")] = None
+    """
+    The `id` of the Collector that collects from this setup’s devices. Absent if it’s the network’s default.
+    """
+    controllers: list[ControllerDevice]
+    """
+    The setup’s controllers (a primary and any peers). Must not be empty.
+    """
+    managed_devices: Annotated[
+        list[ControllerManagedDevice] | None, Field(alias="managedDevices")
+    ] = None
+    """
+    The devices the controllers manage. Absent for setup types that don’t collect from them directly.
+    """
+    name: Annotated[str, Field(examples=["my-aci-fabric"])]
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names, including the names
+    of all controllers and managed devices. May consist of letters, digits, dots, hyphens, and underscores. Stored
+    in lowercase.
+    """
+    type: Annotated[ControllerManagedSetupType, Field(examples=["CISCO_ACI"])]
+    """
+    The kind of setup, determined by the `type` of its controllers.
+    """
+
+
+class ControllerManagedSetupPatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    collector_id: Annotated[str | None, Field(alias="collectorId")] = None
+    """
+    The `id` of the Collector to collect from this setup’s devices. Use `null` to use the network’s default Collector.
+    Omit to leave alone.
+    """
+    controllers: list[ControllerDeviceWithMeta] | None = None
+    """
+    Replaces the setup’s controllers. Must not be empty. Attribution is preserved for controllers whose properties are
+    unchanged. Omit to leave alone.
+    """
+    managed_devices: Annotated[
+        list[ControllerManagedDeviceWithMeta] | None, Field(alias="managedDevices")
+    ] = None
+    """
+    Replaces the setup’s managed devices. Attribution is preserved for devices whose properties are unchanged. Use
+    `null` to clear. Omit to leave alone.
+    """
+    name: Annotated[str | None, Field(examples=["my-aci-fabric"])] = None
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names, including the names of
+    all controllers and managed devices. May consist of letters, digits, dots, hyphens, and underscores. Stored in
+    lowercase. Omit to leave alone.
+    """
+
+
+class ControllerManagedSetups(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    setups: list[ControllerManagedSetup]
+    """
+    The network’s controller-managed setups.
+    """
 
 
 class CoveredTopology(ForwardModel):
@@ -15869,11 +17478,11 @@ class CveOsInfo(ForwardModel):
     Whether this vulnerability depends on a device’s configuration for this OS. Absent if unknown.
     """
     os: VulnerabilityVendorOs
-    publish_date: Annotated[str | None, Field(alias="publishDate", examples=["2023-12-31"])] = None
+    publish_date: Annotated[date | None, Field(alias="publishDate", examples=["2023-12-31"])] = None
     """
     Publication date of the information at `url` if known.
     """
-    severity: Severity
+    severity: Severity1
     """
     Severity based on one of this vulnerability’s CVSS scores according to the [Qualitative Severity
     Ratings](https://nvd.nist.gov/vuln-metrics/cvss#:~:text=Qualitative%20Severity%20Ratings) table. The priority
@@ -15911,20 +17520,16 @@ class CveOsInfoWithDeviceCounts(CveOsInfo):
         extra="allow",
         populate_by_name=True,
     )
-    device_count: Annotated[int | None, Field(alias="deviceCount", examples=[200])] = None
+    device_count: Annotated[int, Field(alias="deviceCount", examples=[200])]
     """
     Total number of devices in the network that are running an affected version of this OS and thus are
     potentially affected by this CVE.
     """
-    location_ids: Annotated[
-        list[str] | None, Field(alias="locationIds", examples=[["atl", "nyc-b"]])
-    ] = None
+    location_ids: Annotated[list[str], Field(alias="locationIds", examples=[["atl", "nyc-b"]])]
     """
     The IDs of the locations of the devices in the network that are potentially affected by this CVE.
     """
-    os_versions: Annotated[list[str] | None, Field(alias="osVersions", examples=[["4.15.0F"]])] = (
-        None
-    )
+    os_versions: Annotated[list[str], Field(alias="osVersions", examples=[["4.15.0F"]])]
     """
     The OS versions of the devices in the network that are potentially affected by this CVE.
     """
@@ -15967,7 +17572,7 @@ class CveOsInfoWithDevices(CveOsInfo):
     """
     The CVE description published at `url`.
     """
-    devices: list[VulnerabilityDeviceWithResult] | None = None
+    devices: list[VulnerabilityDeviceWithResult]
     """
     Devices in the network that are running an affected version of this OS and thus are potentially affected by
     this CVE. A detection result is included for each device. Relevant lines of device configuration are
@@ -15991,7 +17596,7 @@ class Dashboard(ForwardModel):
     id: str | None = None
     layout: list[DashboardWidget] | None = None
     name: str | None = None
-    type: Type17 | None = None
+    type: Type18 | None = None
     updated_at: Annotated[str | None, Field(alias="updatedAt")] = None
     updated_by: Annotated[str | None, Field(alias="updatedBy")] = None
     updated_by_id: Annotated[str | None, Field(alias="updatedById")] = None
@@ -16033,7 +17638,9 @@ class DataConnectorTestResult(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    ended_at: Annotated[str, Field(alias="endedAt", examples=["2024-10-27T21:44:53.892Z"])]
+    ended_at: Annotated[
+        AwareDatetime, Field(alias="endedAt", examples=["2024-10-27T21:44:53.892Z"])
+    ]
     """
     When Forward received the test result, or stopped waiting for one.
     """
@@ -16049,7 +17656,9 @@ class DataConnectorTestResult(ForwardModel):
     """
     A human-readable explanation of `error`. Absent if the test succeeded.
     """
-    started_at: Annotated[str, Field(alias="startedAt", examples=["2024-10-27T21:44:51.345Z"])]
+    started_at: Annotated[
+        AwareDatetime, Field(alias="startedAt", examples=["2024-10-27T21:44:51.345Z"])
+    ]
     """
     When the Collector began the test.
     """
@@ -16144,90 +17753,18 @@ class DevRoutingInstalledPrefixes(ForwardModel):
     """
 
 
-class DevRoutingInterface(ForwardModel):
-    """
-    One interface of a modelled device (source: com.forwardnetworks.cv.device.iface.Interface, a sealed type discriminated by type). Common properties are on every type; L3 adds ipAddresses, fhrpIpAddresses and vrfName (omitted for the default VRF); TUNNEL adds srcAddresses, dstAddresses, tunnelType and carriesAnyVrf; ACCESS, TRUNK and SWITCHED_VLAN add VLAN fields. Null values are omitted. Port types add speedMbps (omitted when unknown) and fullDuplex. Not every type's fields were traced; additionalProperties is open for them.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    aliases: list[str] | None = None
-    allowed_vlans: Annotated[list[dict[str, Any]] | None, Field(alias="allowedVlans")] = None
-    """
-    VLAN ranges. Shape not traced beyond being a list.
-    """
-    allows_untagged: Annotated[bool | None, Field(alias="allowsUntagged")] = None
-    carries_any_vrf: Annotated[bool | None, Field(alias="carriesAnyVrf")] = None
-    description: str | None = None
-    dst_addresses: Annotated[list[str] | None, Field(alias="dstAddresses")] = None
-    fhrp_ip_addresses: Annotated[list[str] | None, Field(alias="fhrpIpAddresses")] = None
-    file_lines: Annotated[list[FileLine] | None, Field(alias="fileLines")] = None
-    """
-    The config files and line ranges the interface was modelled from (live: one entry per file, lines is a list of start and end line numbers).
-    """
-    full_duplex: Annotated[bool | None, Field(alias="fullDuplex")] = None
-    in_acl_names: Annotated[list[str] | None, Field(alias="inAclNames")] = None
-    ip_addresses: Annotated[list[str] | None, Field(alias="ipAddresses")] = None
-    """
-    Subnets with host bits, for example 192.0.2.1/30 (L3 and some other types).
-    """
-    is_down: Annotated[bool | None, Field(alias="isDown")] = None
-    is_loopback: Annotated[bool | None, Field(alias="isLoopback")] = None
-    mac_address: Annotated[str | None, Field(alias="macAddress")] = None
-    """
-    Serialization not traced beyond its presence on GENERIC interfaces (live).
-    """
-    mtu: int | None = None
-    name: str
-    neighbors: list[DevRoutingInterfaceNeighbor] | None = None
-    """
-    Present only with with=neighbors.
-    """
-    out_acl_names: Annotated[list[str] | None, Field(alias="outAclNames")] = None
-    security_zone: Annotated[str | None, Field(alias="securityZone")] = None
-    speed_mbps: Annotated[int | None, Field(alias="speedMbps")] = None
-    src_addresses: Annotated[list[str] | None, Field(alias="srcAddresses")] = None
-    tunnel_type: Annotated[str | None, Field(alias="tunnelType")] = None
-    type: str
-    """
-    The InterfaceType value: GENERIC, ACCESS, TRUNK, FABRICPATH, SWITCH_SUBINTERFACE, L3, SWITCHED_VLAN, SUBINTERFACE, BRIDGE, DEMUX, TUNNEL, TE_TUNNEL or INTER_VRF. GENERIC, L3 and TUNNEL were seen live.
-    """
-    vrf_name: Annotated[str | None, Field(alias="vrfName")] = None
-
-
-class DevRoutingInterfaceList(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    interfaces: list[DevRoutingInterface]
-
-
-class DevRoutingPrefixDetailsRequest(ForwardModel):
-    """
-    The question of getBgpPrefixDetails (master fe0daf63c899, source: FrontendRpPrefixDetailsRequest; the Go SDK RoutingPrefixDetailsRequest). Each node is {nodeKey, routeSetId}, taken from one trace path. The primary build instead takes whole trace hops; additionalProperties on the node let those be sent.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    next_node: Annotated[DevRoutingRpNodeRef | None, Field(alias="nextNode")] = None
-    node: DevRoutingRpNodeRef
-    prefix: str
-    previous_node: Annotated[DevRoutingRpNodeRef | None, Field(alias="previousNode")] = None
-    previous_previous_node: Annotated[
-        DevRoutingRpNodeRef | None, Field(alias="previousPreviousNode")
-    ] = None
-
-
 class Device(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
+    collected_at: Annotated[
+        AwareDatetime | None, Field(alias="collectedAt", examples=["2024-10-27T21:44:51.345Z"])
+    ] = None
+    """
+    When the device data used in this Snapshot was collected, if it was backfilled from an earlier collection
+    because collection failed. Absent if the device wasn’t backfilled.
+    """
     collection_error: Annotated[
         DeviceCollectionError | None,
         Field(alias="collectionError", examples=["AUTHENTICATION_FAILED"]),
@@ -16243,11 +17780,17 @@ class Device(ForwardModel):
     The device’s common name, if different from `"name"`. Absent for most network devices. For a cloud device,
     this is the name shown in the cloud provider’s console.
     """
+    duplicate_of: Annotated[str | None, Field(alias="duplicateOf", examples=["nyc-dc01-fw01"])] = (
+        None
+    )
+    """
+    Name of the collection source that this device duplicates. Present only if `"collectionError"` is
+    "DUPLICATE_DEVICE" or `"processingError"` is "DUPLICATE".
+    """
     location_id: Annotated[str | None, Field(alias="locationId", examples=["atl"])] = None
     """
-    The `id` of the device’s assigned Location (see
-    [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if specifically requested.
-    Defaults to "default" (the Unassigned location).
+    The `id` of the device’s assigned Location (see [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if
+    specifically requested. Defaults to "default" (the Unassigned location).
     """
     management_ips: Annotated[
         list[str] | None, Field(alias="managementIps", examples=[["10.10.10.10"]])
@@ -16259,18 +17802,17 @@ class Device(ForwardModel):
     """
     Absent if the device model name is unknown.
     """
-    name: Annotated[str | None, Field(examples=["nyc-dc01-fw02"])] = None
+    name: Annotated[str, Field(examples=["nyc-dc01-fw02"])]
     """
     The name that uniquely identifies the device in the network. For most devices, this is the user-assigned
-    [classic device](https://docs.fwd.app/latest/api/classic-devices/) name. For a virtual context, this is the
-    classic device name plus context name. For a cloud device, this is a globally unique identifier assigned by the
-    cloud provider.
+    [classic device](https://docs.fwd.app/latest/api/classic-devices/) name. For a virtual context, this is the classic device name plus context
+    name. For a cloud device, this is a globally unique identifier assigned by the cloud provider.
     """
     os_version: Annotated[str | None, Field(alias="osVersion", examples=["11.6.1"])] = None
     """
     Absent if the OS version is unknown.
     """
-    platform: Annotated[VendorOs | None, Field(examples=["f5"])] = None
+    platform: Annotated[VendorOs, Field(examples=["f5"])]
     processing_error: Annotated[
         DeviceProcessingError | None, Field(alias="processingError", examples=["LICENSE_EXHAUSTED"])
     ] = None
@@ -16279,16 +17821,15 @@ class Device(ForwardModel):
     """
     source_name: Annotated[str | None, Field(alias="sourceName", examples=["nyc-dc01-fw02"])] = None
     """
-    Name of this device’s collection source (such as a
-    [classic device](https://docs.fwd.app/latest/api/classic-devices/)), if different from `"name"`. Absent for most
-    network devices. For a cloud device, this is the cloud setup ID.
+    Name of this device’s collection source (such as a [classic device](https://docs.fwd.app/latest/api/classic-devices/)), if different from
+    `"name"`. Absent for most network devices. For a cloud device, this is the cloud setup ID.
     """
     tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
     """
     Tags assigned to the device. Present only if specifically requested.
     """
-    type: Annotated[DeviceType | None, Field(examples=["FIREWALL"])] = None
-    vendor: Annotated[Vendor | None, Field(examples=["F5"])] = None
+    type: Annotated[DeviceType, Field(examples=["FIREWALL"])]
+    vendor: Annotated[Vendor1, Field(examples=["F5"])]
 
 
 class DeviceDiffEntry(ForwardModel):
@@ -16296,9 +17837,33 @@ class DeviceDiffEntry(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    a: InventoryDeviceInfo | None = None
-    b: InventoryDeviceInfo | None = None
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
+    after: Device | None = None
+    """
+    The device as of the `after` Snapshot. Absent if the device was removed.
+    """
+    before: Device | None = None
+    """
+    The device as of the `before` Snapshot. Absent if the device was added.
+    """
+    change_type: Annotated[ChangeType, Field(alias="changeType", examples=["MODIFIED"])]
+    """
+    How the device changed between the two Snapshots:
+    * `ADDED`: it’s in the `after` Snapshot only, so only `"after"` is present;
+    * `REMOVED`: it’s in the `before` Snapshot only, so only `"before"` is present;
+    * `MODIFIED`: it’s in both Snapshots, but at least one of its properties differs.
+    """
+    changed_properties: Annotated[
+        list[str] | None, Field(alias="changedProperties", examples=[["model", "osVersion"]])
+    ] = None
+    """
+    The `"before"` and `"after"` properties whose values differ. Absent unless `"changeType"` is
+    `MODIFIED`.
+    """
+    device_name: Annotated[str, Field(alias="deviceName", examples=["nyc-dc01-fw02"])]
+    """
+    The device’s `"name"`, which is the same (ignoring case) in both Snapshots since devices are matched
+    by name. The name from the `after` Snapshot is used when they differ in case.
+    """
 
 
 class DeviceDiffStat(ForwardModel):
@@ -16326,6 +17891,34 @@ class DeviceDiffStats(ForwardModel):
         populate_by_name=True,
     )
     device_infos: Annotated[list[DeviceDiffStat] | None, Field(alias="deviceInfos")] = None
+
+
+class DeviceDiffs(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    after_snapshot_created_at: Annotated[
+        AwareDatetime, Field(alias="afterSnapshotCreatedAt", examples=["2026-08-14T14:05:19.842Z"])
+    ]
+    """
+    When the `after` Snapshot was created.
+    """
+    before_snapshot_created_at: Annotated[
+        AwareDatetime, Field(alias="beforeSnapshotCreatedAt", examples=["2026-08-10T14:05:22.318Z"])
+    ]
+    """
+    When the `before` Snapshot was created.
+    """
+    diffs: list[DeviceDiffEntry]
+    """
+    The device changes matching the request’s filters, sorted by `"deviceName"` and truncated to at most `limit`
+    entries.
+    """
+    total_diffs: Annotated[int, Field(alias="totalDiffs", examples=[24])]
+    """
+    The number of changed devices matching the request’s filters, disregarding `limit`.
+    """
 
 
 class DeviceFilesDiff(ForwardModel):
@@ -16369,7 +17962,7 @@ class DeviceNeighbor(ForwardModel):
     """
     A DeviceConnType name, e.g. CISCO_IOS_SSH.
     """
-    vendor: Vendor | None = None
+    vendor: Vendor1 | None = None
     vendor_specific_device_neighbor: Annotated[
         dict[str, Any] | None, Field(alias="vendorSpecificDeviceNeighbor")
     ] = None
@@ -16464,7 +18057,7 @@ class DiagnosisReference(ForwardModel):
     """
     Relevant line ranges in files collected from the device.
     """
-    key: Annotated[str | None, Field(examples=["rtr-01 eth0"])] = None
+    key: Annotated[str, Field(examples=["rtr-01 eth0"])]
     """
     A name or identifier associated with the reference, like a device or interface name.
     """
@@ -16542,7 +18135,7 @@ class Disp2CollectorTaskWithSubTasks(ForwardModel):
     """
     Omitted until the task starts (source: NON_NULL).
     """
-    status: Status6
+    status: Status5
     """
     The task's state (source: TaskStatus).
     """
@@ -16577,16 +18170,6 @@ class Disp2LinkAppearanceRule(ForwardModel):
     The line style, such as SOLID or DASHED.
     """
     stroke_width: Annotated[int | None, Field(alias="strokeWidth", ge=1, le=7)] = None
-
-
-class Disp2LinkAppearanceRules(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    link_appearance_rules: Annotated[
-        list[Disp2LinkAppearanceRule], Field(alias="linkAppearanceRules")
-    ]
 
 
 class Disp2MapBgpLink(ForwardModel):
@@ -16641,58 +18224,6 @@ class Disp2MapInterfaceCard(Disp2MapInterfaceSettings, Disp2MapPosition):
         populate_by_name=True,
     )
     name: str
-
-
-class Disp2NetworkMap(Disp2NetworkMapInfo):
-    """
-    A saved map (source: NetworkMap, NetworkMapWithDirectory).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    annotations: list[dict[str, Any]] | None = None
-    """
-    Shapes and text drawn on the canvas (source: TopologyAnnotation). Their fields are not modelled; read them as given.
-    """
-    bgp_settings: Annotated[Disp2MapBgpSettings | None, Field(alias="bgpSettings")] = None
-    device_defaults: Annotated[Disp2MapDeviceSettings | None, Field(alias="deviceDefaults")] = None
-    device_settings: Annotated[list[Disp2MapDeviceCard] | None, Field(alias="deviceSettings")] = (
-        None
-    )
-    """
-    Per-device overrides. Live, present on a saved map although the GUI model does not list it.
-    """
-    devices: list[Disp2MapDevicePlacement] | None = None
-    directory: str | None = None
-    """
-    The folder path. Present only for with=directory.
-    """
-    hidden_links: Annotated[list[dict[str, Any]] | None, Field(alias="hiddenLinks")] = None
-    """
-    Links the map hides. Live this was always empty, so the element shape is not recorded.
-    """
-    interface_defaults: Annotated[
-        Disp2MapInterfaceSettings | None, Field(alias="interfaceDefaults")
-    ] = None
-    interface_settings: Annotated[
-        list[Disp2MapInterfaceCard] | None, Field(alias="interfaceSettings")
-    ] = None
-    link_appearance_rules: Annotated[
-        list[Disp2LinkAppearanceRule] | None, Field(alias="linkAppearanceRules")
-    ] = None
-
-
-class Disp2NetworkMapDirectories(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    directories: list[Disp2NetworkMapDirectory]
-    """
-    Every folder, root first.
-    """
 
 
 class Disp2NetworkMapSnapshot(Disp2NetworkMapInfo):
@@ -16794,7 +18325,7 @@ class DraftChange(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    action: Action2 | None = None
+    action: Action | None = None
     basis: NqeChangeBasis | None = None
     directory: str | None = None
     name: str | None = None
@@ -16929,11 +18460,29 @@ class ExposedHost(ForwardModel):
     zones: list[str]
 
 
-class HopLocationFilter2(LocationFilter3):
+class FileLines(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    file: Annotated[str, Field(examples=["nyc-dc01-fw02,configuration.txt"])]
+    """
+    The name of the collected file. Use [Get device data file content](https://docs.fwd.app/latest/api/network-devices/get-device-file-content/)
+    to obtain a referenced file.
+    """
+    lines: Annotated[
+        list[LineRange], Field(examples=[[{"end": 12, "start": 12}, {"end": 26, "start": 21}]])
+    ]
+    """
+    Relevant line ranges in ascending order.
+    """
+
+
+class HopLocationFilter1(LocationFilter2):
     type: Literal["InterfaceFilter"]
 
 
-class HopLocationFilter3(TunnelInterfaceFilter):
+class HopLocationFilter2(TunnelInterfaceFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -16941,7 +18490,7 @@ class HopLocationFilter3(TunnelInterfaceFilter):
     type: Literal["TunnelInterfaceFilter"]
 
 
-class HopLocationFilter4(SecurityZoneFilter):
+class HopLocationFilter3(SecurityZoneFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -16949,11 +18498,11 @@ class HopLocationFilter4(SecurityZoneFilter):
     type: Literal["SecurityZoneFilter"]
 
 
-class HopLocationFilter7(LocationFilter9):
+class HopLocationFilter6(LocationFilter8):
     type: Literal["InterfaceAliasFilter"]
 
 
-class HopLocationFilter8(VrfFilter):
+class HopLocationFilter7(VrfFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -16961,7 +18510,7 @@ class HopLocationFilter8(VrfFilter):
     type: Literal["VrfFilter"]
 
 
-class HopLocationFilter9(PacketHeaderFilter3):
+class HopLocationFilter8(PacketHeaderFilter2):
     type: Literal["NotFilter"]
 
 
@@ -16995,7 +18544,7 @@ class HttpCredential(ForwardModel):
     """
     Defaults to true for the `LOGIN` type. Not allowed for the `API_KEY` type.
     """
-    id: Annotated[str | None, Field(examples=["H-3"])] = None
+    id: Annotated[str, Field(examples=["H-3"])]
     login_type: Annotated[LoginType | None, Field(alias="loginType", examples=["LOCAL"])] = None
     """
     Required only for a credential of type `LOGIN` used by a Silver Peak Orchestrator
@@ -17003,10 +18552,6 @@ class HttpCredential(ForwardModel):
     name: Annotated[str, Field(examples=["admin (sjc)"])]
     """
     For display purposes in the application
-    """
-    password: Annotated[str, Field(examples=["my-s3cr3t-p4s$w0rd"])]
-    """
-    A system-generated identifier is substituted for the actual password in responses.
     """
     type: Annotated[HttpCredentialType, Field(examples=["LOGIN"])]
     username: Annotated[str | None, Field(examples=["admin"])] = None
@@ -17036,6 +18581,68 @@ class HttpCredentialUpdate(ForwardModel):
     username: Annotated[str | None, Field(examples=["admin"])] = None
     """
     Required for the `LOGIN` type
+    """
+
+
+class InterfaceBase(ForwardModel):
+    """
+    Properties of every interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    aliases: Annotated[list[str], Field(examples=[["et-1/3"]])]
+    """
+    Other names that the device uses for the interface. Excludes `"name"`.
+    """
+    description: Annotated[str | None, Field(examples=["uplink to nyc-dc01-sw02"])] = None
+    file_lines: Annotated[list[FileLines], Field(alias="fileLines")]
+    """
+    The collected files, and the lines within them, that the interface was parsed from. Empty for an interface modeled
+    from something other than a collected file, such as a cloud API response.
+    """
+    in_acl_names: Annotated[list[str], Field(alias="inAclNames", examples=[["campus-in"]])]
+    """
+    The ACLs applied to traffic entering the interface, in the order they’re applied.
+    """
+    is_down: Annotated[bool, Field(alias="isDown", examples=[False])]
+    """
+    Whether the interface can’t forward traffic, either because the device reports it as down or because it lacks
+    configuration it needs, as an access interface with no access or voice VLAN does.
+    """
+    is_loopback: Annotated[bool, Field(alias="isLoopback", examples=[False])]
+    """
+    Whether the interface is a loopback interface.
+    """
+    mac_address: Annotated[
+        str | None, Field(alias="macAddress", examples=["00:1c:73:00:00:99"])
+    ] = None
+    mtu: Annotated[int | None, Field(examples=[9000])] = None
+    """
+    The maximum transmission unit, in bytes, normalized to exclude layer 2 headers and trailers. Absent if the device
+    doesn’t report one.
+    """
+    name: Annotated[str, Field(examples=["Ethernet1/3"])]
+    """
+    The name that identifies the interface within its device.
+    """
+    neighbors: Annotated[
+        list[DevicePort] | None,
+        Field(examples=[[{"device": "atl-edge-02", "port": "Ethernet1/4"}]]),
+    ] = None
+    """
+    The neighbors on the interface’s outgoing links in the modeled topology, sorted by device and port. Present only
+    when requested via `?with=neighbors`.
+    """
+    out_acl_names: Annotated[list[str], Field(alias="outAclNames", examples=[["campus-out"]])]
+    """
+    The ACLs applied to traffic leaving the interface, in the order they’re applied.
+    """
+    security_zone: Annotated[str | None, Field(alias="securityZone", examples=["trust"])] = None
+    """
+    The zone that the device’s security policies place the interface in.
     """
 
 
@@ -17090,69 +18697,6 @@ class InterfaceInfo(ForwardModel):
     vrf_name: Annotated[str | None, Field(alias="vrfName")] = None
 
 
-class InternetNode(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    connections: list[L3SyntheticWanConnection]
-    name: Annotated[str, Field(examples=["inet"])]
-    subnets_to_exclude: Annotated[list[str] | None, Field(alias="subnetsToExclude")] = None
-    """
-    Public subnets that should not be located at this device.
-    """
-    translations: list[SyntheticNatEntry] | None = None
-
-
-class InternetNodePatch(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    connections: list[L3SyntheticWanConnection] | None = None
-    """
-    If specified, this list will **replace** all existing connections on the internet node.
-    """
-    name: str | None = None
-    subnets_to_exclude: Annotated[list[str] | None, Field(alias="subnetsToExclude")] = None
-    """
-    If specified, this list will **replace** all existing excluded subnets on the internet node.
-    """
-    translations: list[SyntheticNatEntry] | None = None
-    """
-    If specified, this list will **replace** all existing translations on the internet node.
-    """
-
-
-class IntranetNode(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    connections: list[L3SyntheticWanConnection]
-    name: Annotated[str, Field(examples=["inet"])]
-
-
-class IntranetNodeList(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    intranet_nodes: Annotated[list[IntranetNode], Field(alias="intranetNodes")]
-
-
-class IntranetNodePatch(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    connections: list[L3SyntheticWanConnection] | None = None
-    """
-    If specified, this list will **replace** all existing connections on the intranet node.
-    """
-    name: str | None = None
-
-
 class JumpServer(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
@@ -17171,7 +18715,7 @@ class JumpServer(ForwardModel):
     applicable when supportsPortForwarding is false, defaults to UNIX
     """
     host: Annotated[str, Field(examples=["10.121.7.14"])]
-    id: Annotated[str | None, Field(examples=["8c4a168e-c6ca-4978-bcc9-c0ec7f64a164"])] = None
+    id: Annotated[str, Field(examples=["8c4a168e-c6ca-4978-bcc9-c0ec7f64a164"])]
     max_sessions: Annotated[int | None, Field(alias="maxSessions", examples=[100])] = None
     """
     Maximum number of devices per jump server from which to collect concurrently. Must be in [1, 1024]
@@ -17230,24 +18774,60 @@ class JumpServer(ForwardModel):
     """
 
 
-class L2Vpn(ForwardModel):
+class L2VpnConnection(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    device: str
+    """
+    The customer edge device.
+    """
+    error: L2VpnConnectionError | None = None
+    """
+    What’s invalid about this NQE-based connection, if anything. An invalid connection is excluded from the
+    model.
+    """
+    name: str | None = None
+    """
+    An optional name for this connection, which will be used as the interface name created on the synthetic
+    device that links to the customer edge device.
+    """
+    port: Annotated[str, Field(examples=["eth1/1"])]
+    """
+    The physical edge port on the customer edge device.
+    """
+    source: Literal["NQE"] | None = None
+    """
+    `NQE` if this connection was computed from an NQE query. Absent if it was added manually.
+    """
+    vlan: Annotated[int | None, Field(examples=[100])] = None
+
+
+class L2VpnConnections(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
     connections: list[L2VpnConnection]
-    name: Annotated[str, Field(examples=["l2vpn"])]
 
 
-class L2VpnList(ForwardModel):
+class L2VpnConnectionsComputeResult(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    l2_vpns: Annotated[list[L2Vpn], Field(alias="l2Vpns")]
+    connections: list[L2VpnConnection] | None = None
+    """
+    One connection per row of the query’s result. Absent if there are none.
+    """
+    error: DynamicConnectionsComputeError | None = None
+    """
+    Why computing the connections failed, if it did.
+    """
 
 
-class L3DynamicConnectionsComputeResult(ForwardModel):
+class L2VpnDynamicConnectionsComputeResult(ForwardModel):
     """
     connections is absent when empty; error is present only on failure.
     """
@@ -17256,8 +18836,212 @@ class L3DynamicConnectionsComputeResult(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    connections: list[L3SyntheticWanConnection] | None = None
+    connections: list[L2VpnConnection] | None = None
     error: DynamicConnectionsComputeError | None = None
+
+
+class L2VpnPatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L2VpnConnection] | None = None
+    """
+    If specified, this list will **replace** all existing connections on the L2 VPN node.
+    """
+    name: str | None = None
+    query_id: Annotated[
+        str | None, Field(alias="queryId", examples=["Q_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ] = None
+    """
+    Use `null` to clear this property and remove any dynamic connections computed from the NQE query.
+    """
+
+
+class L3Interface(InterfaceBase, PortInterfaceProps, AggregateInterfaceProps, L3InterfaceProps):
+    """
+    An `L3` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    allowed_vlans: Annotated[list[str], Field(alias="allowedVlans", examples=[["10-20"]])]
+    """
+    The VLAN tags accepted, such as `"10-20"`, or `"1-4094"` for any. Empty if the interface accepts only untagged
+    frames.
+    """
+    allows_untagged: Annotated[bool, Field(alias="allowsUntagged", examples=[True])]
+    """
+    Whether the interface accepts untagged frames.
+    """
+    egress_vlan: Annotated[int | None, Field(alias="egressVlan", examples=[10], ge=1, le=4094)] = (
+        None
+    )
+    """
+    The VLAN tag set on frames sent out of the interface. Absent if none.
+    """
+    type: InterfaceType
+
+
+class L3SyntheticWanConnection(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    advertises_default_route: Annotated[bool | None, Field(alias="advertisesDefaultRoute")] = None
+    """
+    Whether the CE advertises the default route. Defaults to `false`.
+
+    Note: This property is only used if `subnetAutoDiscovery` is `IP_ROUTES`, which should be the case when BGP
+    collection is not enabled on the CE. If the Adj-RIB-Out is not collected, the RIB is examined and a default
+    route forwarded out `gatewayPort` is skipped if this property is false.
+    """
+    backdoor_link_ports: Annotated[list[DevicePort] | None, Field(alias="backdoorLinkPorts")] = None
+    """
+    L3 interfaces that provide backdoor connectivity between sites.
+    """
+    error: L3SyntheticWanConnectionError | None = None
+    """
+    What’s invalid about this NQE-based connection, if anything. An invalid connection is excluded from the
+    model.
+    """
+    gateway_port: Annotated[
+        DevicePort | None,
+        Field(alias="gatewayPort", examples=[{"device": "nyc-rtr-01", "port": "vlan100"}]),
+    ] = None
+    """
+    The virtual gateway port, if different than `uplinkPort`.
+    """
+    name: str | None = None
+    """
+    An optional name for this connection, which will be used as the interface name created on the synthetic
+    device that links to the physical edge port.
+    """
+    peer_ips: Annotated[list[str] | None, Field(alias="peerIps", examples=[["1.1.1.1"]])] = None
+    """
+    IP addresses of BGP peers to which this connection’s site subnets are advertised. If empty, routes
+    advertised to all BGP peers are examined.
+
+    Note: This set is only used if `subnetAutoDiscovery` is `BGP_ROUTES`.
+    """
+    site: str | None = None
+    """
+    An optional name for the site in which this connection's gateway device resides. A site is a collection of
+    devices that redistribute routes learned from the synthetic device to each other. Grouping connections
+    together into a single site enables more accurate site subnet autodiscovery when using `IP_ROUTES` or
+    `BGP_ROUTES`.
+    """
+    source: Literal["NQE"] | None = None
+    """
+    `NQE` if this connection was computed from an NQE query. Absent if it was added manually.
+    """
+    subnet_auto_discovery: Annotated[
+        AutoDiscoverySource | None, Field(alias="subnetAutoDiscovery", examples=["NONE"])
+    ] = None
+    """
+    The types of routes from which advertised subnets are automatically inferred in the gateway device’s routing
+    table. Defaults to `NONE`. If `INTERFACE_ADDRESSES`, the gateway port’s IP address is used. If `IP_ROUTES`,
+    subnets are inferred from the gateway device’s RIB. If `BGP_ROUTES`, subnets are inferred from the gateway
+    device’s Adj-RIB-Out.
+
+    Note: If not `NONE`, routes are created on the synthetic device for both autodiscovered subnets, as well any
+    subnets specified in `subnets`, that are received by another CE.
+
+    Note: Using `BGP_ROUTES` will automatically enable collection of Adj-RIB-Out from the gateway device in
+    future network collections.
+    """
+    subnets: Annotated[list[str] | None, Field(examples=[["123.223.47.0/24"]])] = None
+    """
+    Advertised subnets. Routes for these subnets are created on the synthetic device if received by another CE.
+    Required (and must not be empty) if `subnetAutoDiscovery` is `NONE`.
+    """
+    uplink_port: Annotated[
+        DevicePort, Field(alias="uplinkPort", examples=[{"device": "nyc-rtr-01", "port": "eth1/1"}])
+    ]
+    """
+    The physical uplink port on the edge device.
+    """
+    vlan: Annotated[int | None, Field(examples=[100])] = None
+    """
+    The VLAN of traffic from `uplinkPort`, if tagged.
+    """
+    vrf: str | None = None
+    """
+    An optional name for the VRF on the synthetic device under which this connection resides.
+    """
+
+
+class L3SyntheticWanConnections(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection]
+
+
+class L3SyntheticWanConnectionsComputeResult(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection] | None = None
+    """
+    One connection per row of the query’s result. Absent if there are none.
+    """
+    error: DynamicConnectionsComputeError | None = None
+    """
+    Why computing the connections failed, if it did.
+    """
+
+
+class L3Vpn(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection]
+    name: Annotated[str, Field(examples=["l3vpn"])]
+    query_id: Annotated[
+        str | None, Field(alias="queryId", examples=["Q_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ] = None
+    """
+    ID of an NQE Library query whose rows define NQE-based connections, in addition to the manual `connections`.
+    See [Automated Setup with NQE](https://docs.fwd.app/latest/application/sources/configure-collection/synthetic-devices/automated-setup/).
+    """
+    query_result: Annotated[
+        L3SyntheticWanConnectionsComputeResult | None, Field(alias="queryResult")
+    ] = None
+    """
+    The connections most recently computed from the `queryId` query, or why computing them failed.
+    """
+
+
+class L3VpnList(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    l3_vpns: Annotated[list[L3Vpn], Field(alias="l3Vpns")]
+
+
+class L3VpnPatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection] | None = None
+    """
+    If specified, this list will **replace** all existing connections on the L3 VPN node.
+    """
+    name: str | None = None
+    query_id: Annotated[
+        str | None, Field(alias="queryId", examples=["Q_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ] = None
+    """
+    Use `null` to clear this property and remove any dynamic connections computed from the NQE query.
+    """
 
 
 class LicCchDebug(ForwardModel):
@@ -17307,15 +19091,28 @@ class LicCloudUsage(ForwardModel):
     vpc_usage_infos: Annotated[list[LicVpcUsageInfo] | None, Field(alias="vpcUsageInfos")] = None
 
 
-class LocationFilter4(HopLocationFilter3):
+class LinkAppearanceSelector(PhysicalLinkAppearanceSelector):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Annotated[Literal["PHYSICAL"], Field(examples=["PHYSICAL"])]
+    """
+    Which kind of link the rule matches:
+    * `PHYSICAL`: links between interfaces.
+    * `BGP`: BGP peerings, which the map draws only if its BGP layer is enabled.
+    """
+
+
+class LocationFilter3(HopLocationFilter2):
     type: Literal["TunnelInterfaceFilter"]
 
 
-class LocationFilter5(HopLocationFilter4):
+class LocationFilter4(HopLocationFilter3):
     type: Literal["SecurityZoneFilter"]
 
 
-class LocationFilter10(SubnetLocationFilter):
+class LocationFilter9(SubnetLocationFilter):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -17323,11 +19120,11 @@ class LocationFilter10(SubnetLocationFilter):
     type: Literal["SubnetLocationFilter"]
 
 
-class LocationFilter11(HopLocationFilter8):
+class LocationFilter10(HopLocationFilter7):
     type: Literal["VrfFilter"]
 
 
-class LocationFilter12(PacketHeaderFilter3):
+class LocationFilter11(PacketHeaderFilter2):
     type: Literal["NotFilter"]
 
 
@@ -17339,15 +19136,283 @@ class LocationPairConnDiffStats(ForwardModel):
     stats: list[SubnetPairConnDiffStat] | None = None
 
 
-class MacEntryInfo(ForwardModel):
+class MacDiffEntry(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    file_lines: Annotated[dict[str, list[LineRange]] | None, Field(alias="fileLines")] = None
-    mac_address: Annotated[str | None, Field(alias="macAddress")] = None
-    ports: list[str] | None = None
-    vlan: str | None = None
+    a: MacEntryInfo | None = None
+    b: MacEntryInfo | None = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
+
+
+class ManagedDevicePatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    bgp_and_bmp_failure_handling: Annotated[
+        BgpAndBmpFailureHandling | None,
+        Field(alias="bgpAndBmpFailureHandling", examples=["SWITCH_TO_CLI"]),
+    ] = None
+    """
+    How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`. Use `null` to clear. Omit to leave
+    the property alone.
+    """
+    bgp_peer_type: Annotated[BgpPeerType | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
+        None
+    )
+    """
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
+    Defaults to `BOTH`. Use `null` to clear. Omit to leave the property alone.
+    """
+    bgp_subnets_to_collect: Annotated[
+        list[str] | None, Field(alias="bgpSubnetsToCollect", examples=[["123.223.47.0/24"]])
+    ] = None
+    """
+    Restricts collection of BGP advertisements to specific subnets if the device supports it. Honored only if
+    `collectBgpAdvertisements` is `true`. Use `null` to clear. Omit to leave the property alone.
+    """
+    bgp_table_type: Annotated[
+        BgpTableType | None, Field(alias="bgpTableType", examples=["BOTH"])
+    ] = None
+    """
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults to `BOTH`.
+    Use `null` to clear. Omit to leave the property alone.
+    """
+    bmp_station_host: Annotated[
+        str | None, Field(alias="bmpStationHost", examples=["10.121.7.33"])
+    ] = None
+    """
+    IP address or hostname of the BMP station from which BMP collection should be performed for this device. If
+    set, a jump server won’t be used for BMP collection. Use `null` to clear. Omit to leave the property alone.
+    """
+    cli_credential2_id: Annotated[
+        str | None, Field(alias="cliCredential2Id", examples=["PM-2"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `PRIVILEGED_MODE` (for Cisco-like or Checkpoint devices) or `SHELL` (for
+    Avi controllers). On Checkpoint, this credential is used for TACACS privilege escalation. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    cli_credential3_id: Annotated[
+        str | None, Field(alias="cliCredential3Id", examples=["EM-6"])
+    ] = None
+    """
+    The `id` of a CliCredential of type `EXPERT_MODE` (for Checkpoint devices). Can be set with or without a
+    `PRIVILEGED_MODE` credential for `cliCredential2Id`. Credential auto-association will be attempted using
+    credentials configured to allow it if this property is unspecified and collecting from this device requires
+    this kind of credential. Use `null` to clear. Omit to leave the property alone.
+    """
+    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId", examples=["L-3"])] = (
+        None
+    )
+    """
+    The `id` of a CliCredential of type `LOGIN`. Relevant for devices collected via SSH or Telnet. Credential
+    auto-association will be attempted using credentials configured to allow it if this property is unspecified
+    and collecting from this device requires this kind of credential. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    collect: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to collect from the device. Defaults to true. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    collect_bgp_advertisements: Annotated[
+        bool | None, Field(alias="collectBgpAdvertisements", examples=[False])
+    ] = None
+    """
+    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is required to
+    model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this device. Use `null` to clear. Omit to leave
+    the property alone.
+    """
+    disable_ipv6_collection: Annotated[
+        bool | None, Field(alias="disableIpv6Collection", examples=[False])
+    ] = None
+    """
+    Disables collection of any IPv6 forwarding state on the device. Defaults to false. Use `null` to clear. Omit
+    to leave the property alone.
+    """
+    enable_snmp_collection: Annotated[
+        bool | None, Field(alias="enableSnmpCollection", examples=[False])
+    ] = None
+    """
+    Whether to collect performance data (counters) via SNMP. Defaults to false. Use `null` to clear. Omit to
+    leave the property alone.
+    """
+    full_collection_log: Annotated[
+        bool | None, Field(alias="fullCollectionLog", examples=[False])
+    ] = None
+    """
+    Enables more detailed logging during collection. Defaults to false. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    high_cpu_usage: Annotated[float | None, Field(alias="highCpuUsage", examples=[0.85])] = None
+    """
+    Threshold at or above which CPU usage is considered high. Defaults to 0.8 (80.0%). Use `null` to clear. Omit
+    to leave the property alone.
+    """
+    high_input_utilization: Annotated[
+        float | None, Field(alias="highInputUtilization", examples=[0.8])
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered high. Defaults to 0.9 (90.0%). Use
+    `null` to clear. Omit to leave the property alone.
+    """
+    high_memory_usage: Annotated[float | None, Field(alias="highMemoryUsage", examples=[0.92])] = (
+        None
+    )
+    """
+    Threshold at or above which memory usage is considered high. Defaults to 0.9 (90.0%). Use `null` to clear.
+    Omit to leave the property alone.
+    """
+    high_output_utilization: Annotated[
+        float | None, Field(alias="highOutputUtilization", examples=[0.88])
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered high. Defaults to 0.9 (90.0%). Use
+    `null` to clear. Omit to leave the property alone.
+    """
+    host: Annotated[str | None, Field(examples=["10.121.7.13"])] = None
+    """
+    IP address or hostname used to connect to the device. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId", examples=["H-5"])] = (
+        None
+    )
+    """
+    The `id` of an HttpCredential of type `LOGIN` or `API_KEY`. Relevant for devices collected via HTTPS or
+    HTTP. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential. Use `null` to
+    clear. Omit to leave the property alone.
+    """
+    jump_server_id: Annotated[str | None, Field(alias="jumpServerId", examples=["J-0"])] = None
+    """
+    The `id` of the JumpServer that should be used to collect from this device. Use `null` to clear. Omit to
+    leave the property alone.
+    """
+    large_rtt: Annotated[bool | None, Field(alias="largeRtt", examples=[False])] = None
+    """
+    Whether the device has a large round-trip time (requires a longer response timeout). Use `null` to clear.
+    Omit to leave the property alone.
+    """
+    max_connections_per_min: Annotated[
+        int | None, Field(alias="maxConnectionsPerMin", examples=[10])
+    ] = None
+    """
+    The maximum number of connections to this device that should be attempted per minute. Setting this property
+    can prevent spurious connectivity test failures if the device’s SSH server is configured with a connection
+    rate limit. Use `null` to clear. Omit to leave the property alone.
+    """
+    medium_cpu_usage: Annotated[float | None, Field(alias="mediumCpuUsage", examples=[0.7])] = None
+    """
+    Threshold at or above which CPU usage is considered medium high. Has no default value. Use `null` to clear.
+    Omit to leave the property alone.
+    """
+    medium_input_utilization: Annotated[
+        float | None, Field(alias="mediumInputUtilization", examples=[0.72])
+    ] = None
+    """
+    Threshold at or above which input interface utilization is considered medium high. Has no default value. Use
+    `null` to clear. Omit to leave the property alone.
+    """
+    medium_memory_usage: Annotated[
+        float | None, Field(alias="mediumMemoryUsage", examples=[0.71])
+    ] = None
+    """
+    Threshold at or above which memory usage is considered medium high. Has no default value. Use `null` to
+    clear. Omit to leave the property alone.
+    """
+    medium_output_utilization: Annotated[
+        float | None, Field(alias="mediumOutputUtilization", examples=[0.73])
+    ] = None
+    """
+    Threshold at or above which output interface utilization is considered medium high. Has no default value.
+    Use `null` to clear. Omit to leave the property alone.
+    """
+    min_bytes_read_per_sec: Annotated[
+        int | None, Field(alias="minBytesReadPerSec", examples=[1000])
+    ] = None
+    """
+    The minimum read rate in bytes/sec required to prevent collection from failing with a
+    `SLOW_READ_RATE_DETECTED` error. Defaults to 500. Use `null` to clear. Omit to leave the property alone.
+    """
+    name: Annotated[str | None, Field(examples=["leaf-101"])] = None
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names. May consist of
+    letters, digits, dots, hyphens, and underscores. Use `null` to clear. Omit to leave the property alone.
+    """
+    note: str | None = None
+    """
+    An optional description or note about the device. Use `null` to clear. Omit to leave the
+    property alone.
+    """
+    pagination_mode: Annotated[
+        PaginationMode | None, Field(alias="paginationMode", examples=["KEEP_UNCHANGED"])
+    ] = None
+    """
+    The pagination mode to use during collection. Relevant for devices collected via SSH or Telnet. Defaults to
+    `DISABLE_PAGINATION`. Per-command pagination (such as appending `| more`) may be used if set to
+    `ENABLE_PAGINATION` for a device that doesn’t have a per-session pagination mode setting. Use `null` to
+    clear. Omit to leave the property alone.
+    """
+    port: Annotated[int | None, Field(examples=[22])] = None
+    """
+    Port used to connect to the device. The default value depends on the collection protocol: 22 for SSH, 443
+    for HTTPS, etc. Use `null` to clear. Omit to leave the property alone.
+    """
+    prompt: Annotated[str | None, Field(examples=["y/n"])] = None
+    """
+    A case-insensitive glob pattern used to identify an interactive prompt. When this pattern matches the end of
+    the prompt, ignoring any trailing whitespace, the Collector will enter the configured `promptResponse`.
+    Relevant for devices collected via SSH or Telnet. Use `null` to clear. Omit to leave the property alone.
+    """
+    prompt_response: Annotated[str | None, Field(alias="promptResponse", examples=["y"])] = None
+    """
+    What the Collector should enter in response to a device prompt matching `prompt` in order to proceed.
+    Relevant for devices collected via SSH or Telnet. Required if `prompt` is set. Use `null` to clear. Omit to
+    leave the property alone.
+    """
+    snmp_credential_id: Annotated[str | None, Field(alias="snmpCredentialId", examples=["S-4"])] = (
+        None
+    )
+    """
+    The `id` of an SnmpCredential. Used to collect performance data (counters) if `enableSnmpCollection` is
+    true. Credential auto-association will be attempted using credentials configured to allow it if this
+    property is unspecified and collecting from this device requires this kind of credential. Use `null` to
+    clear. Omit to leave the property alone.
+    """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the device, replacing its existing tags. Tags not yet present in the network are created. `[]`
+    removes all the device’s tags. Omit to leave the property alone. `null` isn’t allowed.
+    """
+    terminal_width: Annotated[int | None, Field(alias="terminalWidth", examples=[500])] = None
+    """
+    Width of pseudo-terminal in characters. A high value can prevent long lines from wrapping. Defaults to 500.
+    Relevant for devices collected via SSH or Telnet. Use `null` to clear. Omit to leave the property alone.
+    """
+    type: Annotated[ControllerManagedDeviceType | None, Field(examples=["cisco_nxos_aci_ssh"])] = (
+        None
+    )
+    """
+    Auto-detected during connectivity testing if unspecified. Use `null` to clear. Omit to leave the property
+    alone.
+    """
+    use_file_transfer_for_large_output: Annotated[
+        bool | None, Field(alias="useFileTransferForLargeOutput", examples=[False])
+    ] = None
+    """
+    Whether to use file transfer instead of printing large command output directly to the shell. This is
+    currently only supported for Juniper devices when executing routing table commands. The primary purpose is
+    to avoid printing large outputs directly to the shell, which on Juniper devices can interfere with packet
+    forwarding performance. Instead, the command output is written to a temporary file on the device and then
+    transferred over a separate connection. After the transfer is complete, the temporary file is deleted to
+    prevent unnecessary disk usage on the device. Use `null` to clear. Omit to leave the property alone.
+    """
 
 
 class NatEntryInfo(ForwardModel):
@@ -17364,16 +19429,15 @@ class NatEntryInfo(ForwardModel):
     ] = None
 
 
-class NetworkEndpoint1(CliNetworkEndpoint):
+class NetworkEndpoint(CliNetworkEndpoint):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
     location_id: Annotated[str | None, Field(alias="locationId", examples=["atl"])] = None
     """
-    The `id` of the endpoint’s assigned Location (see
-    [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if specifically requested.
-    Defaults to "default" (the Unassigned location).
+    The `id` of the endpoint’s assigned Location (see [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if
+    specifically requested. Defaults to "default" (the Unassigned location).
     """
     tags: list[str] | None = None
     """
@@ -17387,16 +19451,15 @@ class NetworkEndpoint1(CliNetworkEndpoint):
     type: Literal["CLI"]
 
 
-class NetworkEndpoint2(SnmpNetworkEndpoint):
+class NetworkEndpoint1(SnmpNetworkEndpoint):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
     location_id: Annotated[str | None, Field(alias="locationId", examples=["atl"])] = None
     """
-    The `id` of the endpoint’s assigned Location (see
-    [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if specifically requested.
-    Defaults to "default" (the Unassigned location).
+    The `id` of the endpoint’s assigned Location (see [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if
+    specifically requested. Defaults to "default" (the Unassigned location).
     """
     tags: list[str] | None = None
     """
@@ -17410,16 +19473,15 @@ class NetworkEndpoint2(SnmpNetworkEndpoint):
     type: Literal["SNMP"]
 
 
-class NetworkEndpoint3(HttpNetworkEndpoint):
+class NetworkEndpoint2(HttpNetworkEndpoint):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
     location_id: Annotated[str | None, Field(alias="locationId", examples=["atl"])] = None
     """
-    The `id` of the endpoint’s assigned Location (see
-    [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if specifically requested.
-    Defaults to "default" (the Unassigned location).
+    The `id` of the endpoint’s assigned Location (see [Network Locations](https://docs.fwd.app/latest/api/network-locations/)). Present only if
+    specifically requested. Defaults to "default" (the Unassigned location).
     """
     tags: list[str] | None = None
     """
@@ -17440,7 +19502,7 @@ class NetworkEndpoints(ForwardModel):
     )
     endpoints: list[
         Annotated[
-            NetworkEndpoint1 | NetworkEndpoint2 | NetworkEndpoint3, Field(discriminator="type")
+            NetworkEndpoint | NetworkEndpoint1 | NetworkEndpoint2, Field(discriminator="type")
         ]
     ]
 
@@ -17481,6 +19543,11 @@ class NetworkEndpointsPatch(ForwardModel):
     The collection protocol to use. Defaults to SSH. Use `null` to clear. Omit to leave this
     property alone.
     """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to every named endpoint, replacing its existing tags. Tags not yet present in the network are
+    created. `[]` removes all the endpoints’ tags. Omit to leave this property alone. `null` isn’t allowed.
+    """
     type: Annotated[ConnectionType | None, Field(examples=["CLI"])] = None
     """
     The desired connection type for the specified network endpoints. Omit to leave this property
@@ -17517,23 +19584,44 @@ class NetworkFunctions(ForwardModel):
     ingress: InterfaceFunction | None = None
 
 
+class NetworkMapInterfaceSettingsPatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    settings_to_remove: Annotated[
+        list[str] | None, Field(alias="settingsToRemove", examples=[["atl-core-01 Ethernet2/3"]])
+    ] = None
+    """
+    Interfaces whose `interfaceSettings` entries to remove, each as `<device> <interface>`. Interfaces without an
+    entry are ignored.
+    """
+    settings_to_update: Annotated[
+        list[NetworkMapNamedInterfaceSettings] | None, Field(alias="settingsToUpdate")
+    ] = None
+    """
+    Entries to put in `interfaceSettings`. Each replaces any existing entry for the same interface (ignoring case).
+    At most one entry per interface.
+    """
+
+
 class NewClassicDevice(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
     bgp_and_bmp_failure_handling: Annotated[
-        BgpAndBmpFailureHandling | None,
+        BgpAndBmpFailureHandling1 | None,
         Field(alias="bgpAndBmpFailureHandling", examples=["SWITCH_TO_CLI"]),
     ] = None
     """
     How to handle BGP or BMP collection failure. Defaults to `FAIL_DEVICE`.
     """
-    bgp_peer_type: Annotated[BgpPeerType | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
+    bgp_peer_type: Annotated[BgpPeerType1 | None, Field(alias="bgpPeerType", examples=["BOTH"])] = (
         None
     )
     """
-    The BGP peer types from which to collect routes. Honored only if `collectedBgpAdvertisements` is true.
+    The BGP peer types from which to collect routes. Honored only if `collectBgpAdvertisements` is true.
     Defaults to `BOTH`.
     """
     bgp_subnets_to_collect: Annotated[
@@ -17544,17 +19632,17 @@ class NewClassicDevice(ForwardModel):
     `collectBgpAdvertisements` is `true`.
     """
     bgp_table_type: Annotated[
-        BgpTableType | None, Field(alias="bgpTableType", examples=["BOTH"])
+        BgpTableType1 | None, Field(alias="bgpTableType", examples=["BOTH"])
     ] = None
     """
-    The BGP route types to collect. Honored only if `collectedBgpAdvertisements` is true. Defaults
+    The BGP route types to collect. Honored only if `collectBgpAdvertisements` is true. Defaults
     to `BOTH`.
     """
     bmp_station_host: Annotated[
         str | None, Field(alias="bmpStationHost", examples=["10.121.7.33"])
     ] = None
     """
-    IP address or hostname of the BMP station from which BMP collection should be peformed for this device. If
+    IP address or hostname of the BMP station from which BMP collection should be performed for this device. If
     set, a jump server won’t be used for BMP collection.
     """
     cli_credential2_id: Annotated[
@@ -17612,9 +19700,8 @@ class NewClassicDevice(ForwardModel):
         bool | None, Field(alias="collectBgpAdvertisements", examples=[False])
     ] = None
     """
-    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is
-    required to model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this
-    device.
+    Whether BGP advertisements should be collected. Defaults to `false` unless advertisement collection is required to
+    model a [synthetic device](https://docs.fwd.app/latest/api/synthetic-devices/) connected to this device.
     """
     collector_id: Annotated[str | None, Field(alias="collectorId", examples=["C3"])] = None
     """
@@ -17770,6 +19857,11 @@ class NewClassicDevice(ForwardModel):
     true. Credential auto-association will be attempted using credentials configured to allow it if this
     property is unspecified and collecting from this device requires this kind of credential.
     """
+    tags: Annotated[list[str] | None, Field(examples=[["SEC"]])] = None
+    """
+    Tags to assign to the device. Tags not yet present in the network are created. When replacing an existing
+    device, omit `tags` to keep its tags or specify a (possibly empty) `tags` array to replace them.
+    """
     terminal_width: Annotated[
         int | None, Field(alias="terminalWidth", examples=[500], ge=80, le=500)
     ] = None
@@ -17836,7 +19928,75 @@ class NewCloudAccount(ForwardModel):
     """
     AZURE: the subscription IDs the account covers. Set on create; on PATCH see CloudAccountPatch.
     """
-    type: Type8
+    type: Type15
+
+
+class NewControllerManagedSetup(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    collector_id: Annotated[str | None, Field(alias="collectorId")] = None
+    """
+    The `id` of the Collector to collect from this setup’s devices. Omit to use the network’s default Collector.
+    """
+    controllers: list[ControllerDeviceWithMeta]
+    """
+    The setup’s controllers (a primary and any peers). Must not be empty.
+    """
+    managed_devices: Annotated[
+        list[ControllerManagedDeviceWithMeta] | None, Field(alias="managedDevices")
+    ] = None
+    """
+    The devices the controllers manage. Omit for setup types that don’t collect from them directly.
+    """
+    name: Annotated[str, Field(examples=["my-aci-fabric"])]
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names, including the names of
+    all controllers and managed devices. May consist of letters, digits, dots, hyphens, and underscores. Stored in
+    lowercase.
+    """
+
+
+class NewNetworkMap(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    annotations: list[TopologyAnnotation] | None = None
+    """
+    Shapes, lines, and text to draw on the map. Defaults to none.
+    """
+    bgp_settings: Annotated[NetworkMapBgpSettings | None, Field(alias="bgpSettings")] = None
+    """
+    Omit to leave the map’s BGP layer disabled.
+    """
+    device_defaults: Annotated[NetworkMapDeviceSettings | None, Field(alias="deviceDefaults")] = (
+        None
+    )
+    """
+    The device attributes to display. Omit to use the default for each.
+    """
+    devices: list[DeviceNode] | None = None
+    """
+    The devices to include. Names must be unique (ignoring case). A device needn’t be in any of the network’s
+    Snapshots. Defaults to none.
+    """
+    interface_defaults: Annotated[
+        NetworkMapInterfaceSettings | None, Field(alias="interfaceDefaults")
+    ] = None
+    """
+    The interface attributes to display. Omit to use the default for each.
+    """
+    name: Annotated[str, Field(examples=["Atlanta core"])]
+    """
+    The map’s name. Must not be blank, and must be unique (ignoring case) among the network’s maps. Forward trims
+    leading and trailing whitespace.
+    """
+    pinned: Annotated[bool | None, Field(examples=[True])] = None
+    """
+    Whether to pin the map for quick access in the application. Omit to leave it unpinned.
+    """
 
 
 class NewSecurityMatrixFilter(ForwardModel):
@@ -17850,7 +20010,7 @@ class NewSecurityMatrixFilter(ForwardModel):
     IANA protocol numbers to exclude.
     """
     resource_pools: Annotated[
-        list[Annotated[ResourcePool1 | ResourcePool2 | ResourcePool3, Field(discriminator="type")]],
+        list[Annotated[ResourcePool | ResourcePool1 | ResourcePool2, Field(discriminator="type")]],
         Field(alias="resourcePools"),
     ]
     """
@@ -17949,7 +20109,10 @@ class NqeExecutionRequest(ForwardModel):
         populate_by_name=True,
     )
     column_filters: Annotated[
-        list[Annotated[ColumnFilter1 | ColumnFilter2, Field(discriminator="operator")]] | None,
+        list[
+            Annotated[ColumnFilter | ColumnFilter1 | ColumnFilter2, Field(discriminator="operator")]
+        ]
+        | None,
         Field(alias="columnFilters"),
     ] = None
     """
@@ -18040,7 +20203,7 @@ class NqeQueryError(ForwardModel):
     """
     The region in the original query that caused the error.
     """
-    message: str | None = None
+    message: str
     """
     The error's message.
     """
@@ -18052,7 +20215,10 @@ class NqeQueryOptions(ForwardModel):
         populate_by_name=True,
     )
     column_filters: Annotated[
-        list[Annotated[ColumnFilter1 | ColumnFilter2, Field(discriminator="operator")]] | None,
+        list[
+            Annotated[ColumnFilter | ColumnFilter1 | ColumnFilter2, Field(discriminator="operator")]
+        ]
+        | None,
         Field(
             alias="columnFilters",
             examples=[[{"columnName": "Name", "operator": "DEFAULT", "value": "MyDeviceName"}]],
@@ -18231,10 +20397,10 @@ class OsVulnerability(ForwardModel):
     """
     os: Annotated[VulnerabilityVendorOs, Field(examples=["arista_eos"])]
     os_versions: Annotated[list[str], Field(alias="osVersions", examples=[["4.15.0F"]])]
-    published_date: Annotated[str | None, Field(alias="publishedDate", examples=["2023-12-31"])] = (
-        None
-    )
-    severity: Annotated[Severity1, Field(examples=["MEDIUM"])]
+    published_date: Annotated[
+        date | None, Field(alias="publishedDate", examples=["2023-12-31"])
+    ] = None
+    severity: Annotated[Severity, Field(examples=["MEDIUM"])]
     url: Annotated[
         str | None,
         Field(examples=["https://www.a10networks.com/blog/cve-2016-0270-gcm-nonce-vulnerability"]),
@@ -18272,16 +20438,16 @@ class OsVulnerabilityAnalysis(ForwardModel):
         populate_by_name=True,
     )
     index_created_at: Annotated[
-        str, Field(alias="indexCreatedAt", examples=["2025-06-01T12:34:56.789Z"])
+        AwareDatetime, Field(alias="indexCreatedAt", examples=["2025-06-01T12:34:56.789Z"])
     ]
     """
-    When the CVE index used for analysis was created (epoch milliseconds)
+    When the CVE index used for analysis was created
     """
     index_uploaded_at: Annotated[
-        str | None, Field(alias="indexUploadedAt", examples=["2025-06-03T04:05:06.007Z"])
+        AwareDatetime | None, Field(alias="indexUploadedAt", examples=["2025-06-03T04:05:06.007Z"])
     ] = None
     """
-    When the CVE index used for analysis was uploaded to the server (epoch milliseconds)
+    When the CVE index used for analysis was uploaded to the server
     """
     index_uploaded_by: Annotated[str | None, Field(alias="indexUploadedBy", examples=["345"])] = (
         None
@@ -18301,7 +20467,7 @@ class OsVulnerabilityAnalysis(ForwardModel):
     vulnerabilities: list[OsVulnerability]
 
 
-class PaginationModel1(OffsetBasedPagination):
+class PaginationModel(OffsetBasedPagination):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -18318,7 +20484,7 @@ class PaginationModel1(OffsetBasedPagination):
     type: Literal["OFFSET"]
 
 
-class PaginationModel2(UrlCursorBasedPagination):
+class PaginationModel1(UrlCursorBasedPagination):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -18335,7 +20501,7 @@ class PaginationModel2(UrlCursorBasedPagination):
     type: Literal["URL_CURSOR"]
 
 
-class PaginationModel3(ParameterCursorBasedPagination):
+class PaginationModel2(ParameterCursorBasedPagination):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -18367,7 +20533,7 @@ class PanelConfig(ForwardModel):
     decimal_precision: Annotated[int | None, Field(alias="decimalPrecision")] = None
     frozen_columns: Annotated[list[str] | None, Field(alias="frozenColumns")] = None
     thresholds: list[ThresholdRule] | None = None
-    type: Type52
+    type: Type22
     unit: str | None = None
     visible_columns: Annotated[list[ColumnInfo] | None, Field(alias="visibleColumns")] = None
 
@@ -18377,11 +20543,11 @@ class PathHop(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    backfilled_from: Annotated[str | None, Field(alias="backfilledFrom")] = None
+    backfilled_from: Annotated[AwareDatetime | None, Field(alias="backfilledFrom")] = None
     """
     the collection instant from which the device was backfilled
     """
-    behaviors: list[Behavior] | None = None
+    behaviors: list[Behavior]
     """
     Specifies the forwarding behaviors experienced by traffic at the device.
     *L2*: Forwarded at layer 2.
@@ -18391,8 +20557,8 @@ class PathHop(ForwardModel):
     *ACL_PERMIT*: ACLs were applied to traffic at the device and the traffic was permitted.
     *ACL_DENY*: ACLs were applied to traffic at the device and the traffic was dropped.
     """
-    device_name: Annotated[str | None, Field(alias="deviceName")] = None
-    device_type: Annotated[DeviceType | None, Field(alias="deviceType")] = None
+    device_name: Annotated[str, Field(alias="deviceName")]
+    device_type: Annotated[DeviceType, Field(alias="deviceType")]
     display_name: Annotated[str | None, Field(alias="displayName")] = None
     """
     Alternate device name that might be more recognizable but isn’t necessarily unique in the network. For cloud
@@ -18403,7 +20569,7 @@ class PathHop(ForwardModel):
     the physical interface name, where traffic exited the device.
     Absent if this is the last hop and traffic did not exit the device.
     """
-    ingress_interface: Annotated[str | None, Field(alias="ingressInterface")] = None
+    ingress_interface: Annotated[str, Field(alias="ingressInterface")]
     """
     the physical interface name, where traffic entered the device
     """
@@ -18659,9 +20825,7 @@ class PredefinedCheck(ForwardModel):
     )
     check_type: Annotated[Literal["Predefined"], Field(alias="checkType")]
     params: dict[str, Any] | None = None
-    predefined_check_type: Annotated[
-        PredefinedCheckType | None, Field(alias="predefinedCheckType")
-    ] = None
+    predefined_check_type: Annotated[PredefinedCheckType, Field(alias="predefinedCheckType")]
 
 
 class PredictIEntry(ForwardModel):
@@ -18681,7 +20845,7 @@ class PredictIEntry(ForwardModel):
     """
     The prefix in CIDR form (IP entries).
     """
-    type: Type53
+    type: Type23
     vrf: str | None = None
     """
     Omit for the default VRF.
@@ -18697,7 +20861,7 @@ class PredictIEntryCheck(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    check_type: Annotated[CheckType7, Field(alias="checkType")]
+    check_type: Annotated[CheckType2, Field(alias="checkType")]
     """
     Matched exactly and in lower case: any other value is silently marked PASS.
     """
@@ -18729,36 +20893,6 @@ class PredictIEntryCheckResult(ForwardModel):
     entry_type: Annotated[str, Field(alias="entryType")]
     name: str
     status: Status9
-
-
-class PredictSnapshotPredictInfo(ForwardModel):
-    """
-    How a predicted snapshot came about (source: SnapshotPredictInfo; GUI SnapshotPredictInfo). Present as predictInfo on a predicted snapshot's info and absent otherwise. It is NOT in the published SnapshotInfo schema (spec/forward-openapi.yaml).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    analysis_mode: Annotated[AnalysisMode3 | None, Field(alias="analysisMode")] = None
-    """
-    BEHAVIORAL for legacy data.
-    """
-    base_snapshot: Annotated[PredictSnapshotRef | None, Field(alias="baseSnapshot")] = None
-    """
-    The base snapshot the prediction was generated over. An object, not an id.
-    """
-    change_set_id: Annotated[str | None, Field(alias="changeSetId")] = None
-    commit_id: Annotated[str | None, Field(alias="commitId")] = None
-    """
-    The change set commit the prediction ran from.
-    """
-    committed_at: Annotated[AwareDatetime | None, Field(alias="committedAt")] = None
-    modified_device_count: Annotated[int | None, Field(alias="modifiedDeviceCount")] = None
-    name: str | None = None
-    """
-    The change set's name. Absent on legacy data.
-    """
 
 
 class QueryPhaseResult(ForwardModel):
@@ -18878,7 +21012,7 @@ class SaseZscalerSetup(ForwardModel):
     """
     scim_configs: Annotated[list[SaseScimConfig] | None, Field(alias="scimConfigs")] = None
     test_result: Annotated[SaseZscalerTestResult | None, Field(alias="testResult")] = None
-    type: Type57 | None = None
+    type: Type24 | None = None
     """
     Always ZSCALER (the only SASE type).
     """
@@ -18905,7 +21039,7 @@ class SaseZscalerSetupPatch(ForwardModel):
     A different name (ignoring case) renames the setup.
     """
     scim_configs: Annotated[list[SaseScimConfig] | None, Field(alias="scimConfigs")] = None
-    type: Type58 | None = None
+    type: Type25 | None = None
 
 
 class ScopedAddressGroup(ForwardModel):
@@ -19015,7 +21149,7 @@ class SecurityRuleDefinition(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    action: Action3 | None = None
+    action: Action2 | None = None
     applications: SecurityRuleApplicationSpecification | None = None
     description: str | None = None
     destination_addresses: Annotated[
@@ -19245,16 +21379,23 @@ class SnapshotInfo(ForwardModel):
         populate_by_name=True,
     )
     advanced_reachability_state: Annotated[
-        AdvancedReachabilityState | None, Field(alias="advancedReachabilityState")
-    ] = None
+        AdvancedReachabilityState, Field(alias="advancedReachabilityState")
+    ]
     """
     State of advanced reachability computation for this Snapshot.
     """
-    created_at: Annotated[
-        str | None, Field(alias="createdAt", examples=["2019-09-20T17:40:34.567Z"])
+    collection_task_id: Annotated[
+        str | None, Field(alias="collectionTaskId", examples=["P1234"])
     ] = None
+    """
+    The ID of the [collector task](https://docs.fwd.app/latest/api/collector-tasks/get-collector-task/) that collected this Snapshot. Absent
+    if the Snapshot wasn’t collected (for example, if it was imported) or was collected before release 25.7.
+    """
+    created_at: Annotated[
+        AwareDatetime, Field(alias="createdAt", examples=["2019-09-20T17:40:34.567Z"])
+    ]
     favorited_at: Annotated[
-        str | None, Field(alias="favoritedAt", examples=["2019-09-30T19:48:59.481Z"])
+        AwareDatetime | None, Field(alias="favoritedAt", examples=["2019-09-30T19:48:59.481Z"])
     ] = None
     """
     When this Snapshot was most recently marked as a favorite if it’s currently a favorite. A favorite Snapshot
@@ -19272,18 +21413,23 @@ class SnapshotInfo(ForwardModel):
     The id of the user who most recently marked this Snapshot as a favorite if it’s currently a
     favorite.
     """
-    id: str | None = None
-    is_draft: Annotated[bool | None, Field(alias="isDraft", examples=[False])] = None
+    id: Annotated[str, Field(examples=["56789"])]
+    is_draft: Annotated[bool, Field(alias="isDraft", examples=[False])]
     note: str | None = None
-    parent_snapshot_id: Annotated[str | None, Field(alias="parentSnapshotId")] = None
+    """
+    A user-provided description of the Snapshot.
+    """
+    parent_snapshot_id: Annotated[
+        str | None, Field(alias="parentSnapshotId", examples=["55555"])
+    ] = None
     processed_at: Annotated[
-        str | None, Field(alias="processedAt", examples=["2019-09-20T18:17:36.789Z"])
+        AwareDatetime | None, Field(alias="processedAt", examples=["2019-09-20T18:17:36.789Z"])
     ] = None
-    processing_trigger: Annotated[ProcessingTrigger | None, Field(alias="processingTrigger")] = None
+    processing_trigger: Annotated[ProcessingTrigger, Field(alias="processingTrigger")]
     restored_at: Annotated[
-        str | None, Field(alias="restoredAt", examples=["2019-09-20T17:40:34.567Z"])
+        AwareDatetime | None, Field(alias="restoredAt", examples=["2019-09-20T17:40:34.567Z"])
     ] = None
-    state: SnapshotState | None = None
+    state: SnapshotState
 
 
 class SnapshotMetrics(ForwardModel):
@@ -19291,18 +21437,13 @@ class SnapshotMetrics(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    collection_concurrency: Annotated[
-        int | None, Field(alias="collectionConcurrency", examples=[16])
-    ] = None
     collection_duration: Annotated[
         int | None, Field(alias="collectionDuration", examples=[1234])
     ] = None
     created_at: Annotated[
-        str | None, Field(alias="createdAt", examples=["2022-04-06T20:34:45.118Z"])
-    ] = None
-    device_collection_failures: Annotated[
-        dict[str, int] | None, Field(alias="deviceCollectionFailures")
-    ] = None
+        AwareDatetime, Field(alias="createdAt", examples=["2022-04-06T20:34:45.118Z"])
+    ]
+    device_collection_failures: Annotated[dict[str, int], Field(alias="deviceCollectionFailures")]
     """
     Possible device error types during collection
     *UNKNOWN*: Unknown error
@@ -19346,9 +21487,7 @@ class SnapshotMetrics(ForwardModel):
     *OPERATION_TIMED_OUT*: Operation timed out
     *CERTIFICATE_CHECK_FAILED*: Certificate cannot be verified
     """
-    device_processing_failures: Annotated[
-        dict[str, int] | None, Field(alias="deviceProcessingFailures")
-    ] = None
+    device_processing_failures: Annotated[dict[str, int], Field(alias="deviceProcessingFailures")]
     """
     Possible error types during processing
     *LICENSE_EXHAUSTED*: License limit exceeded
@@ -19358,8 +21497,8 @@ class SnapshotMetrics(ForwardModel):
     *UNSUPPORTED_VENDOR*: Vendor not supported
     """
     endpoint_collection_failures: Annotated[
-        dict[str, int] | None, Field(alias="endpointCollectionFailures")
-    ] = None
+        dict[str, int], Field(alias="endpointCollectionFailures")
+    ]
     """
     Possible device error types during collection
     *UNKNOWN*: Unknown error
@@ -19404,8 +21543,8 @@ class SnapshotMetrics(ForwardModel):
     *CERTIFICATE_CHECK_FAILED*: Certificate cannot be verified
     """
     endpoint_processing_failures: Annotated[
-        dict[str, int] | None, Field(alias="endpointProcessingFailures")
-    ] = None
+        dict[str, int], Field(alias="endpointProcessingFailures")
+    ]
     """
     Possible error types during processing
     *LICENSE_EXHAUSTED*: License limit exceeded
@@ -19415,47 +21554,32 @@ class SnapshotMetrics(ForwardModel):
     *UNSUPPORTED_VENDOR*: Vendor not supported
     """
     host_computation_status: Annotated[
-        ComputationStatus | None, Field(alias="hostComputationStatus", examples=["SUCCESS"])
-    ] = None
+        ComputationStatus, Field(alias="hostComputationStatus", examples=["SUCCESS"])
+    ]
     """
     Host computation status
     """
     ip_location_indexing_status: Annotated[
-        ComputationStatus | None, Field(alias="ipLocationIndexingStatus", examples=["SUCCESS"])
-    ] = None
+        ComputationStatus, Field(alias="ipLocationIndexingStatus", examples=["SUCCESS"])
+    ]
     """
     IP location indexing status
     """
-    jump_server_collection_concurrency: Annotated[
-        int | None, Field(alias="jumpServerCollectionConcurrency")
-    ] = None
     l2_indexing_status: Annotated[
-        ComputationStatus | None, Field(alias="l2IndexingStatus", examples=["SUCCESS"])
-    ] = None
+        ComputationStatus, Field(alias="l2IndexingStatus", examples=["SUCCESS"])
+    ]
     """
     L2 elements (vlans, LAN segments etc.) indexing status
     """
-    num_collection_failure_devices: Annotated[
-        int | None, Field(alias="numCollectionFailureDevices")
-    ] = None
-    num_collection_failure_endpoints: Annotated[
-        int | None, Field(alias="numCollectionFailureEndpoints")
-    ] = None
-    num_processing_failure_devices: Annotated[
-        int | None, Field(alias="numProcessingFailureDevices")
-    ] = None
-    num_processing_failure_endpoints: Annotated[
-        int | None, Field(alias="numProcessingFailureEndpoints")
-    ] = None
-    num_successful_devices: Annotated[
-        int | None, Field(alias="numSuccessfulDevices", examples=[401])
-    ] = None
-    num_successful_endpoints: Annotated[
-        int | None, Field(alias="numSuccessfulEndpoints", examples=[234])
-    ] = None
+    num_collection_failure_devices: Annotated[int, Field(alias="numCollectionFailureDevices")]
+    num_collection_failure_endpoints: Annotated[int, Field(alias="numCollectionFailureEndpoints")]
+    num_processing_failure_devices: Annotated[int, Field(alias="numProcessingFailureDevices")]
+    num_processing_failure_endpoints: Annotated[int, Field(alias="numProcessingFailureEndpoints")]
+    num_successful_devices: Annotated[int, Field(alias="numSuccessfulDevices", examples=[401])]
+    num_successful_endpoints: Annotated[int, Field(alias="numSuccessfulEndpoints", examples=[234])]
     path_search_indexing_status: Annotated[
-        ComputationStatus | None, Field(alias="pathSearchIndexingStatus", examples=["SUCCESS"])
-    ] = None
+        ComputationStatus, Field(alias="pathSearchIndexingStatus", examples=["SUCCESS"])
+    ]
     """
     End-to-end path indexing status
     """
@@ -19463,15 +21587,13 @@ class SnapshotMetrics(ForwardModel):
         int | None, Field(alias="processingDuration", examples=[5678])
     ] = None
     search_indexing_status: Annotated[
-        ComputationStatus | None, Field(alias="searchIndexingStatus", examples=["SUCCESS"])
-    ] = None
+        ComputationStatus, Field(alias="searchIndexingStatus", examples=["SUCCESS"])
+    ]
     """
     Object search indexing status
     """
-    snapshot_id: Annotated[str | None, Field(alias="snapshotId")] = None
-    snapshot_state: Annotated[
-        SnapshotState | None, Field(alias="snapshotState", examples=["PROCESSING"])
-    ] = None
+    snapshot_id: Annotated[str, Field(alias="snapshotId")]
+    snapshot_state: Annotated[SnapshotState, Field(alias="snapshotState", examples=["PROCESSING"])]
     """
     Current state of the Snapshot
     """
@@ -19544,7 +21666,7 @@ class SrcCustomCommandGroup(ForwardModel):
     disabled: bool | None = None
     name: str
     oids: list[SrcCustomOid] | None = None
-    type: Type62
+    type: Type28
 
 
 class SrcCustomCommandGroupUpdate(ForwardModel):
@@ -19676,44 +21798,6 @@ class SrcServiceNowCmdbSettings(ForwardModel):
     """
 
 
-class SrcSetupDevice(ForwardModel):
-    """
-    A controller or guest device in a controller-managed setup. Live sample keys: name, type, host, httpCredentialId, cliCredentialId, collect, attribution fields, testResult. Java DeviceSetup has more optional fields (port, credential2/3, terminalWidth, bgpAdvertisementCollectionOptions, snmpCollectionConfig...) that are not modeled here.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    attribution: SrcAttribution | None = None
-    cli_credential_id: Annotated[str | None, Field(alias="cliCredentialId")] = None
-    collect: bool | None = None
-    """
-    Absent or null means collect (Java isCollectionEnabled treats null as enabled).
-    """
-    host: str | None = None
-    http_credential_id: Annotated[str | None, Field(alias="httpCredentialId")] = None
-    jump_server_id: Annotated[str | None, Field(alias="jumpServerId")] = None
-    location_id: Annotated[str | None, Field(alias="locationId")] = None
-    """
-    Atlas location; present only with with=locationId.
-    """
-    name: str
-    """
-    Device name. Controller and guest names share one namespace with classic devices.
-    """
-    snmp_credential_id: Annotated[str | None, Field(alias="snmpCredentialId")] = None
-    tags: list[dict[str, Any]] | None = None
-    """
-    Active device tags; present only with with=tags. Element shape not modeled.
-    """
-    test_result: Annotated[SrcSetupTestResult | None, Field(alias="testResult")] = None
-    type: str | None = None
-    """
-    Connection type of the device itself (for a guest, its own type, not the controller's).
-    """
-
-
 class StoredCliCredential(CliCredential, Attribution):
     model_config = ConfigDict(
         extra="allow",
@@ -19733,6 +21817,101 @@ class StoredJumpServer(JumpServer, Attribution):
         extra="allow",
         populate_by_name=True,
     )
+
+
+class Subinterface(InterfaceBase, L3InterfaceProps):
+    """
+    A `SUBINTERFACE` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    allows_untagged: Annotated[bool, Field(alias="allowsUntagged", examples=[False])]
+    """
+    Whether it accepts untagged frames: if it takes only untagged frames or it serves as its parent interface’s
+    native VLAN.
+    """
+    inner_vlan: Annotated[int | None, Field(alias="innerVlan", examples=[41], ge=1, le=4094)] = None
+    """
+    The inner (Q-in-Q) VLAN tag. Absent if single-tagged or `"vlan"` is absent.
+    """
+    parent_interface: Annotated[str, Field(alias="parentInterface", examples=["Ethernet1"])]
+    """
+    The interface that the sub-interface subdivides.
+    """
+    type: InterfaceType
+    vlan: Annotated[int | None, Field(examples=[40], ge=1, le=4094)] = None
+    """
+    The outer VLAN tag. Absent if the sub-interface takes only untagged frames, or if its outer VLAN isn’t a
+    single tag, such as the wildcard in Nokia `sap 1/1/c1/1:*.100`.
+    """
+
+
+class SwitchSubinterface(InterfaceBase):
+    """
+    A `SWITCH_SUBINTERFACE` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    allows_untagged: Annotated[bool, Field(alias="allowsUntagged", examples=[False])]
+    """
+    Whether it accepts untagged frames, alone or alongside `"vlans"`. Always `true` if `"vlans"` is
+    empty.
+    """
+    default_match: Annotated[bool, Field(alias="defaultMatch", examples=[False])]
+    """
+    Whether it matches frames that no other switch sub-interface of `"parentInterface"` matches.
+    """
+    exact_vlan_match: Annotated[bool, Field(alias="exactVlanMatch", examples=[True])]
+    """
+    Whether matched frames must carry no VLAN tags beyond those matched by `"vlans"` and `"innerVlans"`. So with
+    an empty `"vlans"` it matches only untagged frames, and with an empty `"innerVlans"` only single-tagged
+    frames.
+    """
+    inner_vlans: Annotated[list[str] | None, Field(alias="innerVlans", examples=[["100-199"]])] = (
+        None
+    )
+    """
+    The inner VLAN tags matched, such as `"100-199"`, or `"1-4094"` for any. Present only when `"vlans"` is
+    non-empty. Empty if none (see `"exactVlanMatch"`).
+    """
+    parent_interface: Annotated[str, Field(alias="parentInterface", examples=["Ethernet1"])]
+    """
+    The interface that the sub-interface subdivides.
+    """
+    type: InterfaceType
+    vlans: Annotated[list[str], Field(examples=[["10"]])]
+    """
+    The outer VLAN tags matched, such as `"10-20"`, or `"1-4094"` for any. Empty if none (see
+    `"exactVlanMatch"`).
+    """
+
+
+class SwitchedVlanInterface(InterfaceBase, L3InterfaceProps):
+    """
+    A `SWITCHED_VLAN` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    member_ports: Annotated[
+        list[str], Field(alias="memberPorts", examples=[["Ethernet1/1", "Ethernet1/2"]])
+    ]
+    """
+    The interfaces that are members of the VLAN.
+    """
+    type: InterfaceType
+    vlan: Annotated[int | None, Field(examples=[40], ge=1, le=4094)] = None
+    """
+    The VLAN whose traffic the interface routes. Absent if unknown.
+    """
 
 
 class SysDecodedLicenseKey(ForwardModel):
@@ -19881,6 +22060,22 @@ class SysOrgCollectionSettings(ForwardModel):
     snapshot_collection_timeout_minutes: Annotated[
         int | None, Field(alias="snapshotCollectionTimeoutMinutes", ge=1)
     ] = None
+
+
+class TeTunnelInterface(InterfaceBase, L3InterfaceProps):
+    """
+    A `TE_TUNNEL` (traffic engineering tunnel) interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    dst_ip: Annotated[str | None, Field(alias="dstIp", examples=["10.0.0.9"])] = None
+    """
+    The tunnel’s destination IP address. Absent if the device doesn’t report it.
+    """
+    type: InterfaceType
 
 
 class ThreatCriticalAsset(ForwardModel):
@@ -20056,19 +22251,6 @@ class ThreatExposureResolution(ForwardModel):
         populate_by_name=True,
     )
     critical_assets: Annotated[list[ThreatCriticalAsset], Field(alias="criticalAssets")]
-
-
-class ThreatExposureScope(ForwardModel):
-    """
-    What an analysis covers: its critical assets, and a copy of the definition it started with (source: ThreatExposureAnalysisScope).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    critical_assets: Annotated[list[ThreatCriticalAsset], Field(alias="criticalAssets")]
-    definition: ThreatExposureDefinition
 
 
 class TopologyDiff(ForwardModel):
@@ -20303,6 +22485,66 @@ class TraceSelectedFacets(ForwardModel):
     paths: list[TraceSelectedPath] | None = None
 
 
+class TrunkInterface(InterfaceBase, PortInterfaceProps, AggregateInterfaceProps):
+    """
+    A `TRUNK` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    allows_untagged: Annotated[bool, Field(alias="allowsUntagged", examples=[True])]
+    """
+    Whether the trunk accepts untagged frames, which it assigns to `"nativeVlan"`.
+    """
+    default_vlan: Annotated[int | None, Field(alias="defaultVlan", examples=[1], ge=1, le=4094)] = (
+        None
+    )
+    """
+    The VLAN that gets default VLAN treatment, such as VLAN 1 on most Cisco devices. Absent if none.
+    """
+    native_vlan: Annotated[int | None, Field(alias="nativeVlan", examples=[1], ge=1, le=4094)] = (
+        None
+    )
+    """
+    The VLAN that the trunk assigns to the untagged frames it accepts. Absent if undefined.
+    """
+    trunk_vlans: Annotated[list[str], Field(alias="trunkVlans", examples=[["1", "10-20"]])]
+    """
+    The VLANs that the trunk is configured to allow, as in the device configuration, such as `"10-20"`, or
+    `"1-4094"` for all. The VLAN tags it accepts can differ: a trunk that accepts its native VLAN only untagged
+    still lists it.
+    """
+    type: InterfaceType
+
+
+class TunnelInterface(InterfaceBase, L3InterfaceProps):
+    """
+    A `TUNNEL` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    carries_any_vrf: Annotated[bool, Field(alias="carriesAnyVrf", examples=[False])]
+    """
+    Whether the tunnel carries traffic for any VRF rather than belonging to one, as SD-WAN IPsec tunnels do. If
+    true, `vrfName` is absent.
+    """
+    dst_addresses: Annotated[list[str], Field(alias="dstAddresses", examples=[["10.2.2.2/32"]])]
+    """
+    The remote endpoint addresses of the tunnel.
+    """
+    src_addresses: Annotated[list[str], Field(alias="srcAddresses", examples=[["10.1.1.1/32"]])]
+    """
+    The local endpoint addresses of the tunnel.
+    """
+    tunnel_type: Annotated[TunnelType, Field(alias="tunnelType", examples=["GRE"])]
+    type: InterfaceType
+
+
 class UserAccountApiTokenList(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
@@ -20318,7 +22560,7 @@ class VlanDiffEntry(ForwardModel):
     )
     a: DeviceVlanInfo | None = None
     b: DeviceVlanInfo | None = None
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
 
 
 class Vulnerability(CveInfo):
@@ -20326,7 +22568,7 @@ class Vulnerability(CveInfo):
         extra="allow",
         populate_by_name=True,
     )
-    os_infos: Annotated[list[CveOsInfoWithDeviceCounts] | None, Field(alias="osInfos")] = None
+    os_infos: Annotated[list[CveOsInfoWithDeviceCounts], Field(alias="osInfos")]
     """
     OS-specific information about this CVE. Includes a summary of analysis results for devices with each affected
     operating system.
@@ -20339,13 +22581,13 @@ class VulnerabilityAnalysis(ForwardModel):
         populate_by_name=True,
     )
     index_created_at: Annotated[
-        str | None, Field(alias="indexCreatedAt", examples=["2025-06-01T12:34:56.789Z"])
-    ] = None
+        AwareDatetime, Field(alias="indexCreatedAt", examples=["2025-06-01T12:34:56.789Z"])
+    ]
     """
     When the CVE index used for analysis was created.
     """
     index_uploaded_at: Annotated[
-        str | None, Field(alias="indexUploadedAt", examples=["2025-06-03T04:05:06.007Z"])
+        AwareDatetime | None, Field(alias="indexUploadedAt", examples=["2025-06-03T04:05:06.007Z"])
     ] = None
     """
     When the CVE index used for analysis was uploaded to the server.
@@ -20363,7 +22605,7 @@ class VulnerabilityAnalysis(ForwardModel):
     """
     The ID of the User who uploaded the CVE index used for analysis.
     """
-    vulnerabilities: list[Vulnerability] | None = None
+    vulnerabilities: list[Vulnerability]
     """
     Information about the CVEs that might impact devices in the network.
     """
@@ -20374,7 +22616,7 @@ class VulnerabilityWithDevices(CveInfo):
         extra="allow",
         populate_by_name=True,
     )
-    os_infos: Annotated[list[CveOsInfoWithDevices] | None, Field(alias="osInfos")] = None
+    os_infos: Annotated[list[CveOsInfoWithDevices], Field(alias="osInfos")]
     """
     OS-specific information about this CVE. Includes a detection result for each device running an affected
     operating system version.
@@ -20396,7 +22638,7 @@ class WanCircuitList(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    wan_circuits: Annotated[list[WanCircuit] | None, Field(alias="wanCircuits")] = None
+    wan_circuits: Annotated[list[WanCircuit], Field(alias="wanCircuits")]
 
 
 class Webhook(ForwardModel):
@@ -20442,19 +22684,49 @@ class WebhooksAndTestResults(ForwardModel):
     webhooks: list[Webhook] | None = None
 
 
-class AclDiffEntryInfo(ForwardModel):
+class AccessInterface(InterfaceBase, PortInterfaceProps, AggregateInterfaceProps):
+    """
+    An `ACCESS` interface.
+    """
+
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    acl_context: Annotated[str | None, Field(alias="aclContext")] = None
-    action: str | None = None
-    file_lines: Annotated[dict[str, list[LineRange]] | None, Field(alias="fileLines")] = None
-    input_interfaces: Annotated[list[str] | None, Field(alias="inputInterfaces")] = None
-    matches: list[FieldAndValues] | None = None
-    name: str | None = None
-    negated_matches: Annotated[list[FieldAndValues] | None, Field(alias="negatedMatches")] = None
-    output_interfaces: Annotated[list[str] | None, Field(alias="outputInterfaces")] = None
+    access_vlan: Annotated[int | None, Field(alias="accessVlan", examples=[20], ge=1, le=4094)] = (
+        None
+    )
+    """
+    The VLAN that the interface carries. Absent if undefined.
+    """
+    allowed_inner_vlans: Annotated[
+        list[str] | None, Field(alias="allowedInnerVlans", examples=[["100-199"]])
+    ] = None
+    """
+    The VLAN tags that the interface accepts and keeps, pushing the access VLAN tag onto them (QinQ), such as
+    `"100-199"`, or `"1-4094"` for any. Present only if the interface pushes its access VLAN onto tagged frames.
+    """
+    default_vlan: Annotated[int | None, Field(alias="defaultVlan", examples=[1], ge=1, le=4094)] = (
+        None
+    )
+    """
+    The VLAN that gets default VLAN treatment, such as VLAN 1 on most Cisco devices. Absent if none.
+    """
+    type: InterfaceType
+    voice_vlan: Annotated[int | None, Field(alias="voiceVlan", examples=[30], ge=1, le=4094)] = None
+    """
+    The VLAN that the interface reserves for voice traffic. Absent if none.
+    """
+
+
+class AclDiffEntry(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    a: AclDiffEntryInfo | None = None
+    b: AclDiffEntryInfo | None = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
 
 
 class AddressGroupCollection(ForwardModel):
@@ -20466,21 +22738,37 @@ class AddressGroupCollection(ForwardModel):
 
 
 class AdjacentNetwork(ForwardModel):
-    """
-    A network Forward does not collect, reached over L3 WAN connections. queryId, when set, names a committed library query whose rows define the connections dynamically; queryResult holds the last computation.
-    """
-
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
     connections: list[L3SyntheticWanConnection]
-    name: str
-    owned_subnets: Annotated[list[str] | None, Field(alias="ownedSubnets")] = None
-    query_id: Annotated[str | None, Field(alias="queryId")] = None
-    query_result: Annotated[
-        L3DynamicConnectionsComputeResult | None, Field(alias="queryResult")
+    name: Annotated[str, Field(examples=["partner-bank"])]
+    """
+    A name that’s unique (ignoring case) among all of the network’s collection source names.
+    """
+    owned_subnets: Annotated[
+        list[str] | None, Field(alias="ownedSubnets", examples=[["10.200.0.0/16", "172.20.0.0/14"]])
     ] = None
+    """
+    Subnets that the adjacent network owns. Forward locates these subnets at the adjacent network so they resolve
+    as a path source or destination.
+    """
+    query_id: Annotated[
+        str | None, Field(alias="queryId", examples=["Q_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ] = None
+    """
+    ID of an NQE Library query whose rows define NQE-based connections, in addition to the manual `connections`.
+    See [Automated Setup with NQE](https://docs.fwd.app/latest/application/sources/configure-collection/synthetic-devices/automated-setup/).
+    Absent if the adjacent network has only manual connections.
+    """
+    query_result: Annotated[
+        L3SyntheticWanConnectionsComputeResult | None, Field(alias="queryResult")
+    ] = None
+    """
+    The connections most recently computed from the `queryId` query, or why computing them failed. Absent if
+    `queryId` is absent.
+    """
 
 
 class AdjacentNetworkList(ForwardModel):
@@ -20489,6 +22777,35 @@ class AdjacentNetworkList(ForwardModel):
         populate_by_name=True,
     )
     adjacent_networks: Annotated[list[AdjacentNetwork], Field(alias="adjacentNetworks")]
+
+
+class AdjacentNetworkPatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection] | None = None
+    """
+    Replaces all of the adjacent network’s connections, so include every connection you want to keep. To add one
+    connection, use [Add a connection to an adjacent network](https://docs.fwd.app/latest/api/adjacent-networks/add-adjacent-network-connection/)
+    instead. Omit to leave the property alone.
+    """
+    name: Annotated[str | None, Field(examples=["partner-bank"])] = None
+    """
+    A new name that’s unique (ignoring case) among all of the network’s collection source names. Omit to leave the
+    property alone.
+    """
+    owned_subnets: Annotated[
+        list[str] | None, Field(alias="ownedSubnets", examples=[["10.200.0.0/16", "172.20.0.0/14"]])
+    ] = None
+    """
+    Replaces the adjacent network’s owned subnets. Omit to leave the property alone.
+    """
+    query_id: Annotated[str | None, Field(alias="queryId")] = None
+    """
+    ID of an NQE Library query whose rows define NQE-based connections. Use `null` to clear this property and remove
+    any NQE-based connections computed from the NQE query. Omit to leave the property alone.
+    """
 
 
 class ApplicationGroupCollection(ForwardModel):
@@ -20511,16 +22828,14 @@ class ApplicationObjectCollection(ForwardModel):
     ] = None
 
 
-class ArpEntryInfo(ForwardModel):
+class ArpDiffEntry(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    file_lines: Annotated[dict[str, list[LineRange]] | None, Field(alias="fileLines")] = None
-    ip_address: Annotated[str | None, Field(alias="ipAddress")] = None
-    mac_address: Annotated[str | None, Field(alias="macAddress")] = None
-    port: str | None = None
-    vrf_name: Annotated[str | None, Field(alias="vrfName")] = None
+    a: ArpEntryInfo | None = None
+    b: ArpEntryInfo | None = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
 
 
 class BlastRadiusPagingOptions(ForwardModel):
@@ -20529,7 +22844,10 @@ class BlastRadiusPagingOptions(ForwardModel):
         populate_by_name=True,
     )
     column_filters: Annotated[
-        list[Annotated[ColumnFilter1 | ColumnFilter2, Field(discriminator="operator")]] | None,
+        list[
+            Annotated[ColumnFilter | ColumnFilter1 | ColumnFilter2, Field(discriminator="operator")]
+        ]
+        | None,
         Field(alias="columnFilters"),
     ] = None
     limit: int | None = None
@@ -20555,7 +22873,8 @@ class BlastRadiusRequest(ForwardModel):
     paging_options: Annotated[BlastRadiusPagingOptions | None, Field(alias="pagingOptions")] = None
     protocol_exclusions: Annotated[list[int] | None, Field(alias="protocolExclusions")] = None
     source: Annotated[
-        LocationFilter1
+        LocationFilter
+        | LocationFilter1
         | LocationFilter2
         | LocationFilter3
         | LocationFilter4
@@ -20565,8 +22884,7 @@ class BlastRadiusRequest(ForwardModel):
         | LocationFilter8
         | LocationFilter9
         | LocationFilter10
-        | LocationFilter11
-        | LocationFilter12,
+        | LocationFilter11,
         Field(discriminator="type"),
     ]
     timeout_secs: Annotated[int | None, Field(alias="timeoutSecs")] = None
@@ -20575,7 +22893,33 @@ class BlastRadiusRequest(ForwardModel):
     """
 
 
-class CheckDefinition5(PredefinedCheck):
+class BridgeInterface(InterfaceBase, L3InterfaceProps):
+    """
+    A `BRIDGE` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    inner_vlan: Annotated[int | None, Field(alias="innerVlan", examples=[61], ge=1, le=4094)] = None
+    """
+    The inner VLAN tag pushed onto those frames. Absent if none or `"vlan"` is absent.
+    """
+    member_ports: Annotated[
+        list[str], Field(alias="memberPorts", examples=[["ge-0/0/1", "ge-0/0/2"]])
+    ]
+    """
+    The interfaces that are members of the bridge.
+    """
+    type: InterfaceType
+    vlan: Annotated[int | None, Field(examples=[60], ge=1, le=4094)] = None
+    """
+    The VLAN tag pushed onto frames sent out of the bridge. Absent if none.
+    """
+
+
+class CheckDefinition4(PredefinedCheck):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -20644,7 +22988,7 @@ class CollectionSchedules(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    schedules: list[CollectionSchedule] | None = None
+    schedules: list[CollectionSchedule]
 
 
 class CveAnalyses(ForwardModel):
@@ -20656,6 +23000,62 @@ class CveAnalyses(ForwardModel):
     """
     The custom vulnerability analyses defined for the CVE.
     """
+
+
+class DemuxInterface(InterfaceBase, L3InterfaceProps):
+    """
+    A `DEMUX` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    allows_untagged: Annotated[bool, Field(alias="allowsUntagged", examples=[True])]
+    """
+    Whether the interface accepts untagged frames.
+    """
+    inner_vlans: Annotated[list[str], Field(alias="innerVlans", examples=[["100-199"]])]
+    """
+    The inner VLAN tags matched, such as `"100-199"`, or `"1-4094"` for any. Empty means single-tagged frames
+    only.
+    """
+    parent_interface: Annotated[str, Field(alias="parentInterface", examples=["Ethernet1"])]
+    """
+    The interface that the sub-interface subdivides.
+    """
+    type: InterfaceType
+    vlans: Annotated[list[str], Field(examples=[["10-20"]])]
+    """
+    The outer VLAN tags matched, such as `"10-20"`, or `"1-4094"` for any.
+    """
+
+
+class DeviceAclDiff(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    diffs: list[AclDiffEntry] | None = None
+    stats: DiffStats | None = None
+
+
+class DeviceArpDiff(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    diffs: list[ArpDiffEntry] | None = None
+    stats: DiffStats | None = None
+
+
+class DeviceMacDiff(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    diffs: list[MacDiffEntry] | None = None
+    stats: DiffStats | None = None
 
 
 class DeviceTestPhaseResult6(QueryPhaseResult):
@@ -20711,14 +23111,15 @@ class EndpointFilter(ForwardModel):
     headers: (
         list[
             Annotated[
-                PacketHeaderFilter1 | PacketHeaderFilter2 | PacketHeaderFilter3,
+                PacketHeaderFilter | PacketHeaderFilter1 | PacketHeaderFilter2,
                 Field(discriminator="type"),
             ]
         ]
         | None
     ) = None
     location: Annotated[
-        LocationFilter1
+        LocationFilter
+        | LocationFilter1
         | LocationFilter2
         | LocationFilter3
         | LocationFilter4
@@ -20728,25 +23129,48 @@ class EndpointFilter(ForwardModel):
         | LocationFilter8
         | LocationFilter9
         | LocationFilter10
-        | LocationFilter11
-        | LocationFilter12,
+        | LocationFilter11,
         Field(discriminator="type"),
     ]
     logical_network: Annotated[str | None, Field(alias="logicalNetwork")] = None
 
 
-class EndpointProfile2(CliEndpointProfile, EndpointProfile1):
+class EndpointProfile(CliEndpointProfile, EndpointProfile3):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
 
 
-class EndpointProfile3(SnmpEndpointProfile, EndpointProfile1):
+class EndpointProfile1(SnmpEndpointProfile, EndpointProfile3):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
+
+
+class FabricPathInterface(InterfaceBase, PortInterfaceProps, AggregateInterfaceProps):
+    """
+    A `FABRICPATH` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: InterfaceType
+
+
+class GenericInterface(InterfaceBase, PortInterfaceProps, AggregateInterfaceProps):
+    """
+    A `GENERIC` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: InterfaceType
 
 
 class HopFilter(ForwardModel):
@@ -20757,22 +23181,22 @@ class HopFilter(ForwardModel):
     headers: (
         list[
             Annotated[
-                PacketHeaderFilter1 | PacketHeaderFilter2 | PacketHeaderFilter3,
+                PacketHeaderFilter | PacketHeaderFilter1 | PacketHeaderFilter2,
                 Field(discriminator="type"),
             ]
         ]
         | None
     ) = None
     location: Annotated[
-        HopLocationFilter1
+        HopLocationFilter
+        | HopLocationFilter1
         | HopLocationFilter2
         | HopLocationFilter3
         | HopLocationFilter4
         | HopLocationFilter5
         | HopLocationFilter6
         | HopLocationFilter7
-        | HopLocationFilter8
-        | HopLocationFilter9,
+        | HopLocationFilter8,
         Field(discriminator="type"),
     ]
     transit_type: Annotated[TransitType, Field(alias="transitType")]
@@ -20789,7 +23213,7 @@ class HttpEndpoint(ForwardModel):
     response(s) it receives. Can contain only letters, digits, underscores, hyphens, and dots.
     """
     pagination_model: Annotated[
-        PaginationModel1 | PaginationModel2 | PaginationModel3 | None,
+        PaginationModel | PaginationModel1 | PaginationModel2 | None,
         Field(
             alias="paginationModel",
             discriminator="type",
@@ -20946,6 +23370,230 @@ class HttpEndpointProfilePatch(ForwardModel):
     """
 
 
+class InterVrfInterface(InterfaceBase, L3InterfaceProps):
+    """
+    An `INTER_VRF` interface.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    paired_interface: Annotated[str, Field(alias="pairedInterface", examples=["vasiright1"])]
+    """
+    The inter-VRF interface, on the same device, that receives traffic sent out of this one.
+    """
+    type: InterfaceType
+
+
+class Interface(GenericInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["GENERIC"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface1(AccessInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["ACCESS"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface2(TrunkInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["TRUNK"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface3(FabricPathInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["FABRICPATH"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface4(SwitchSubinterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["SWITCH_SUBINTERFACE"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface5(L3Interface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["L3"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface6(SwitchedVlanInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["SWITCHED_VLAN"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface7(Subinterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["SUBINTERFACE"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface8(BridgeInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["BRIDGE"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface9(DemuxInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["DEMUX"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface10(TunnelInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["TUNNEL"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface11(TeTunnelInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["TE_TUNNEL"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
+class Interface12(InterVrfInterface):
+    """
+    A device interface, as modeled from the configuration and state collected from the device. Which properties it has
+    depends on its `"type"`.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    type: Literal["INTER_VRF"]
+    """
+    The kind of interface, which determines what other properties it has.
+    """
+
+
 class InterfaceDiffEntry(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
@@ -20953,7 +23601,136 @@ class InterfaceDiffEntry(ForwardModel):
     )
     a: InterfaceInfo | None = None
     b: InterfaceInfo | None = None
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
+
+
+class Interfaces(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    interfaces: list[
+        Annotated[
+            Interface
+            | Interface1
+            | Interface2
+            | Interface3
+            | Interface4
+            | Interface5
+            | Interface6
+            | Interface7
+            | Interface8
+            | Interface9
+            | Interface10
+            | Interface11
+            | Interface12,
+            Field(discriminator="type"),
+        ]
+    ]
+    """
+    The device’s interfaces, sorted by name.
+    """
+
+
+class InternetNode(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection]
+    name: Annotated[str, Field(examples=["inet"])]
+    query_id: Annotated[
+        str | None, Field(alias="queryId", examples=["Q_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ] = None
+    """
+    ID of an NQE Library query whose rows define NQE-based connections, in addition to the manual `connections`.
+    See [Automated Setup with NQE](https://docs.fwd.app/latest/application/sources/configure-collection/synthetic-devices/automated-setup/).
+    """
+    query_result: Annotated[
+        L3SyntheticWanConnectionsComputeResult | None, Field(alias="queryResult")
+    ] = None
+    """
+    The connections most recently computed from the `queryId` query, or why computing them failed.
+    """
+    subnets_to_exclude: Annotated[list[str] | None, Field(alias="subnetsToExclude")] = None
+    """
+    Public subnets that should not be located at this device.
+    """
+    translations: list[SyntheticNatEntry] | None = None
+
+
+class InternetNodePatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection] | None = None
+    """
+    If specified, this list will **replace** all existing connections on the internet node.
+    """
+    name: str | None = None
+    query_id: Annotated[
+        str | None, Field(alias="queryId", examples=["Q_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ] = None
+    """
+    Use `null` to clear this property and remove any dynamic connections computed from the NQE query.
+    """
+    subnets_to_exclude: Annotated[list[str] | None, Field(alias="subnetsToExclude")] = None
+    """
+    If specified, this list will **replace** all existing excluded subnets on the internet node.
+    """
+    translations: list[SyntheticNatEntry] | None = None
+    """
+    If specified, this list will **replace** all existing translations on the internet node.
+    """
+
+
+class IntranetNode(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection]
+    name: Annotated[str, Field(examples=["inet"])]
+    query_id: Annotated[
+        str | None, Field(alias="queryId", examples=["Q_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ] = None
+    """
+    ID of an NQE Library query whose rows define NQE-based connections, in addition to the manual `connections`.
+    See [Automated Setup with NQE](https://docs.fwd.app/latest/application/sources/configure-collection/synthetic-devices/automated-setup/).
+    """
+    query_result: Annotated[
+        L3SyntheticWanConnectionsComputeResult | None, Field(alias="queryResult")
+    ] = None
+    """
+    The connections most recently computed from the `queryId` query, or why computing them failed.
+    """
+
+
+class IntranetNodeList(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    intranet_nodes: Annotated[list[IntranetNode], Field(alias="intranetNodes")]
+
+
+class IntranetNodePatch(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection] | None = None
+    """
+    If specified, this list will **replace** all existing connections on the intranet node.
+    """
+    name: str | None = None
+    query_id: Annotated[
+        str | None, Field(alias="queryId", examples=["Q_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ] = None
+    """
+    Use `null` to clear this property and remove any dynamic connections computed from the NQE query.
+    """
 
 
 class L2Diff(ForwardModel):
@@ -20966,14 +23743,112 @@ class L2Diff(ForwardModel):
     )
 
 
-class MacDiffEntry(ForwardModel):
+class L2Vpn(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
-    a: MacEntryInfo | None = None
-    b: MacEntryInfo | None = None
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
+    connections: list[L2VpnConnection]
+    name: Annotated[str, Field(examples=["l2vpn"])]
+    query_id: Annotated[
+        str | None, Field(alias="queryId", examples=["Q_ac651cb2901b067fe7dbfb511613ab44776d8029"])
+    ] = None
+    """
+    ID of an NQE Library query whose rows define NQE-based connections, in addition to the manual `connections`.
+    See [Automated Setup with NQE](https://docs.fwd.app/latest/application/sources/configure-collection/synthetic-devices/automated-setup/).
+    """
+    query_result: Annotated[L2VpnConnectionsComputeResult | None, Field(alias="queryResult")] = None
+    """
+    The connections most recently computed from the `queryId` query, or why computing them failed.
+    """
+
+
+class L2VpnList(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    l2_vpns: Annotated[list[L2Vpn], Field(alias="l2Vpns")]
+
+
+class L3DynamicConnectionsComputeResult(ForwardModel):
+    """
+    connections is absent when empty; error is present only on failure.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    connections: list[L3SyntheticWanConnection] | None = None
+    error: DynamicConnectionsComputeError | None = None
+
+
+class LinkAppearanceRuleDef(ForwardModel):
+    """
+    A rule that styles the links its `selector` matches. At least one of the stroke properties is required.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    disabled: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether the rule is turned off, so that it styles no links. Absent if not set, which means `false`.
+    """
+    selector: Annotated[
+        LinkAppearanceSelector | LinkAppearanceSelector1, Field(discriminator="type")
+    ]
+    stroke_color: Annotated[str | None, Field(alias="strokeColor", examples=["#d62728"])] = None
+    """
+    The color to draw matching links in, as `#rrggbb`. Absent if not set.
+    """
+    stroke_style: Annotated[StrokeStyle | None, Field(alias="strokeStyle")] = None
+    stroke_width: Annotated[int | None, Field(alias="strokeWidth", examples=[3], ge=1, le=7)] = None
+    """
+    The width to draw matching links with, from 1 (thinnest) to 7. Absent if not set.
+    """
+
+
+class LinkAppearanceRuleDefPatch(ForwardModel):
+    """
+    The rule must keep at least one of the stroke properties.
+    """
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    disabled: Annotated[bool | None, Field(examples=[True])] = None
+    """
+    Whether the rule is turned off. `null` clears it, which means `false`. Omit to leave this property alone.
+    """
+    position: Annotated[int | None, Field(examples=[0], ge=0)] = None
+    """
+    The rule’s new 0-based position in the map’s list of rules. A value past the end moves the rule to the end.
+    `null` isn’t allowed. Omit to leave the rule where it is.
+    """
+    selector: Annotated[
+        LinkAppearanceSelector | LinkAppearanceSelector1 | None, Field(discriminator="type")
+    ] = None
+    """
+    Replaces the rule’s selector. Its `type` must match the current selector’s. `null` isn’t allowed. Omit to leave
+    this property alone.
+    """
+    stroke_color: Annotated[str | None, Field(alias="strokeColor", examples=["#2ca02c"])] = None
+    """
+    The color to draw matching links in, as `#rrggbb`. Use `null` to clear. Omit to leave this property alone.
+    """
+    stroke_style: Annotated[StrokeStyle | None, Field(alias="strokeStyle")] = None
+    """
+    The pattern to draw matching links with. Use `null` to clear. Omit to leave this property alone.
+    """
+    stroke_width: Annotated[int | None, Field(alias="strokeWidth", examples=[5], ge=1, le=7)] = None
+    """
+    The width to draw matching links with, from 1 (thinnest) to 7. Use `null` to clear. Omit to leave this property
+    alone.
+    """
 
 
 class NatDiffEntry(ForwardModel):
@@ -20983,15 +23858,144 @@ class NatDiffEntry(ForwardModel):
     )
     a: NatEntryInfo | None = None
     b: NatEntryInfo | None = None
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
 
 
-class NetworkSnapshots(Network):
+class NetworkMapPatch(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
+    annotations: list[TopologyAnnotation] | None = None
+    """
+    Replaces all the map’s annotations. `[]` or `null` removes them all. Omit to leave this property alone.
+    """
+    bgp_settings: Annotated[NetworkMapBgpSettings | None, Field(alias="bgpSettings")] = None
+    """
+    Replaces the map’s BGP settings. `null` unsets them all. Omit to leave this property alone.
+    """
+    device_defaults: Annotated[NetworkMapDeviceSettings | None, Field(alias="deviceDefaults")] = (
+        None
+    )
+    """
+    Replaces the map’s device attribute defaults. `null` unsets them all. Omit to leave this property alone.
+    """
+    device_settings_to_remove: Annotated[
+        list[str] | None, Field(alias="deviceSettingsToRemove", examples=[["atl-edge-01"]])
+    ] = None
+    """
+    Names of devices whose `deviceSettings` entries to remove. Names without an entry are ignored. Applied before
+    `deviceSettingsToUpdate`.
+    """
+    device_settings_to_update: Annotated[
+        list[NetworkMapNamedDeviceSettings] | None, Field(alias="deviceSettingsToUpdate")
+    ] = None
+    """
+    Entries to put in `deviceSettings`. Each replaces any existing entry for the same device. Each device must be in
+    the map.
+    """
+    devices: list[DeviceNode] | None = None
+    """
+    New positions for devices already in the map. Each entry replaces that device’s `x` and `y`, and must name a
+    device in the map. Devices not listed keep theirs. `[]` and `null` change nothing.
+    """
+    interface_defaults: Annotated[
+        NetworkMapInterfaceSettings | None, Field(alias="interfaceDefaults")
+    ] = None
+    """
+    Replaces the map’s interface attribute defaults. `null` unsets them all. Omit to leave this property alone.
+    """
+    link_appearance_rules: Annotated[
+        list[LinkAppearanceRuleDef] | None, Field(alias="linkAppearanceRules")
+    ] = None
+    """
+    Replaces all the map’s link appearance rules, in order. Forward assigns each rule a new `id`. `[]` or `null`
+    removes them all. Omit to leave this property alone.
+    """
+    name: Annotated[str | None, Field(examples=["Atlanta core and edge"])] = None
+    """
+    The map’s new name. Must not be blank, and must be unique (ignoring case) among the network’s maps. Forward trims
+    leading and trailing whitespace. `null` isn’t allowed. Omit to leave this property alone.
+    """
+    pinned: Annotated[bool | None, Field(examples=[False])] = None
+    """
+    Whether to pin the map for quick access in the application. Use `null` to clear. Omit to leave this property
+    alone.
+    """
+
+
+class NetworkSnapshots(ForwardModel):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    created_at: Annotated[
+        AwareDatetime | None,
+        Field(alias="createdAt", deprecated=True, examples=["2022-04-06T20:34:45.118Z"]),
+    ] = None
+    """
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
+    creator: Annotated[str, Field(deprecated=True, examples=["mary"])]
+    """
+    The username of the user who created the network, or null if the account was deleted.
+
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
+    creator_id: Annotated[str, Field(alias="creatorId", deprecated=True, examples=["123"])]
+    """
+    The id of the user who created the network, or null if the account was deleted.
+
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
+    id: Annotated[str, Field(deprecated=True, examples=["12345"])]
+    """
+    The network identifier.
+
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
+    name: Annotated[str, Field(deprecated=True, examples=["My Network"])]
+    """
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
+    note: Annotated[str | None, Field(deprecated=True)] = None
+    """
+    An optional network description.
+
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
+    org_id: Annotated[str, Field(alias="orgId", deprecated=True, examples=["99"])]
+    """
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
+    parent_id: Annotated[
+        str | None, Field(alias="parentId", deprecated=True, examples=["11111"])
+    ] = None
+    """
+    The network from which this Workspace network was created. Absent if this network is not a Workspace.
+
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
+    retention_days: Annotated[
+        int | None, Field(alias="retentionDays", deprecated=True, ge=1, le=365)
+    ] = None
+    """
+    The number of days without any use of this network after which it will be automatically deleted. Absent for
+    parent networks and permanent Workspace networks.
+
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
+    seconds_to_expiry: Annotated[int | None, Field(alias="secondsToExpiry", deprecated=True)] = None
+    """
+    Number of seconds without use before the network expires. Present for temporary Workspace networks
+    only.
+
+    **Deprecated for removal in release 27.2.** Use [Get a network](https://docs.fwd.app/latest/api/network-management/get-network/) instead.
+    """
     snapshots: list[SnapshotInfo]
+    """
+    The network Snapshots that match the specified criteria, newest first (by creation time).
+    """
 
 
 class NewHttpDataConnector(ForwardModel):
@@ -21101,14 +24105,14 @@ class NqeErrorInfo(ForwardModel):
     )
     api_url: Annotated[str, Field(alias="apiUrl", examples=["/api/version"])]
     completion_type: Annotated[CompletionType | None, Field(alias="completionType")] = None
-    errors: list[NqeQueryError] | None = None
+    errors: list[NqeQueryError]
     http_method: Annotated[HttpMethod1, Field(alias="httpMethod", examples=["GET"])]
     message: str
     """
     A description of the error
     """
     reason: str | None = None
-    snapshot_id: Annotated[str | None, Field(alias="snapshotId", examples=["101"])] = None
+    snapshot_id: Annotated[str, Field(alias="snapshotId", examples=["101"])]
     """
     The ID of the Snapshot the query was run against.
     """
@@ -21219,7 +24223,7 @@ class Path(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    forwarding_outcome: Annotated[ForwardingOutcome | None, Field(alias="forwardingOutcome")] = None
+    forwarding_outcome: Annotated[ForwardingOutcome, Field(alias="forwardingOutcome")]
     """
     Specifies the traffic forwarding outcome along a path.
     *DELIVERED*: Traffic was delivered to destination IP’s discovered location(s).
@@ -21241,8 +24245,8 @@ class Path(ForwardModel):
     intended destination.
     *LOOP*: Traffic entered a forwarding loop.
     """
-    hops: list[PathHop] | None = None
-    security_outcome: Annotated[SecurityOutcome | None, Field(alias="securityOutcome")] = None
+    hops: list[PathHop]
+    security_outcome: Annotated[SecurityOutcome, Field(alias="securityOutcome")]
     """
     Specifies whether traffic is denied by ACL rules at any hop along the path.
     *PERMITTED*: All ACLs along the path permitted traffic to flow through.
@@ -21256,8 +24260,8 @@ class PathInfo(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    paths: list[Path] | None = None
-    total_hits: Annotated[TotalHits | None, Field(alias="totalHits")] = None
+    paths: list[Path]
+    total_hits: Annotated[TotalHits, Field(alias="totalHits")]
 
 
 class PathQuery(ForwardModel):
@@ -21265,9 +24269,7 @@ class PathQuery(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    bypass: list[Annotated[BypassFilter1 | BypassFilter2, Field(discriminator="type")]] | None = (
-        None
-    )
+    bypass: list[Annotated[BypassFilter | BypassFilter1, Field(discriminator="type")]] | None = None
     chain: list[HopFilter] | None = None
     flow_types: Annotated[list[FlowType] | None, Field(alias="flowTypes")] = None
     forwarding_types: Annotated[list[ForwardingType] | None, Field(alias="forwardingTypes")] = None
@@ -21301,12 +24303,12 @@ class PathSearchResponse(ForwardModel):
     *ROUTE*: The IP was located based on injected routes in the network.
     *MULTICAST*: The IP is a multicast group address.
     """
-    info: PathInfo | None = None
+    info: PathInfo
     query_url: Annotated[str | None, Field(alias="queryUrl")] = None
     """
     A Forward application URL at which this path search can be explored or refined interactively
     """
-    return_path_info: Annotated[PathInfo | None, Field(alias="returnPathInfo")] = None
+    return_path_info: Annotated[PathInfo, Field(alias="returnPathInfo")]
     src_ip_location_type: Annotated[SrcIpLocationType | None, Field(alias="srcIpLocationType")] = (
         None
     )
@@ -21326,7 +24328,7 @@ class PathSearchResponse(ForwardModel):
     *MULTICAST*: The IP is a multicast group address. This discovery method is used to locate the rendezvous
     points of the multicast group and use their IP addresses as IP source.
     """
-    timed_out: Annotated[bool | None, Field(alias="timedOut")] = None
+    timed_out: Annotated[bool, Field(alias="timedOut")]
     unrecognized_values: Annotated[UnrecognizedValues | None, Field(alias="unrecognizedValues")] = (
         None
     )
@@ -21521,13 +24523,13 @@ class SecurityMatrixResult(ForwardModel):
         populate_by_name=True,
     )
     dst_resource_pools: Annotated[
-        list[Annotated[ResourcePool1 | ResourcePool2 | ResourcePool3, Field(discriminator="type")]]
+        list[Annotated[ResourcePool | ResourcePool1 | ResourcePool2, Field(discriminator="type")]]
         | None,
         Field(alias="dstResourcePools"),
     ] = None
     matrix: list[list[SecurityMatrixConnectivity]] | None = None
     src_resource_pools: Annotated[
-        list[Annotated[ResourcePool1 | ResourcePool2 | ResourcePool3, Field(discriminator="type")]]
+        list[Annotated[ResourcePool | ResourcePool1 | ResourcePool2, Field(discriminator="type")]]
         | None,
         Field(alias="srcResourcePools"),
     ] = None
@@ -21546,7 +24548,7 @@ class SecurityRuleDiffEntry(ForwardModel):
     """
     The rule after. Absent when DELETED.
     """
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
+    diff_type: Annotated[DiffType1 | None, Field(alias="diffType")] = None
 
 
 class SecurityRulesDiff(ForwardModel):
@@ -21556,77 +24558,6 @@ class SecurityRulesDiff(ForwardModel):
     )
     entries: list[SecurityRuleDiffEntry] | None = None
     rulebases: list[RulebaseDescriptor] | None = None
-
-
-class SrcControllerManagedSetup(ForwardModel):
-    """
-    A controller-managed setup. type is derived from the controllers' device types (Java ControllerManagedSetupType). Names are stored lowercase.
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    attribution: SrcAttribution | None = None
-    collector_id: Annotated[str | None, Field(alias="collectorId")] = None
-    """
-    Collector pin for the whole setup (for example C4). Absent means the network default collector.
-    """
-    controllers: list[SrcSetupDevice]
-    managed_devices: Annotated[list[SrcSetupDevice] | None, Field(alias="managedDevices")] = None
-    """
-    Guests collected through the controllers. Absent (not an empty list) when the setup has never had guests declared.
-    """
-    name: str
-    type: Type61
-
-
-class SrcControllerManagedSetupPatch(ForwardModel):
-    """
-    Partial update of a controller-managed setup (Java ControllerManagedSetupPatch, JsonProp fields). Absent and explicit null are different; see each field. A no-op patch is not written (Java compares before updating).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    collector_id: Annotated[str | None, Field(alias="collectorId")] = None
-    """
-    PATCH presence semantics: absent leaves the collector unchanged; an explicit null unpins the setup so the network default applies.
-    """
-    controllers: Annotated[list[SrcSetupDevice] | None, Field(min_length=1)] = None
-    """
-    Replaces the whole controller list when present. Present but null or empty is rejected.
-    """
-    managed_devices: Annotated[list[SrcSetupDevice] | None, Field(alias="managedDevices")] = None
-    """
-    PATCH presence semantics: absent leaves the guests unchanged; an explicit null clears the guest list; an array replaces it.
-    """
-    name: str | None = None
-    """
-    Rename. Present but null is rejected by Java ('name' cannot be null).
-    """
-
-
-class SrcNewControllerManagedSetup(ForwardModel):
-    """
-    Body for creating a controller-managed setup (Java NewControllerManagedSetup).
-    """
-
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    collector_id: Annotated[str | None, Field(alias="collectorId")] = None
-    """
-    Pins the setup to one collector. Omitted means the network default.
-    """
-    controllers: Annotated[list[SrcSetupDevice], Field(min_length=1)]
-    managed_devices: Annotated[list[SrcSetupDevice] | None, Field(alias="managedDevices")] = None
-    name: str
-    """
-    Lowercased by Forward on the way in.
-    """
 
 
 class SrcScheduledDiscovery(ForwardModel):
@@ -21794,27 +24725,7 @@ class TraceRespTracesResponse(ForwardModel):
     trace_groups: Annotated[list[list[TraceResult]] | None, Field(alias="traceGroups")] = None
 
 
-class AclDiffEntry(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    a: AclDiffEntryInfo | None = None
-    b: AclDiffEntryInfo | None = None
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
-
-
-class ArpDiffEntry(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    a: ArpEntryInfo | None = None
-    b: ArpEntryInfo | None = None
-    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
-
-
-class CheckDefinition3(ReachabilityCheck):
+class CheckDefinition2(ReachabilityCheck):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -21827,9 +24738,9 @@ class CheckDiagnosis(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    details: list[DiagnosisDetail] | None = None
-    details_incomplete: Annotated[bool | None, Field(alias="detailsIncomplete")] = None
-    summary: str | None = None
+    details: list[DiagnosisDetail]
+    details_incomplete: Annotated[bool, Field(alias="detailsIncomplete")]
+    summary: str
 
 
 class CmdbSynchronizationHistory(ForwardModel):
@@ -21948,39 +24859,12 @@ class DataConnectors(ForwardModel):
     """
 
 
-class DeviceAclDiff(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    diffs: list[AclDiffEntry] | None = None
-    stats: DiffStats | None = None
-
-
-class DeviceArpDiff(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    diffs: list[ArpDiffEntry] | None = None
-    stats: DiffStats | None = None
-
-
 class DeviceInterfaceDiff(ForwardModel):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
     )
     diffs: list[InterfaceDiffEntry] | None = None
-    stats: DiffStats | None = None
-
-
-class DeviceMacDiff(ForwardModel):
-    model_config = ConfigDict(
-        extra="allow",
-        populate_by_name=True,
-    )
-    diffs: list[MacDiffEntry] | None = None
     stats: DiffStats | None = None
 
 
@@ -22136,6 +25020,80 @@ class IsolationCheck(ForwardModel):
     """
 
 
+class LinkAppearanceRule(LinkAppearanceRuleDef):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    id: Annotated[str, Field(examples=["3"])]
+    """
+    The rule’s ID, unique within the map.
+    """
+
+
+class NetworkMap(Attribution):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    annotations: list[TopologyAnnotation]
+    """
+    Shapes, lines, and text drawn on the map.
+    """
+    bgp_settings: Annotated[NetworkMapBgpSettings, Field(alias="bgpSettings")]
+    device_defaults: Annotated[NetworkMapDeviceSettings, Field(alias="deviceDefaults")]
+    """
+    The device attributes to display, for any property a device’s `deviceSettings` entry doesn’t set.
+    """
+    device_settings: Annotated[list[NetworkMapNamedDeviceSettings], Field(alias="deviceSettings")]
+    """
+    Settings for specific devices in the map, sorted by device name. At most one per device.
+    """
+    devices: list[DeviceNode]
+    """
+    The devices in the map, sorted by name.
+    """
+    id: Annotated[str, Field(examples=["17"])]
+    """
+    The map’s ID, unique within the organization.
+    """
+    interface_defaults: Annotated[NetworkMapInterfaceSettings, Field(alias="interfaceDefaults")]
+    """
+    The interface attributes to display, for any property an interface’s `interfaceSettings` entry doesn’t set.
+    """
+    interface_settings: Annotated[
+        list[NetworkMapNamedInterfaceSettings], Field(alias="interfaceSettings")
+    ]
+    """
+    Settings for specific interfaces of devices in the map, sorted by name. At most one per interface (ignoring
+    case).
+    """
+    link_appearance_rules: Annotated[list[LinkAppearanceRule], Field(alias="linkAppearanceRules")]
+    """
+    Rules that style the map’s links. Each link takes its style from the first enabled rule that matches it.
+    """
+    name: Annotated[str, Field(examples=["Atlanta core"])]
+    """
+    The map’s name, unique (ignoring case) among the network’s maps.
+    """
+    pinned: Annotated[bool | None, Field(examples=[True])] = None
+    """
+    Whether the map is pinned for quick access in the application. Absent if not set.
+    """
+
+
+class NetworkMapWithDirectory(NetworkMap):
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+    directory: Annotated[str | None, Field(examples=["/datacenters/east"])] = None
+    """
+    The path of the directory that holds the map, or `/` for the root directory. Absent unless `?with=directory`
+    is used.
+    """
+
+
 class NqeExecutionResponse(NqeExecutionStatus):
     model_config = ConfigDict(
         extra="allow",
@@ -22149,7 +25107,7 @@ class NqeExecutionResponse(NqeExecutionStatus):
     """
 
 
-class CheckDefinition1(ExistsCheck):
+class CheckDefinition(ExistsCheck):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -22157,7 +25115,7 @@ class CheckDefinition1(ExistsCheck):
     check_type: Annotated[Literal["Existential"], Field(alias="checkType")]
 
 
-class CheckDefinition2(IsolationCheck):
+class CheckDefinition1(IsolationCheck):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -22175,12 +25133,12 @@ class CheckUpdate(ForwardModel):
         populate_by_name=True,
     )
     definition: Annotated[
-        CheckDefinition1
+        CheckDefinition
+        | CheckDefinition1
         | CheckDefinition2
         | CheckDefinition3
         | CheckDefinition4
         | CheckDefinition5
-        | CheckDefinition6
         | None,
         Field(discriminator="check_type"),
     ] = None
@@ -22208,7 +25166,7 @@ class ConnectivityDetails(ForwardModel):
     timed_out: Annotated[bool | None, Field(alias="timedOut")] = None
 
 
-class EndpointProfile4(HttpEndpointProfile, EndpointProfile1):
+class EndpointProfile2(HttpEndpointProfile, EndpointProfile3):
     model_config = ConfigDict(
         extra="allow",
         populate_by_name=True,
@@ -22220,7 +25178,7 @@ class EndpointProfiles(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    profiles: list[EndpointProfile2 | EndpointProfile3 | EndpointProfile4]
+    profiles: list[EndpointProfile | EndpointProfile1 | EndpointProfile2]
 
 
 class HostConnectivityDetails(ForwardModel):
@@ -22240,8 +25198,8 @@ class NetworkCheckResult(ForwardModel):
         populate_by_name=True,
     )
     created_at: Annotated[
-        str | None, Field(alias="createdAt", examples=["2022-04-06T20:34:45.118Z"])
-    ] = None
+        AwareDatetime, Field(alias="createdAt", examples=["2022-04-06T20:34:45.118Z"])
+    ]
     creator: Annotated[str | None, Field(examples=["mary"])] = None
     """
     The username of the user who created the check, or null if unknown or if the account was
@@ -22249,21 +25207,20 @@ class NetworkCheckResult(ForwardModel):
     """
     creator_id: Annotated[str | None, Field(alias="creatorId")] = None
     defined_at: Annotated[
-        str | None, Field(alias="definedAt", examples=["2022-04-06T20:34:45.118Z"])
-    ] = None
+        AwareDatetime, Field(alias="definedAt", examples=["2022-04-06T20:34:45.118Z"])
+    ]
     definition: Annotated[
-        CheckDefinition1
+        CheckDefinition
+        | CheckDefinition1
         | CheckDefinition2
         | CheckDefinition3
         | CheckDefinition4
-        | CheckDefinition5
-        | CheckDefinition6
-        | None,
+        | CheckDefinition5,
         Field(discriminator="check_type"),
-    ] = None
+    ]
     description: str | None = None
     edited_at: Annotated[
-        str | None, Field(alias="editedAt", examples=["2022-04-06T20:34:45.118Z"])
+        AwareDatetime | None, Field(alias="editedAt", examples=["2022-04-06T20:34:45.118Z"])
     ] = None
     editor: Annotated[str | None, Field(examples=["steven"])] = None
     """
@@ -22273,10 +25230,10 @@ class NetworkCheckResult(ForwardModel):
     editor_id: Annotated[str | None, Field(alias="editorId")] = None
     enabled: bool | None = None
     executed_at: Annotated[
-        str | None, Field(alias="executedAt", examples=["2022-04-06T20:34:45.118Z"])
+        AwareDatetime | None, Field(alias="executedAt", examples=["2022-04-06T20:34:45.118Z"])
     ] = None
     execution_duration_millis: Annotated[int | None, Field(alias="executionDurationMillis")] = None
-    id: str | None = None
+    id: str
     name: str | None = None
     note: str | None = None
     nqe_result_key: Annotated[str | None, Field(alias="nqeResultKey")] = None
@@ -22284,13 +25241,17 @@ class NetworkCheckResult(ForwardModel):
     On an NQE check: the key to its rows, for client.nqe.check_result() (POST /nqe/queryResults). Seen live on 26.11; Forward leaves it out of its API description.
     """
     num_violations: Annotated[int | None, Field(alias="numViolations")] = None
+    outdated: bool | None = None
+    """
+    Seen live: true on some results of GET /snapshots/{id}/checks. Forward leaves it out of its API description.
+    """
     perf_monitoring_enabled: Annotated[bool | None, Field(alias="perfMonitoringEnabled")] = None
     """
     Whether performance monitoring is enabled for this check. Only supported for Existential intent checks.
     Performance monitoring must be independently enabled for each device along the check’s path(s).
     """
     priority: CheckPriority | None = None
-    status: CheckStatus | None = None
+    status: CheckStatus
     """
     Status of this check. `REQUIRES_ADDITIONAL_SNAPSHOT_PROCESSING` indicates that this check requires additional
     Snapshot processing, such as advanced reachability computation, which can be triggered using [Trigger advanced
@@ -22313,12 +25274,12 @@ class NewNetworkCheck(ForwardModel):
         populate_by_name=True,
     )
     definition: Annotated[
-        CheckDefinition1
+        CheckDefinition
+        | CheckDefinition1
         | CheckDefinition2
         | CheckDefinition3
         | CheckDefinition4
-        | CheckDefinition5
-        | CheckDefinition6,
+        | CheckDefinition5,
         Field(discriminator="check_type"),
     ]
     enabled: bool | None = None
@@ -22340,7 +25301,7 @@ class CheckResultDiffEntry(ForwardModel):
     )
     a: NetworkCheckResult | None = None
     b: NetworkCheckResult | None = None
-    diff_type: Annotated[DiffType2 | None, Field(alias="diffType")] = None
+    diff_type: Annotated[DiffType | None, Field(alias="diffType")] = None
 
 
 class ChecksDiff(ForwardModel):

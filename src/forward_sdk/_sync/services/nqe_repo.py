@@ -92,7 +92,8 @@ class NqeRepository(Service):
 
         Raises:
             ForwardConfigurationError: If ``with_source`` is set without a
-                ``path``. Use :meth:`source` for one query's text.
+                ``path``. Use :meth:`source` for one query's text. Also if
+                ``commit_id`` names a commit and no ``path`` is given.
         """
         if with_source and path is None:
             raise ForwardConfigurationError(
@@ -110,6 +111,11 @@ class NqeRepository(Service):
                     status=404,
                 )
             commit_id = resolved
+        if path is None and sanitize_commit_id(commit_id) is not None:
+            raise ForwardConfigurationError(
+                "listing a commit other than head needs a path: Forward lists a whole "
+                "repository only at its current commit"
+            )
         payload = self._send_json(
             ops.list_queries(
                 repository=repository,

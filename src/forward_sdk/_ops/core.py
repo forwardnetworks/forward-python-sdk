@@ -124,6 +124,11 @@ def latest_processed_snapshot(*, network_id: str) -> RequestSpec:
     return spec_for("getLatestProcessedSnapshot", path_params={"networkId": network_id})
 
 
+@op("getSnapshot")
+def get_snapshot(*, snapshot_id: str) -> RequestSpec:
+    return spec_for("getSnapshot", path_params={"snapshotId": snapshot_id})
+
+
 @op("getSnapshotMetrics")
 def snapshot_metrics(*, snapshot_id: str) -> RequestSpec:
     return spec_for("getSnapshotMetrics", path_params={"snapshotId": snapshot_id})

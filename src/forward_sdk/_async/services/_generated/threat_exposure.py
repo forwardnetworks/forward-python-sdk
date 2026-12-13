@@ -154,28 +154,6 @@ class AsyncThreatExposureService(AsyncService):
         )
         return [models.ThreatCriticalAssetSummary.model_validate(row) for row in payload or []]
 
-    async def get_threat_exposure_analysis_scope(
-        self,
-        *,
-        definition_id: str,
-        network_id: str | None = None,
-        snapshot_id: str | None = None,
-    ) -> models.ThreatExposureScope:
-        """Get what an analysis covers.
-
-        Unpublished: not part of Forward's documented API.
-        Uses the client's network when ``network_id`` is omitted.
-        Uses the network's latest processed snapshot when ``snapshot_id`` is omitted.
-        """
-        payload = await self._send_json(
-            ops.BUILDERS["getThreatExposureAnalysisScope"](
-                network_id=self._network(network_id),
-                definition_id=definition_id,
-                snapshot_id=self._snapshot(snapshot_id),
-            )
-        )
-        return models.ThreatExposureScope.model_validate(payload or {})
-
     async def get_threat_exposure_definition(
         self,
         *,

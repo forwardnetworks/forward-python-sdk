@@ -36,6 +36,9 @@ from forward_sdk._async.services._generated.collector_tasks import AsyncCollecto
 from forward_sdk._async.services._generated.collectors import AsyncCollectorsService
 from forward_sdk._async.services._generated.configuration import AsyncConfigurationService
 from forward_sdk._async.services._generated.connectivity_tests import AsyncConnectivityTestsService
+from forward_sdk._async.services._generated.controller_managed_setups import (
+    AsyncControllerManagedSetupsService,
+)
 from forward_sdk._async.services._generated.credentials import AsyncCredentialsService
 from forward_sdk._async.services._generated.custom_command_groups import (
     AsyncCustomCommandGroupsService,
@@ -43,9 +46,7 @@ from forward_sdk._async.services._generated.custom_command_groups import (
 from forward_sdk._async.services._generated.dashboards import AsyncDashboardsService
 from forward_sdk._async.services._generated.data_connectors import AsyncDataConnectorsService
 from forward_sdk._async.services._generated.data_files import AsyncDataFilesService
-from forward_sdk._async.services._generated.device_diffs import AsyncDeviceDiffsService
 from forward_sdk._async.services._generated.device_discovery import AsyncDeviceDiscoveryService
-from forward_sdk._async.services._generated.device_interfaces import AsyncDeviceInterfacesService
 from forward_sdk._async.services._generated.edge_assets import AsyncEdgeAssetsService
 from forward_sdk._async.services._generated.encryptors import AsyncEncryptorsService
 from forward_sdk._async.services._generated.endpoint_profiles import AsyncEndpointProfilesService
@@ -60,7 +61,6 @@ from forward_sdk._async.services._generated.jobs import AsyncJobsService
 from forward_sdk._async.services._generated.jump_servers import AsyncJumpServersService
 from forward_sdk._async.services._generated.l2vpns import AsyncL2vpnsService
 from forward_sdk._async.services._generated.l3vpns import AsyncL3vpnsService
-from forward_sdk._async.services._generated.legacy_collection import AsyncLegacyCollectionService
 from forward_sdk._async.services._generated.licensing import AsyncLicensingService
 from forward_sdk._async.services._generated.network_collection import AsyncNetworkCollectionService
 from forward_sdk._async.services._generated.network_endpoints import AsyncNetworkEndpointsService
@@ -138,14 +138,13 @@ __all__ = [
     "AsyncCollectorsService",
     "AsyncConfigurationService",
     "AsyncConnectivityTestsService",
+    "AsyncControllerManagedSetupsService",
     "AsyncCredentialsService",
     "AsyncCustomCommandGroupsService",
     "AsyncDashboardsService",
     "AsyncDataConnectorsService",
     "AsyncDataFilesService",
-    "AsyncDeviceDiffsService",
     "AsyncDeviceDiscoveryService",
-    "AsyncDeviceInterfacesService",
     "AsyncEdgeAssetsService",
     "AsyncEncryptorsService",
     "AsyncEndpointProfilesService",
@@ -161,7 +160,6 @@ __all__ = [
     "AsyncJumpServersService",
     "AsyncL2vpnsService",
     "AsyncL3vpnsService",
-    "AsyncLegacyCollectionService",
     "AsyncLicensingService",
     "AsyncNQEExplainService",
     "AsyncNQEPanelsService",
@@ -228,14 +226,13 @@ class AsyncGeneratedServices:
     collectors: AsyncCollectorsService
     configuration: AsyncConfigurationService
     connectivity_tests: AsyncConnectivityTestsService
+    controller_managed_setups: AsyncControllerManagedSetupsService
     credentials: AsyncCredentialsService
     custom_command_groups: AsyncCustomCommandGroupsService
     dashboards: AsyncDashboardsService
     data_connectors: AsyncDataConnectorsService
     data_files: AsyncDataFilesService
-    device_diffs: AsyncDeviceDiffsService
     device_discovery: AsyncDeviceDiscoveryService
-    device_interfaces: AsyncDeviceInterfacesService
     edge_assets: AsyncEdgeAssetsService
     encryptors: AsyncEncryptorsService
     endpoint_profiles: AsyncEndpointProfilesService
@@ -250,7 +247,6 @@ class AsyncGeneratedServices:
     jump_servers: AsyncJumpServersService
     l2vpns: AsyncL2vpnsService
     l3vpns: AsyncL3vpnsService
-    legacy_collection: AsyncLegacyCollectionService
     licensing: AsyncLicensingService
     nqe_explain: AsyncNQEExplainService
     nqe_panels: AsyncNQEPanelsService
@@ -309,14 +305,13 @@ class AsyncGeneratedServices:
         self.collectors = AsyncCollectorsService(transport)
         self.configuration = AsyncConfigurationService(transport)
         self.connectivity_tests = AsyncConnectivityTestsService(transport)
+        self.controller_managed_setups = AsyncControllerManagedSetupsService(transport)
         self.credentials = AsyncCredentialsService(transport)
         self.custom_command_groups = AsyncCustomCommandGroupsService(transport)
         self.dashboards = AsyncDashboardsService(transport)
         self.data_connectors = AsyncDataConnectorsService(transport)
         self.data_files = AsyncDataFilesService(transport)
-        self.device_diffs = AsyncDeviceDiffsService(transport)
         self.device_discovery = AsyncDeviceDiscoveryService(transport)
-        self.device_interfaces = AsyncDeviceInterfacesService(transport)
         self.edge_assets = AsyncEdgeAssetsService(transport)
         self.encryptors = AsyncEncryptorsService(transport)
         self.endpoint_profiles = AsyncEndpointProfilesService(transport)
@@ -331,7 +326,6 @@ class AsyncGeneratedServices:
         self.jump_servers = AsyncJumpServersService(transport)
         self.l2vpns = AsyncL2vpnsService(transport)
         self.l3vpns = AsyncL3vpnsService(transport)
-        self.legacy_collection = AsyncLegacyCollectionService(transport)
         self.licensing = AsyncLicensingService(transport)
         self.nqe_explain = AsyncNQEExplainService(transport)
         self.nqe_panels = AsyncNQEPanelsService(transport)
@@ -392,14 +386,13 @@ SERVICE_TAGS: dict[str, str] = {
     "Collectors": "collectors",
     "Configuration": "configuration",
     "Connectivity Tests": "connectivity_tests",
+    "Controller-Managed Setups": "controller_managed_setups",
     "Credentials": "credentials",
     "Custom Command Groups": "custom_command_groups",
     "Dashboards": "dashboards",
     "Data Connectors": "data_connectors",
     "Data Files": "data_files",
-    "Device Diffs": "device_diffs",
     "Device Discovery": "device_discovery",
-    "Device Interfaces": "device_interfaces",
     "Edge Assets": "edge_assets",
     "Encryptors": "encryptors",
     "Endpoint Profiles": "endpoint_profiles",
@@ -414,7 +407,6 @@ SERVICE_TAGS: dict[str, str] = {
     "Jump Servers": "jump_servers",
     "L2VPNs": "l2vpns",
     "L3VPNs": "l3vpns",
-    "Legacy Collection": "legacy_collection",
     "Licensing": "licensing",
     "NQE Explain": "nqe_explain",
     "NQE Panels": "nqe_panels",

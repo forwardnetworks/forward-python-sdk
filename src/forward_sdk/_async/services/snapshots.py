@@ -34,13 +34,13 @@ from forward_sdk._generated.models import (
     StartCollectionResponse,
 )
 from forward_sdk._ops import core as ops
-from forward_sdk._ops import nqe_repo as repo_ops
 from forward_sdk._ops import rest
 from forward_sdk.collection import CollectionRun
 from forward_sdk.errors import (
     ForwardConfigurationError,
     ForwardExecutionError,
     ForwardNotFoundError,
+    ForwardResponseError,
     ForwardTimeoutError,
 )
 from forward_sdk.nqe.where import tag_scope
@@ -60,10 +60,6 @@ TERMINAL_STATES = frozenset(
 FAILED_STATES = TERMINAL_STATES - {PROCESSED, "ARCHIVED"}
 
 DEFAULT_POLL_INTERVAL = 15.0
-
-#: Reachability job states, which Forward has reported under several names.
-REACHABILITY_DONE = frozenset({"COMPLETED", "DONE", "READY", "SUCCESS"})
-REACHABILITY_FAILED = frozenset({"FAILED", "ERROR", "CANCELED"})
 
 #: Probe used to find a snapshot that actually collected devices, not merely one
 #: that finished processing.
@@ -389,6 +385,27 @@ class AsyncSnapshotsService(AsyncService):
             f"{resolved} contain devices in scope",
             status=404,
         )
+
+    async def get(self, snapshot_id: str) -> SnapshotInfo:
+        """One snapshot's properties, by id. Needs Forward 26.12 or later.
+
+        Earlier releases serve the snapshot's export on this route, so use
+        :meth:`list` against them.
+
+        Raises:
+            ForwardResponseError: If the answer is not JSON, which is what an
+                export looks like.
+        """
+        response = await self._transport.send(ops.get_snapshot(snapshot_id=snapshot_id))
+        try:
+            payload = response.json()
+        except ValueError as error:
+            raise ForwardResponseError(
+                f"Forward did not answer for snapshot {snapshot_id} with JSON; "
+                "reading one snapshot needs Forward 26.12 or later",
+                model_name="SnapshotInfo",
+            ) from error
+        return SnapshotInfo.model_validate(payload)
 
     async def metrics(self, snapshot_id: str) -> Mapping[str, Any]:
         """Collection and processing counts for a snapshot.
@@ -957,30 +974,6 @@ class AsyncSnapshotsService(AsyncService):
             await self._send_json(ops.compute_advanced_reachability(snapshot_id=snapshot_id)) or {}
         )
 
-    async def start_reachability_job(
-        self, snapshot_id: str, *, network_id: str | None = None
-    ) -> AsyncReachabilityJob:
-        """Start reachability computation as a pollable job.
-
-        Unpublished: these endpoints are outside Forward's documented API, though
-        stable and safe to use. :meth:`compute_advanced_reachability` is the
-        published equivalent, without progress polling.
-        """
-        resolved = self._network(network_id)
-        payload = await self._send_json(
-            repo_ops.start_reachability(network_id=resolved, snapshot_id=snapshot_id)
-        )
-        data = dict(payload or {})
-        key = data.get("jobKey") or data.get("executionKey") or data.get("id")
-        if not key:
-            raise ForwardExecutionError(
-                f"Forward started reachability for snapshot {snapshot_id} "
-                "but returned no job identifier"
-            )
-        return AsyncReachabilityJob(
-            self, key=str(key), network_id=resolved, snapshot_id=snapshot_id, status=data
-        )
-
     async def _find(self, network_id: str, snapshot_id: str) -> SnapshotInfo:
         # Predicted snapshots included: Forward 26.11 hides them from the plain
         # listing, and waiting on a Predict run looks its snapshot up here.
@@ -996,69 +989,6 @@ class AsyncSnapshotsService(AsyncService):
         if self._nqe_service is None:
             self._nqe_service = AsyncNqeService(self._transport)
         return self._nqe_service
-
-
-class AsyncReachabilityJob:
-    """A reachability computation running on Forward.
-
-    Unpublished; see :meth:`AsyncSnapshotsService.start_reachability_job`.
-    """
-
-    def __init__(
-        self,
-        service: AsyncSnapshotsService,
-        *,
-        key: str,
-        network_id: str,
-        snapshot_id: str,
-        status: Mapping[str, Any] | None = None,
-    ) -> None:
-        self._service = service
-        self.key = key
-        self.network_id = network_id
-        self.snapshot_id = snapshot_id
-        self._status = dict(status or {})
-
-    def __repr__(self) -> str:
-        return f"<ReachabilityJob key={self.key!r} status={self.last_status!r}>"
-
-    @property
-    def last_status(self) -> str | None:
-        value = self._status.get("status")
-        return str(value) if value is not None else None
-
-    async def status(self) -> dict[str, Any]:
-        payload = await self._service._send_json(
-            repo_ops.reachability_status(
-                network_id=self.network_id,
-                snapshot_id=self.snapshot_id,
-                job_key=self.key,
-            )
-        )
-        self._status = dict(payload or {})
-        return self._status
-
-    async def wait(
-        self, *, poll_interval: float = 5.0, timeout: float | None = 3600.0
-    ) -> dict[str, Any]:
-        """Poll until the computation finishes."""
-        deadline = None if timeout is None else time.monotonic() + timeout
-        while True:
-            status = await self.status()
-            state = str(status.get("status") or "").upper()
-            if state in REACHABILITY_DONE:
-                return status
-            if state in REACHABILITY_FAILED:
-                raise ForwardExecutionError(
-                    f"reachability job {self.key} ended in state {state}",
-                    status=state,
-                    outcome=state,
-                )
-            if deadline is not None and time.monotonic() >= deadline:
-                raise ForwardTimeoutError(
-                    f"reachability job {self.key} was still {state or 'pending'} after {timeout}s"
-                )
-            await asyncio.sleep(poll_interval)
 
 
 def _real_snapshots(

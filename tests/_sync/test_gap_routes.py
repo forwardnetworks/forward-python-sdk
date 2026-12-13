@@ -84,12 +84,26 @@ class TestInterfaces:
         recorder.add(
             "GET",
             "/api/networks/101/devices/sw1/interfaces/Ethernet1%2F1",
-            json_response({"name": "Ethernet1/1", "type": "L3"}),
+            json_response(
+                {
+                    "name": "Ethernet1/1",
+                    "type": "L3",
+                    "aliases": [],
+                    "fileLines": [],
+                    "inAclNames": [],
+                    "outAclNames": [],
+                    "fullDuplex": True,
+                    "isDown": False,
+                    "isLoopback": False,
+                    "allowedVlans": [],
+                    "allowsUntagged": False,
+                    "ipAddresses": [],
+                    "fhrpIpAddresses": [],
+                }
+            ),
         )
         with make_client(recorder) as client:
-            interface = client.device_interfaces.get_device_interface(
-                device_name="sw1", interface_name="Ethernet1/1", snapshot_id="900"
-            )
+            interface = client.devices.get_device_interface("sw1", "Ethernet1/1", snapshot_id="900")
 
         assert interface.name == "Ethernet1/1"
         assert recorder.query_for() == {"snapshotId": ["900"]}
@@ -1340,7 +1354,18 @@ class TestUpdateCheck:
         recorder.add(
             "PATCH",
             "/api/snapshots/s1/checks/C-1",
-            json_response({"id": "C-1", "name": "renamed", "enabled": False, "tags": []}),
+            json_response(
+                {
+                    "id": "C-1",
+                    "name": "renamed",
+                    "enabled": False,
+                    "tags": [],
+                    "status": "PASS",
+                    "createdAt": "2026-01-01T00:00:00Z",
+                    "definedAt": "2026-01-01T00:00:00Z",
+                    "definition": {"checkType": "Existential", "filters": {}},
+                }
+            ),
         )
         patch = CheckUpdate(name="renamed", enabled=False, tags=[])
         with make_client(recorder) as client:
@@ -1372,12 +1397,18 @@ class TestBgpCollectionRequirements:
 CHECK_DIFFS = "/api/diffs/s1/s2/checks"
 
 
-def check_row(diff_type: str, status: str = "PASS") -> dict[str, object]:
+def check_side(status: str) -> dict[str, object]:
     return {
-        "diffType": diff_type,
-        "a": {"id": "C-1", "status": "PASS"},
-        "b": {"id": "C-1", "status": status},
+        "id": "C-1",
+        "status": status,
+        "createdAt": "2026-01-01T00:00:00Z",
+        "definedAt": "2026-01-01T00:00:00Z",
+        "definition": {"checkType": "Existential", "filters": {}},
     }
+
+
+def check_row(diff_type: str, status: str = "PASS") -> dict[str, object]:
+    return {"diffType": diff_type, "a": check_side("PASS"), "b": check_side(status)}
 
 
 class TestWaitForCheckDiffs:

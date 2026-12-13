@@ -6,7 +6,14 @@ from collections.abc import AsyncIterator, Mapping, Sequence
 from typing import Any
 
 from forward_sdk._async.services._base import AsyncService
-from forward_sdk._generated.models import ClassicDevice, ClassicDevices, Device
+from forward_sdk._generated.models import (
+    ClassicDevice,
+    ClassicDevices,
+    Device,
+    DeviceDiffs,
+    InterfaceBase,
+    Interfaces,
+)
 from forward_sdk._ops import core as ops
 from forward_sdk._ops import rest
 
@@ -98,6 +105,81 @@ class AsyncDevicesService(AsyncService):
             )
         )
         return Device.model_validate(payload or {})
+
+    async def get_device_interfaces(
+        self,
+        device_name: str,
+        *,
+        network_id: str | None = None,
+        snapshot_id: str | None = None,
+        with_: Sequence[str] | None = None,
+    ) -> Interfaces:
+        """List a device's interfaces.
+
+        Uses the network's latest processed snapshot when ``snapshot_id`` is omitted.
+        """
+        payload = await self._send_json(
+            rest.BUILDERS["getDeviceInterfaces"](
+                network_id=self._network(network_id),
+                device_name=device_name,
+                snapshot_id=self._snapshot(snapshot_id),
+                with_=with_,
+            )
+        )
+        return Interfaces.model_validate(payload or {})
+
+    async def get_device_interface(
+        self,
+        device_name: str,
+        interface_name: str,
+        *,
+        network_id: str | None = None,
+        snapshot_id: str | None = None,
+        with_: Sequence[str] | None = None,
+    ) -> InterfaceBase:
+        """Get one of a device's interfaces.
+
+        The result is the model for the interface's ``type``.
+
+        Uses the network's latest processed snapshot when ``snapshot_id`` is omitted.
+        """
+        payload = await self._send_json(
+            rest.BUILDERS["getDeviceInterface"](
+                network_id=self._network(network_id),
+                device_name=device_name,
+                interface_name=interface_name,
+                snapshot_id=self._snapshot(snapshot_id),
+                with_=with_,
+            )
+        )
+        # The response is one of many models, told apart by ``type``; the list
+        # model is where that choice is described.
+        return Interfaces.model_validate({"interfaces": [payload or {}]}).interfaces[0]
+
+    async def get_device_diffs(
+        self,
+        before: str,
+        after: str,
+        *,
+        network_id: str | None = None,
+        name: str | None = None,
+        change_type: Sequence[str] | None = None,
+        with_: Sequence[str] | None = None,
+        limit: int | None = None,
+    ) -> DeviceDiffs:
+        """The devices that were added, removed or changed between two snapshots."""
+        payload = await self._send_json(
+            rest.BUILDERS["getDeviceDiffs"](
+                network_id=self._network(network_id),
+                before=before,
+                after=after,
+                name=name,
+                change_type=change_type,
+                with_=with_,
+                limit=limit,
+            )
+        )
+        return DeviceDiffs.model_validate(payload or {})
 
     async def files(
         self,

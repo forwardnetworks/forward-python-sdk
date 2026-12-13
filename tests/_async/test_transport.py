@@ -76,7 +76,9 @@ async def test_retries_transient_status_then_succeeds(
         "GET",
         "/api/networks",
         error_response(503, "unavailable"),
-        json_response([{"id": "1", "name": "n", "orgId": "o"}]),
+        json_response(
+            [{"id": "1", "name": "n", "orgId": "o", "creator": "admin", "creatorId": "1"}]
+        ),
     )
     async with make_transport(recorder) as transport:
         response = await transport.send(NETWORKS)
@@ -271,9 +273,18 @@ async def test_nqe_query_error_exposes_diagnostics(recorder: Recorder) -> None:
     body = {
         "httpMethod": "POST",
         "apiUrl": "/api/nqe",
+        "snapshotId": "9",
         "message": "query failed",
         "completionType": "FINISHED",
-        "errors": [{"message": "unknown field", "location": {"start": {"line": 2, "column": 5}}}],
+        "errors": [
+            {
+                "message": "unknown field",
+                "location": {
+                    "start": {"line": 2, "column": 5, "character": 4},
+                    "end": {"line": 2, "character": 9},
+                },
+            }
+        ],
     }
     recorder.add("POST", "/api/nqe", httpx.Response(400, json=body))
     spec = spec_for("runNqeQuery", json={"query": "bad"})
@@ -295,12 +306,19 @@ async def test_nqe_query_error_exposes_diagnostics(recorder: Recorder) -> None:
 async def test_many_query_errors_are_summarised_not_dumped(recorder: Recorder) -> None:
     """The message stays readable; the full list stays on the exception."""
     errors = [
-        {"message": f"problem {n}", "location": {"start": {"line": n, "column": 1}}}
+        {
+            "message": f"problem {n}",
+            "location": {
+                "start": {"line": n, "column": 1, "character": 0},
+                "end": {"line": n, "character": 1},
+            },
+        }
         for n in range(1, 8)
     ]
     body = {
         "httpMethod": "POST",
         "apiUrl": "/api/nqe",
+        "snapshotId": "9",
         "message": "Error encountered while executing the NQE query",
         "errors": errors,
     }
@@ -324,6 +342,7 @@ async def test_a_query_failure_without_diagnostics_still_reads_cleanly(
     body = {
         "httpMethod": "POST",
         "apiUrl": "/api/nqe",
+        "snapshotId": "9",
         "message": "Error encountered while executing the NQE query",
         "errors": [],
     }
@@ -713,3 +732,23 @@ async def test_a_transport_sends_files_through_its_opener(
         await transport.send(spec)
     assert opened == [upload]
     assert b'filename="snapshot.zip"' in recorder.requests[-1].read()
+
+
+async def test_a_position_without_a_column_names_only_the_line(recorder: Recorder) -> None:
+    """Forward 26.12 describes a position as a line and a character, with no column."""
+    position = {"line": 2, "character": 4}
+    body = {
+        "httpMethod": "POST",
+        "apiUrl": "/api/nqe",
+        "snapshotId": "9",
+        "message": "query failed",
+        "errors": [{"message": "unknown field", "location": {"start": position, "end": position}}],
+    }
+    recorder.add("POST", "/api/nqe", httpx.Response(400, json=body))
+    spec = spec_for("runNqeQuery", json={"query": "bad"})
+    async with make_transport(recorder) as transport:
+        with pytest.raises(ForwardNqeQueryError) as caught:
+            await transport.send(spec)
+
+    assert "unknown field at line 2" in str(caught.value)
+    assert "column" not in str(caught.value).split("--")[1]

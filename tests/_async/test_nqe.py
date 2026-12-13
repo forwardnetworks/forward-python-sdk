@@ -41,9 +41,11 @@ def make_client(recorder: Recorder, **overrides: Any) -> AsyncForwardClient:
 
 
 def page(rows: list[dict[str, Any]], total: int | None = None) -> httpx.Response:
-    payload: dict[str, Any] = {"items": rows}
-    if total is not None:
-        payload["totalNumItems"] = total
+    payload: dict[str, Any] = {
+        "snapshotId": "9",
+        "items": rows,
+        "totalNumItems": len(rows) if total is None else total,
+    }
     return json_response(payload)
 
 
@@ -98,6 +100,7 @@ class TestRun:
                     "apiUrl": "/api/nqe",
                     "message": "compilation failed",
                     "errors": [{"message": "unknown field 'nmae'"}],
+                    "snapshotId": "1",
                 },
             ),
         )
@@ -218,7 +221,7 @@ class TestExecute:
         recorder.add(
             "GET",
             "/api/networks/101/nqe-executions/exec-2/result",
-            json_response({"items": [{"a": 1}]}),
+            json_response({"snapshotId": "9", "items": [{"a": 1}], "totalNumItems": 1}),
         )
         async with make_client(recorder) as client:
             rows = await client.nqe.query("q", outcome_retries=2)
@@ -686,7 +689,9 @@ class TestLibrary:
         recorder.add(
             "GET",
             "/api/nqe/queries",
-            json_response([{"queryId": "FQ_1", "path": "/L2/Mtu", "repository": "ORG"}]),
+            json_response(
+                [{"queryId": "FQ_1", "path": "/L2/Mtu", "repository": "ORG", "intent": "Check MTU"}]
+            ),
         )
         async with make_client(recorder) as client:
             queries = await client.nqe.queries(directory="/L2")

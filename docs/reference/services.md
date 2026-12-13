@@ -58,10 +58,6 @@ Generated from Forward's API description. See [the guide](../services.md) for co
 
 ::: forward_sdk._sync.services._generated.l3vpns.L3vpnsService
 
-## Legacy Collection
-
-::: forward_sdk._sync.services._generated.legacy_collection.LegacyCollectionService
-
 ## Network Endpoints
 
 ::: forward_sdk._sync.services._generated.network_endpoints.NetworkEndpointsService

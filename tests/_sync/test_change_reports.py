@@ -31,7 +31,14 @@ NO_ENDPOINT = {"message": "No endpoint GET /api/diffs."}
 
 
 def check(check_id: str, status: str, name: str = "c") -> dict[str, Any]:
-    return {"id": check_id, "name": name, "status": status}
+    return {
+        "id": check_id,
+        "name": name,
+        "status": status,
+        "createdAt": "2026-01-01T00:00:00Z",
+        "definedAt": "2026-01-01T00:00:00Z",
+        "definition": {"checkType": "Existential", "filters": {}},
+    }
 
 
 def facets(
@@ -551,10 +558,14 @@ def test_the_callers_own_mistakes_raise_before_any_read(
 def test_a_check_side_without_a_status_is_unexpected_data() -> None:
     fake = FakeForward()
     fake.check_rows["Existential"] = [
-        {"diffType": "MODIFIED", "a": {"id": "C-3", "name": "c"}, "b": check("C-3", "PASS")}
+        {
+            "diffType": "MODIFIED",
+            "a": {k: v for k, v in check("C-3", "PASS").items() if k != "status"},
+            "b": check("C-3", "PASS"),
+        }
     ]
     with make_client(fake) as client:
         report = client.change_reports.compare("s1", "s2")
 
     reason = report.data["sections"]["checks"]["reason"]
-    assert reason["kind"] == "error" and "no status" in reason["message"]
+    assert reason["kind"] == "error" and "checks.0.a.status" in reason["message"]

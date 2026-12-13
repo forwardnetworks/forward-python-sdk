@@ -46,53 +46,6 @@ class AsyncBGPPrefixesService(AsyncService):
         )
         return models.DevRoutingInstalledPrefixes.model_validate(payload or {})
 
-    async def get_bgp_prefix_details(
-        self,
-        *,
-        body: Any,
-        network_id: str | None = None,
-        snapshot_id: str | None = None,
-    ) -> models.DevRoutingPrefixDetails:
-        """Route attributes and policies at one hop of a trace.
-
-        Unpublished: not part of Forward's documented API.
-        Uses the client's network when ``network_id`` is omitted.
-        Uses the network's latest processed snapshot when ``snapshot_id`` is omitted.
-        ``body`` is a ``DevRoutingPrefixDetailsRequest`` (a model, or its ``.to_api()`` dict).
-        """
-        payload = await self._send_json(
-            ops.BUILDERS["getBgpPrefixDetails"](
-                network_id=self._network(network_id),
-                body=body,
-                snapshot_id=self._snapshot(snapshot_id),
-            )
-        )
-        return models.DevRoutingPrefixDetails.model_validate(payload or {})
-
-    async def get_device_bgp_prefix_info(
-        self,
-        *,
-        device_name: str,
-        prefix: str,
-        network_id: str | None = None,
-        snapshot_id: str | None = None,
-    ) -> models.DevRoutingDevicePrefixInfo:
-        """What one device has for a prefix, per VRF.
-
-        Unpublished: not part of Forward's documented API.
-        Uses the client's network when ``network_id`` is omitted.
-        Uses the network's latest processed snapshot when ``snapshot_id`` is omitted.
-        """
-        payload = await self._send_json(
-            ops.BUILDERS["getDeviceBgpPrefixInfo"](
-                network_id=self._network(network_id),
-                device_name=device_name,
-                prefix=prefix,
-                snapshot_id=self._snapshot(snapshot_id),
-            )
-        )
-        return models.DevRoutingDevicePrefixInfo.model_validate(payload or {})
-
     async def get_device_rp_prefix_info(
         self,
         *,
@@ -140,29 +93,6 @@ class AsyncBGPPrefixesService(AsyncService):
         )
         return models.DevRoutingRpPrefixDetails.model_validate(payload or {})
 
-    async def search_bgp_prefix(
-        self,
-        *,
-        body: Any,
-        network_id: str | None = None,
-        snapshot_id: str | None = None,
-    ) -> models.DevRoutingPrefixSearchResult:
-        """Where a prefix originates and which nodes have it.
-
-        Unpublished: not part of Forward's documented API.
-        Uses the client's network when ``network_id`` is omitted.
-        Uses the network's latest processed snapshot when ``snapshot_id`` is omitted.
-        ``body`` is a ``DevRoutingPrefixSearchRequest`` (a model, or its ``.to_api()`` dict).
-        """
-        payload = await self._send_json(
-            ops.BUILDERS["searchBgpPrefix"](
-                network_id=self._network(network_id),
-                body=body,
-                snapshot_id=self._snapshot(snapshot_id),
-            )
-        )
-        return models.DevRoutingPrefixSearchResult.model_validate(payload or {})
-
     async def search_rp_prefix(
         self,
         *,
@@ -185,29 +115,6 @@ class AsyncBGPPrefixesService(AsyncService):
             )
         )
         return models.DevRoutingPrefixSearchResult.model_validate(payload or {})
-
-    async def trace_bgp_prefix(
-        self,
-        *,
-        body: Any,
-        network_id: str | None = None,
-        snapshot_id: str | None = None,
-    ) -> list[models.DevRoutingNode]:
-        """Propagation of a prefix from its origin to a router.
-
-        Unpublished: not part of Forward's documented API.
-        Uses the client's network when ``network_id`` is omitted.
-        Uses the network's latest processed snapshot when ``snapshot_id`` is omitted.
-        ``body`` is a ``DevRoutingPrefixTraceRequest`` (a model, or its ``.to_api()`` dict).
-        """
-        payload = await self._send_json(
-            ops.BUILDERS["traceBgpPrefix"](
-                network_id=self._network(network_id),
-                body=body,
-                snapshot_id=self._snapshot(snapshot_id),
-            )
-        )
-        return [models.DevRoutingNode.model_validate(row) for row in payload or []]
 
     async def trace_rp_prefix(
         self,

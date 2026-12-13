@@ -97,7 +97,8 @@ class TestWriting:
             client.tapi_network_containers.backdate("708")
 
         request = recorder.requests[-1]
-        assert request.url.params["op"] == "backdate"
+        assert request.url.params["action"] == "backdate"
+        assert "op" not in request.url.params
         assert request.url.params["snapshotId"] == "708"
 
 

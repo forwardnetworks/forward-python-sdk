@@ -69,37 +69,23 @@ _operations = _load_isolated(
 )
 OPERATIONS: dict[str, Any] = _operations.OPERATIONS
 
-#: The SDK's own description. The publication keys are read from it here: they
-#: change only what a docstring says, so the operation table carries no field.
+#: The SDK's own description, read for its ``x-forward-docstring`` notes.
 UNPUBLISHED_SPEC = Path("spec/unpublished.yaml")
-
-
-def _publications() -> dict[str, tuple[str, bool]]:
-    """Operation id to the Forward release publishing it, and whether as experimental."""
-    document = yaml.safe_load(UNPUBLISHED_SPEC.read_text(encoding="utf-8"))
-    return {
-        operation["operationId"]: (
-            operation["x-forward-published-in"],
-            bool(operation.get("x-forward-published-experimental")),
-        )
-        for item in document["paths"].values()
-        for operation in item.values()
-        if isinstance(operation, dict) and "x-forward-published-in" in operation
-    }
-
-
-PUBLICATIONS = _publications()
 
 
 def _docstring_notes() -> dict[str, str]:
     """Operation id to what its docstring must also tell a caller (``x-forward-docstring``)."""
     document = yaml.safe_load(UNPUBLISHED_SPEC.read_text(encoding="utf-8"))
-    return {
+    notes = {
         operation["operationId"]: operation["x-forward-docstring"]
         for item in document["paths"].values()
         for operation in item.values()
         if isinstance(operation, dict) and "x-forward-docstring" in operation
     }
+    for operation_id, extension in (document.get("x-extend-operations") or {}).items():
+        if "x-forward-docstring" in extension:
+            notes[operation_id] = extension["x-forward-docstring"]
+    return notes
 
 
 DOCSTRING_NOTES = _docstring_notes()
@@ -107,27 +93,18 @@ DOCSTRING_NOTES = _docstring_notes()
 
 def publication_note(operation: OpDef) -> list[str]:
     """What a method's docstring says about where its route is described."""
-    published = PUBLICATIONS.get(operation.operation_id)
-    if published is None:
-        if operation.stability == "published":
-            return []
-        return ["Unpublished: not part of Forward's documented API."]
-    release, experimental = published
-    suffix = " as experimental" if experimental else ""
-    sentences = (
-        f"Published by Forward {release}{suffix}. The SDK's types for it come from the SDK's "
-        "own description, not from Forward's."
-    )
-    return textwrap.wrap(sentences, width=90, break_on_hyphens=False)
+    if operation.stability == "published":
+        return []
+    return ["Unpublished: not part of Forward's documented API."]
 
 
 def module_note(operations: list[OpDef]) -> str:
     """The note at the top of a module about operations Forward does not publish."""
-    marked = [op for op in operations if op.operation_id in PUBLICATIONS]
-    unmarked = [op for op in operations if op.stability != "published" and op not in marked]
+    unmarked = [op for op in operations if op.stability != "published"]
     if not unmarked:
         return ""
-    subject = "Some of these endpoints are" if marked else "These endpoints are"
+    published = any(op.stability == "published" for op in operations)
+    subject = "Some of these endpoints are" if published else "These endpoints are"
     return f"\n{subject} not part of Forward's published API.\n"
 
 
@@ -155,6 +132,19 @@ def _model_names() -> frozenset[str]:
 
 MODEL_NAMES = _model_names()
 _CLASS_BASE = re.compile(r"^class (\w+)\((\w+)\):", re.MULTILINE)
+
+
+def _union_variant_names() -> frozenset[str]:
+    """Names that are only the first variant of a union, such as ``Interface``.
+
+    The model generator emits a ``oneOf`` schema as ``Name | Name1 | ...`` and
+    gives the schema's own name to one variant.
+    """
+    source = MODELS_PATH.read_text(encoding="utf-8")
+    return frozenset(re.findall(r"\b([A-Z][A-Za-z]*)\s*\|\s*(?:\1)1\b", source))
+
+
+UNION_VARIANT_NAMES = _union_variant_names()
 
 
 def _object_model_names() -> frozenset[str]:
@@ -335,7 +325,9 @@ def response_model(operation: OpDef) -> str | None:
     parse into. Those return raw data rather than an arbitrary variant.
     """
     name = operation.response_model
-    return name if name and name in MODEL_NAMES else None
+    if not name or name not in MODEL_NAMES or name in UNION_VARIANT_NAMES:
+        return None
+    return name
 
 
 def _return_annotation(operation: OpDef) -> str:
@@ -417,7 +409,7 @@ def _body(operation: OpDef, call: str) -> list[str]:
     if operation.deprecated:
         lines = [
             "        warnings.warn(",
-            f'            "{operation.operation_id} is deprecated in the Forward API",',
+            f'            "{operation.operation_id} is deprecated by Forward",',
             "            DeprecationWarning,",
             "            stacklevel=2,",
             "        )",

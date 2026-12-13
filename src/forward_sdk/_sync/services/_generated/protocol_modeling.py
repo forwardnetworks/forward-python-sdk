@@ -152,20 +152,6 @@ class ProtocolModelingService(Service):
         )
         return payload
 
-    def get_protocol_modeling_status(
-        self,
-        *,
-        snapshot_id: str,
-    ) -> models.PredictProtocolModelingStatus:
-        """Whether protocol modeling has finished for a snapshot.
-
-        Unpublished: not part of Forward's documented API.
-        """
-        payload = self._send_json(
-            ops.BUILDERS["getProtocolModelingStatus"](snapshot_id=snapshot_id)
-        )
-        return models.PredictProtocolModelingStatus.model_validate(payload or {})
-
     def list_bgp_node_devices(
         self,
         *,

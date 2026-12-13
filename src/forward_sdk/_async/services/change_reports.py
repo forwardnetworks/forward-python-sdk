@@ -312,7 +312,7 @@ class AsyncChangeReportsService:
         return {"status": "ok", "items": items}
 
     async def _devices(self, base: str, after: str) -> dict[str, Any]:
-        entries = await self._client.snapshot_diff_details.get_device_diffs(
+        entries = await self._client.snapshot_diff_details.get_snapshot_device_diffs(
             before_snapshot_id=base, after_snapshot_id=after
         )
         parts: dict[str, builtins.list[str]] = {"added": [], "removed": [], "modified": []}

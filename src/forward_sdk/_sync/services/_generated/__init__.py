@@ -39,6 +39,9 @@ from forward_sdk._sync.services._generated.collector_tasks import CollectorTasks
 from forward_sdk._sync.services._generated.collectors import CollectorsService
 from forward_sdk._sync.services._generated.configuration import ConfigurationService
 from forward_sdk._sync.services._generated.connectivity_tests import ConnectivityTestsService
+from forward_sdk._sync.services._generated.controller_managed_setups import (
+    ControllerManagedSetupsService,
+)
 from forward_sdk._sync.services._generated.credentials import CredentialsService
 from forward_sdk._sync.services._generated.custom_command_groups import (
     CustomCommandGroupsService,
@@ -46,9 +49,7 @@ from forward_sdk._sync.services._generated.custom_command_groups import (
 from forward_sdk._sync.services._generated.dashboards import DashboardsService
 from forward_sdk._sync.services._generated.data_connectors import DataConnectorsService
 from forward_sdk._sync.services._generated.data_files import DataFilesService
-from forward_sdk._sync.services._generated.device_diffs import DeviceDiffsService
 from forward_sdk._sync.services._generated.device_discovery import DeviceDiscoveryService
-from forward_sdk._sync.services._generated.device_interfaces import DeviceInterfacesService
 from forward_sdk._sync.services._generated.edge_assets import EdgeAssetsService
 from forward_sdk._sync.services._generated.encryptors import EncryptorsService
 from forward_sdk._sync.services._generated.endpoint_profiles import EndpointProfilesService
@@ -63,7 +64,6 @@ from forward_sdk._sync.services._generated.jobs import JobsService
 from forward_sdk._sync.services._generated.jump_servers import JumpServersService
 from forward_sdk._sync.services._generated.l2vpns import L2vpnsService
 from forward_sdk._sync.services._generated.l3vpns import L3vpnsService
-from forward_sdk._sync.services._generated.legacy_collection import LegacyCollectionService
 from forward_sdk._sync.services._generated.licensing import LicensingService
 from forward_sdk._sync.services._generated.network_collection import NetworkCollectionService
 from forward_sdk._sync.services._generated.network_endpoints import NetworkEndpointsService
@@ -141,14 +141,13 @@ __all__ = [
     "CollectorsService",
     "ConfigurationService",
     "ConnectivityTestsService",
+    "ControllerManagedSetupsService",
     "CredentialsService",
     "CustomCommandGroupsService",
     "DashboardsService",
     "DataConnectorsService",
     "DataFilesService",
-    "DeviceDiffsService",
     "DeviceDiscoveryService",
-    "DeviceInterfacesService",
     "EdgeAssetsService",
     "EncryptorsService",
     "EndpointProfilesService",
@@ -164,7 +163,6 @@ __all__ = [
     "JumpServersService",
     "L2vpnsService",
     "L3vpnsService",
-    "LegacyCollectionService",
     "LicensingService",
     "NQEExplainService",
     "NQEPanelsService",
@@ -231,14 +229,13 @@ class GeneratedServices:
     collectors: CollectorsService
     configuration: ConfigurationService
     connectivity_tests: ConnectivityTestsService
+    controller_managed_setups: ControllerManagedSetupsService
     credentials: CredentialsService
     custom_command_groups: CustomCommandGroupsService
     dashboards: DashboardsService
     data_connectors: DataConnectorsService
     data_files: DataFilesService
-    device_diffs: DeviceDiffsService
     device_discovery: DeviceDiscoveryService
-    device_interfaces: DeviceInterfacesService
     edge_assets: EdgeAssetsService
     encryptors: EncryptorsService
     endpoint_profiles: EndpointProfilesService
@@ -253,7 +250,6 @@ class GeneratedServices:
     jump_servers: JumpServersService
     l2vpns: L2vpnsService
     l3vpns: L3vpnsService
-    legacy_collection: LegacyCollectionService
     licensing: LicensingService
     nqe_explain: NQEExplainService
     nqe_panels: NQEPanelsService
@@ -312,14 +308,13 @@ class GeneratedServices:
         self.collectors = CollectorsService(transport)
         self.configuration = ConfigurationService(transport)
         self.connectivity_tests = ConnectivityTestsService(transport)
+        self.controller_managed_setups = ControllerManagedSetupsService(transport)
         self.credentials = CredentialsService(transport)
         self.custom_command_groups = CustomCommandGroupsService(transport)
         self.dashboards = DashboardsService(transport)
         self.data_connectors = DataConnectorsService(transport)
         self.data_files = DataFilesService(transport)
-        self.device_diffs = DeviceDiffsService(transport)
         self.device_discovery = DeviceDiscoveryService(transport)
-        self.device_interfaces = DeviceInterfacesService(transport)
         self.edge_assets = EdgeAssetsService(transport)
         self.encryptors = EncryptorsService(transport)
         self.endpoint_profiles = EndpointProfilesService(transport)
@@ -334,7 +329,6 @@ class GeneratedServices:
         self.jump_servers = JumpServersService(transport)
         self.l2vpns = L2vpnsService(transport)
         self.l3vpns = L3vpnsService(transport)
-        self.legacy_collection = LegacyCollectionService(transport)
         self.licensing = LicensingService(transport)
         self.nqe_explain = NQEExplainService(transport)
         self.nqe_panels = NQEPanelsService(transport)
@@ -395,14 +389,13 @@ SERVICE_TAGS: dict[str, str] = {
     "Collectors": "collectors",
     "Configuration": "configuration",
     "Connectivity Tests": "connectivity_tests",
+    "Controller-Managed Setups": "controller_managed_setups",
     "Credentials": "credentials",
     "Custom Command Groups": "custom_command_groups",
     "Dashboards": "dashboards",
     "Data Connectors": "data_connectors",
     "Data Files": "data_files",
-    "Device Diffs": "device_diffs",
     "Device Discovery": "device_discovery",
-    "Device Interfaces": "device_interfaces",
     "Edge Assets": "edge_assets",
     "Encryptors": "encryptors",
     "Endpoint Profiles": "endpoint_profiles",
@@ -417,7 +410,6 @@ SERVICE_TAGS: dict[str, str] = {
     "Jump Servers": "jump_servers",
     "L2VPNs": "l2vpns",
     "L3VPNs": "l3vpns",
-    "Legacy Collection": "legacy_collection",
     "Licensing": "licensing",
     "NQE Explain": "nqe_explain",
     "NQE Panels": "nqe_panels",

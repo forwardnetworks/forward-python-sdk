@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib
 import pkgutil
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -156,17 +157,32 @@ def test_sync_and_async_clients_have_the_same_surface() -> None:
 
 
 def test_deprecated_operations_are_marked() -> None:
-    """The seven operations Forward deprecated are recorded as such."""
+    """The operation Forward 26.12 deprecates is recorded as such."""
     deprecated = {op_id for op_id, op in OPERATIONS.items() if op.deprecated}
-    assert "getLatestProcessedSnapshot" in deprecated
-    assert len(deprecated) == 7
+    assert deprecated == {"getLatestProcessedSnapshot"}
+
+
+def _split(path: str) -> tuple[str, list[tuple[str, str | None]]]:
+    bare, _, query = path.partition("?")
+    pairs = (item.partition("=") for item in query.split("&") if item)
+    return bare, [(key, value) for key, _, value in pairs]
+
+
+def _route(
+    method: str, path: str, selectors: Iterable[tuple[str, str | None]]
+) -> tuple[str, str, tuple[tuple[str, str], ...]]:
+    """A route with parameter names and the spelling of ``backdate`` set aside."""
+    pairs = sorted(
+        ("action" if (key, value) == ("op", "backdate") else key, value or "")
+        for key, value in selectors
+    )
+    return method, re.sub(r"\{[^}]*\}", "{}", path), tuple(pairs)
 
 
 def test_unpublished_operations_are_declared() -> None:
     """Anything outside the published description is marked unpublished."""
     unpublished = {op_id for op_id, op in OPERATIONS.items() if op.stability == "unpublished"}
     assert "commitDraftChanges" in unpublished
-    assert "startReachabilityJob" in unpublished
     published_spec = yaml.safe_load(Path("spec/forward-openapi.yaml").read_text(encoding="utf-8"))
     published_ids = {
         operation["operationId"]
@@ -174,9 +190,22 @@ def test_unpublished_operations_are_declared() -> None:
         for key, operation in item.items()
         if isinstance(operation, dict) and key != "parameters"
     }
-    assert not (unpublished & published_ids), (
+    assert unpublished & published_ids == set(), (
         "an operation marked unpublished is in fact published; remove it from spec/unpublished.yaml"
     )
+    published_routes = {
+        _route(method, *_split(path))
+        for path, item in published_spec["paths"].items()
+        for method, operation in item.items()
+        if isinstance(operation, dict) and method != "parameters"
+    }
+    shared = [
+        name
+        for name in sorted(unpublished)
+        if _route(OPERATIONS[name].method, OPERATIONS[name].path, OPERATIONS[name].fixed_query)
+        in published_routes
+    ]
+    assert shared == [], "an unpublished operation sits on a published route"
 
 
 def test_gated_tags_exist_in_the_spec() -> None:

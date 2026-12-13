@@ -50,6 +50,8 @@ TARGET_VERSION = "3.1.0"
 #: hand, which is what lost a commit id nested under `lastCommit`.
 UNPUBLISHED = Path("spec/unpublished.yaml")
 
+#: What a caller already uses that a newer Forward description changed or dropped.
+
 STREAMING_MEDIA_TYPES = ("application/jsonl", "application/x-ndjson", "application/json-seq")
 
 # Schemas whose contents are defined by the user's NQE query rather than by the
@@ -93,11 +95,11 @@ def check_unsupported(doc: dict[str, Any]) -> None:
 
 
 # 3.2 Tag Object fields that 3.1 rejects, mapped to their extension names.
-TAG_FIELDS_32 = ("parent", "summary")
+TAG_FIELDS_32 = ("parent", "summary", "kind")
 
 
 def convert_tags(doc: dict[str, Any]) -> int:
-    """3.2 adds ``parent`` and ``summary`` to tags; 3.1 has neither."""
+    """3.2 adds ``parent``, ``summary`` and ``kind`` to tags; 3.1 has none of them."""
     converted = 0
     for tag in doc.get("tags", []):
         for field in TAG_FIELDS_32:
@@ -352,6 +354,15 @@ def extend_parameters(paths: dict[str, Any], extensions: dict[str, Any]) -> int:
     return added
 
 
+def _operations_of(paths: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
+    return [
+        (path, method, operation)
+        for path, item in paths.items()
+        for method, operation in item.items()
+        if method in HTTP_METHODS and isinstance(operation, dict)
+    ]
+
+
 def merge_unpublished(doc: dict[str, Any], extra: dict[str, Any]) -> int:
     """Fold the hand-written description of unpublished endpoints into ``doc``.
 
@@ -383,8 +394,10 @@ def merge_unpublished(doc: dict[str, Any], extra: dict[str, Any]) -> int:
                 merged += 1
             target[method] = operation
 
+    named = {tag["name"] for tag in doc.get("tags") or []}
     for tag in extra.get("tags") or []:
-        doc.setdefault("tags", []).append(tag)
+        if tag["name"] not in named:
+            doc.setdefault("tags", []).append(tag)
     return merged
 
 

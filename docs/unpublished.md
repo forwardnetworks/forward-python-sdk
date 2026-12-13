@@ -4,9 +4,12 @@ Most of this SDK is generated from the OpenAPI description Forward produces from
 its own server code. Many endpoints are not in that description (the operation
 table marks hundreds of them `stability="unpublished"`) but are supported here
 anyway. `stability="unpublished"` means the operation is not in the description
-this line is generated from; a later Forward release may publish it, and
-[Forward 26.11.2 publishes some](#published-by-forward-26112). The table below
-lists the main groups, not every operation.
+this line is generated from; a later Forward release may publish it. The table
+below lists the main groups, not every operation.
+
+This line is generated from Forward's 26.12.0 description. It has not been
+checked against a running Forward 26.12 server, and the NQE data model was not
+updated for it.
 
 ## Why
 
@@ -18,8 +21,7 @@ keeps the queries it ships in step with the code that consumes them.
 
 Forward's own integrations depend on some of these endpoints (the Forward NetBox
 and Nautobot plugins use the NQE repository ones). That is not a stability
-promise about their behaviour. Apart from the routes listed under
-[Published by Forward 26.11.2](#published-by-forward-26112), Forward does not publish or version these routes,
+promise about their behaviour. Forward does not publish or version these routes,
 so a Forward release may change how any of them behaves. The SDK's names and
 calls for them keep the compatibility promise. Rows marked "from source, not run
 live" were read from Forward's source and have not been exercised against an
@@ -31,8 +33,7 @@ Because they are absent from the description this line is generated from:
 
 - The SDK describes their shapes by hand, in `spec/unpublished.yaml`, rather
   than deriving them.
-- Apart from those Forward 26.11.2 publishes, they will not appear in
-  Forward's generated API reference.
+- They will not appear in Forward's generated API reference.
 - A change to one would not show up in a diff of that description, so the drift
   check that covers it would not catch it.
 - `tests/spec/test_unpublished_shapes.py` requires an example in
@@ -41,65 +42,36 @@ Because they are absent from the description this line is generated from:
   from Forward's source. The test reads only stored data and never calls Forward,
   so it cannot detect a change in what Forward sends. It runs the repository
   query listing and draft examples through the SDK's parsers and makes a few
-  field checks on the head commit, reachability job, current user and AI chat
+  field checks on the head commit, current user and AI chat
   examples. For the other operations it checks only that an example exists.
 
 They are marked `stability="unpublished"` in the operation table, so nothing
 lands here by accident. A generated service method for one also says
-"Unpublished" in its docstring, or says that Forward 26.11.2 publishes it.
+"Unpublished" in its docstring, or says that Forward no longer publishes it.
 
 The same spec file also adjusts the published description: for example, it adds
-fields to some published models, lets `OsVulnerability.dependsOnConfig` be null
-or absent, and adds `includePredicted` to the snapshot listing (see
-[predicted snapshots](snapshots.md#predicted-snapshots)).
+fields to some published models and lets `OsVulnerability.dependsOnConfig` be
+null or absent.
 
-## Published by Forward 26.11.2
+## Release that serves these routes
 
-Forward 26.11.2 publishes some routes that the description this line is
-generated from does not have. The SDK still describes them by hand, in
-`spec/unpublished.yaml`, and the operation table still marks them
-`stability="unpublished"`. The types for them are the SDK's own and can differ
-from Forward's published schemas. Fields the models do not declare are kept as
-extra fields. Forward publishes some of these routes under other operation ids;
-the ids below are the SDK's:
+Forward 26.12.0-02 maps every route in `spec/unpublished.yaml`.
+`scripts/check_routes.py` checks this against that release's controller sources.
+It proves that a route is served, not how it behaves.
 
-- `getNetwork`
-- `createControllerManagedSetup`
-- `createControllerManagedSetupMigratingClassic`
-- `listControllerManagedSetups`
-- `testControllerManagedSetup`
-- `testControllerManagedSetups`
-- `patchControllerManagedSetup`
-- `deleteControllerManagedSetup`
-- `patchControllerDevice`
-- `deleteControllerDevice`
-- `patchManagedDevice`
-- `deleteManagedDevice`
-- `listDeviceInterfaces`, published as experimental
-- `getDeviceInterface`, published as experimental
-- `getNetworkDeviceDiffs`, published as experimental under the id `getDeviceDiffs`
-- `invalidateSnapshot`
-- `reprocessSnapshot`
+## Testing a controller before saving it
 
-Forward 26.11.2 does not publish `concurrency` for either of the two device
-patch operations. Its managed-device patch has no `concurrency` or `ndoName`,
-although the SDK's shared patch model keeps both fields.
+`client.controller_managed_setups.test_controller_managed_setup(body=...)` asks
+the collector to reach and log in to a controller before its setup is saved, and
+waits for the result. The body is a
+`ControllerManagedSetupConnectivityTestRequest`; `id` and `host` are required. A
+failed test is a normal result with `error` set, and the method does not raise
+for it. A result is a pass only when it has `end_time` and no `error`.
 
-### Testing a controller before saving it
-
-`client.collection_sources.test_controller_managed_setup(body=...)` asks the
-collector to reach and log in to a controller before its setup is saved, and
-waits for the result. The body is a `SrcControllerManagedSetupTestRequest`:
-`id` and `host` are required; `type`, the two credential ids, the jump server id
-and the collector id are optional. A failed test is a normal result with `error`
-set, and the method does not raise for it. A result is a pass only when it has
-`end_time` and no `error`.
-
-`type` names how the collector connects to the controller. It is not the
-setup's `type`: for a setup of type `CISCO_ACI`, send `cisco_apic_api`.
-Forward 26.11.2 answered `400` to a test that sent `CISCO_ACI`. These are the
-values Forward 26.11.2 publishes, each with the name Forward 26.11.2's source
-gives it:
+`type` names how the collector connects to the controller, such as
+`cisco_apic_api`. It is not the setup's `type`, such as `CISCO_ACI`. You can
+leave it out, and Forward detects it.
+The values Forward 26.12 publishes are:
 
 | `type` | Forward's name |
 | --- | --- |
@@ -110,41 +82,27 @@ gives it:
 | `cisco_sdwan_vsmart_ssh` | Cisco SD-WAN vsmart |
 | `versa_director_api` | Versa Director |
 
-The SDK accepts any string, so a value that a later Forward release adds needs
-no SDK update. You can also leave `type` out, and Forward detects it.
-
-The call waits at least 1260 seconds, 60 more than Forward's default general
-job timeout. An organization with a longer job timeout needs a client configured
-with a longer timeout; a longer configured timeout is kept. A request that may
-have reached Forward is not sent again, so one call does not make the collector
-log in to the controller twice. A failure to connect, and a rate-limit refusal
-(a 429 whose body says "rate limit exceeded"), are still retried.
-
-The result's `controllerInfos` and `managedDevices` list the controllers and
-switches the controller reported, and each entry can carry a `uniqueIdentifier`.
-These three come from the Forward 26.11.2 server, not from its published
-description, so Forward may change them without saying so. When Forward sends no
-list, `controller_infos` or `managed_devices` is `None`. An absent list is not
-proof that there are no switches.
+The call waits at least 1260 seconds, 60 more than Forward's default general job
+timeout; a longer configured timeout is kept. A request that may have reached
+Forward is not sent again. A failure to connect, and a rate-limit refusal (a 429
+whose body says "rate limit exceeded"), are still retried.
 
 ## The list
 
 | Operation | Endpoint | Reached through |
 | --- | --- | --- |
-| List repository queries | `GET /nqe/repos/{repository}/commits/{commitId}/queries` | `client.nqe.repo.queries()` |
+| List repository queries | `GET /nqe/repos/{repository}/commits/head/queries`; at another commit, `.../commits/{commitId}/queries?path=` | `client.nqe.repo.queries()` |
 | Head commit | `GET /nqe/repos/org/commits/head` | `client.nqe.repo.head_commit_id()` |
 | Query history | `GET /nqe/queries/{queryId}/history` | `client.nqe.repo.history()` |
 | List drafts | `GET /users/current/nqe/changes` | `client.nqe.repo.drafts()` |
 | Stage a change | `POST /users/current/nqe/changes` | `client.nqe.repo.stage_add()` and friends |
 | Discard a draft | `DELETE /users/current/nqe/changes` | `client.nqe.repo.discard()` |
 | Commit or dry-run | `POST /nqe/repos/org/commits` | `client.nqe.repo.commit()`, `dry_run()` |
-| Start reachability | `POST /networks/{id}/snapshots/{id}/reachability` | `client.snapshots.start_reachability_job()` |
-| Poll reachability | `GET /networks/{id}/snapshots/{id}/reachability/{jobKey}` | `job.wait()` |
 | Current user and roles | `GET /users/current` | `client.user_accounts.get_current_user()` |
 | Network data files | `GET /networks/{id}/data-files` | `client.data_files.get_data_files()` |
 | Raw snapshot artifacts | `GET /snapshots/{id}/files[/{fileName}]` | `client.snapshots.files()`, `.file()` |
 | Processing exceptions | `GET /snapshots/{id}/exceptions`, `?view=json` | `client.snapshots.exceptions()`, `.exceptions_text()` |
-| Reprocess a snapshot in place (published by Forward 26.11.2) | `POST /snapshots/{id}?action=invalidate[&reprocess=true]`, `?action=reprocess` | `client.snapshots.invalidate()`, `.reprocess()` |
+| Reprocess a snapshot in place | `POST /snapshots/{id}?action=invalidate[&reprocess=true]`, `?action=reprocess` | `client.snapshots.invalidate()`, `.reprocess()` |
 | Tenable VM scanners: list, add, change, delete, collect, test (read from Forward source; the list and its row shape seen live on 26.11) | `/vulnerability-scanners[/{name}][?action=collect]`, `/vulnerability-scanner-tests` | `client.integrations.*_vulnerability_scanner(s)` |
 | A network's scanners and include switch (read from Forward source; the list and its row shape seen live on 26.11) | `/networks/{id}/vulnerability-scanners[/{name}]` | `client.integrations.list_network_vulnerability_scanners()`, `set_network_vulnerability_scanner_include()` |
 | Org-level HTTP credentials (read from Forward source; the list and one read seen live on 26.11) | `/http-credentials[/{credentialId}]` | `client.credentials.*_org_http_credential(s)` |
@@ -185,7 +143,7 @@ proof that there are no switches.
 | User event stream | `GET /users/current/events` (Server-Sent Events) | `client.user_events.stream()` |
 | Predict AI assists | `.../cli-assists`, `.../overview-assists`, `/diffs/{a}/{b}/{config,impact}-summary-assists` | `client.predict_assist` |
 | Webhooks | `/webhooks`, `/webhooks/{name}`, `?action=test`, `/webhook-types/{type}?view=default-templates` | `client.webhooks` |
-| Synthetic devices: backdate, NQE-derived connections, L2VPN batch add, internet suggestions | `.../{family}?op=backdate`, `?action=computeNqeBasedConnections`, `/l2-vpns?action=addBatch`, `/internet-node/connection-suggestions` | the family's service |
+| Synthetic devices: backdate, NQE-derived connections, L2VPN batch add, internet suggestions | `.../{family}?op=backdate&action=backdate`, `?action=computeNqeBasedConnections`, `/l2-vpns?action=addBatch`, `/internet-node/connection-suggestions` | the family's service |
 | Adjacent networks | `/networks/{id}/adjacent-networks[/{name}[/connections]]` | `client.adjacent_networks` |
 | T-API optical containers | `/networks/{id}/tapi-network-containers[/{name}]` | `client.tapi_network_containers` |
 | Dashboards and display settings | `/networks/{id}/dashboards[/{id}[/display-settings]]`, `?type=DEFAULT`, `?action=removePanels` | `client.dashboards` |
@@ -202,10 +160,6 @@ proof that there are no switches.
 | Org, global and deployment configuration | `/config/{p}`, `/global-config/{p}`, `/orgs/{org}/config/{p}`, `/deployment-config[/{p}]` | `client.configuration`, `config_value()` |
 | One network's property | `/networks/{id}/config/{p}` (GET, PUT `?value=`, DELETE) | `client.configuration.get_network_config_property()` and the set and delete |
 | Client packages (headless collector) | `GET /software/client?type=` | `client.client_software.download()`, `get_client_package()` |
-
-The published `POST /snapshots/{id}?action=computeAdvancedReachability` does the
-same work as the reachability job without progress polling; prefer it when you
-do not need progress.
 
 The Predict families are described in [Rehearsing a change](predict.md),
 including the traps a consumer met while working around their absence.

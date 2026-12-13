@@ -62,8 +62,15 @@ async def test_explicit_network_wins(recorder: Recorder) -> None:
     assert recorder.paths == ["/api/networks/999/locations"]
 
 
+PATHS = {
+    "info": {"paths": [], "totalHits": {"type": "LOWER_BOUND", "value": 0}},
+    "returnPathInfo": {"paths": [], "totalHits": {"type": "LOWER_BOUND", "value": 0}},
+    "timedOut": False,
+}
+
+
 async def test_snapshot_omitted_means_latest_processed(recorder: Recorder) -> None:
-    recorder.add("GET", "/api/networks/101/paths", json_response({"info": {}}))
+    recorder.add("GET", "/api/networks/101/paths", json_response(PATHS))
     async with make_client(recorder) as client:
         await client.path_search.get_paths(dst_ip="10.0.0.1")
 
@@ -80,7 +87,7 @@ async def test_required_query_parameter_is_required() -> None:
 
 
 async def test_parameters_are_converted_to_api_names(recorder: Recorder) -> None:
-    recorder.add("GET", "/api/networks/101/paths", json_response({}))
+    recorder.add("GET", "/api/networks/101/paths", json_response(PATHS))
     async with make_client(recorder) as client:
         await client.path_search.get_paths(
             dst_ip="10.0.0.1", src_ip="10.0.1.1", max_results=5, include_tags=True
@@ -94,7 +101,7 @@ async def test_parameters_are_converted_to_api_names(recorder: Recorder) -> None
 
 async def test_python_keyword_parameters_are_usable(recorder: Recorder) -> None:
     """Forward has a parameter named `from`, which needs a Python-safe name."""
-    recorder.add("GET", "/api/networks/101/paths", json_response({}))
+    recorder.add("GET", "/api/networks/101/paths", json_response(PATHS))
     async with make_client(recorder) as client:
         await client.path_search.get_paths(dst_ip="10.0.0.1", from_="sw1")
 
@@ -120,7 +127,7 @@ async def test_dispatched_operation_sends_its_selector(recorder: Recorder) -> No
 
 async def test_constant_parameter_is_supplied(recorder: Recorder) -> None:
     """Forward fixes this parameter to one value, so the caller need not pass it."""
-    recorder.add("POST", "/api/collector-tasks", json_response({}))
+    recorder.add("POST", "/api/collector-tasks", json_response({"taskId": "T1"}))
     async with make_client(recorder) as client:
         await client.collector_tasks.add_collector_task(network_id="101")
 
@@ -144,13 +151,6 @@ async def test_path_segments_are_quoted(recorder: Recorder) -> None:
         await client.aliases.get_single_alias(snapshot_id="9", name="site/a")
 
     assert recorder.requests[0].url.raw_path.decode() == "/api/snapshots/9/aliases/site%2Fa"
-
-
-async def test_deprecated_operation_warns(recorder: Recorder) -> None:
-    recorder.add("POST", "/api/networks/101/startcollection", json_response({}))
-    async with make_client(recorder) as client:
-        with pytest.warns(DeprecationWarning, match="collect"):
-            await client.legacy_collection.collect()
 
 
 async def test_streaming_operation_yields_bytes(recorder: Recorder) -> None:
@@ -248,3 +248,12 @@ async def test_a_collector_is_only_sent_when_the_caller_sets_one(recorder: Recor
     sent = recorder.body_for()
     assert sent[0]["collectorId"] == "C3"
     assert "collectorId" not in sent[1], "an unset collector must not be sent as null"
+
+
+@pytest.mark.parametrize("kind", ["CLI", "SNMP", "HTTP"])
+async def test_a_response_of_one_of_several_kinds_keeps_every_kind(kind: str) -> None:
+    profile = {"id": "p", "name": "p", "type": kind}
+    recorder = Recorder()
+    recorder.add("GET", "/api/endpoint-profiles/p", json_response(profile))
+    async with make_client(recorder) as client:
+        assert await client.endpoint_profiles.get_endpoint_profile(profile_id="p") == profile

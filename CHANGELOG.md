@@ -16,12 +16,78 @@ compatibility" in the README for what stays the same within a line.
 
 ## [Unreleased]
 
-### Documentation
+## [26.12.0] - 2026-12-13
 
-- `test_controller_managed_setup()` now says in its docstring when a test
-  passed, how long it allows for the answer, when a request is not sent again,
-  and which values `type` takes. They are connection types
-  such as `cisco_apic_api`, not a setup's type such as `CISCO_ACI`.
+The first release of the 26.12 line: the API of Forward release 26.12.0-02, plus
+the unpublished routes that release still serves. Nothing is kept for earlier
+releases. It has not been checked against a running Forward 26.12 server. The NQE
+data model was not updated for 26.12, so the NQE enums and typed queries are as
+they were.
+
+**Breaking:** code written for 26.11 can need changes. To stay on the earlier
+line, require `forward-sdk==26.11.*`.
+
+### Removed
+
+- **Breaking:** `collect`, `cancel_collect`, `get_collector_state`
+  (`client.legacy_collection`) and the three snapshot link override operations,
+  none of which Forward 26.12.0-02 publishes.
+- **Breaking:** `client.snapshots.start_reachability_job()` and
+  `ReachabilityJob`. Use `compute_advanced_reachability()`.
+- **Breaking:** the four BGP prefix operations of `client.bgp_prefixes`,
+  `get_protocol_modeling_status()` and `get_threat_exposure_analysis_scope()`.
+  Forward 26.12.0-02 does not serve their routes.
+
+### Changed
+
+- **Breaking:** the backdate routes send `action=backdate`, not
+  `op=backdate`. Earlier Forward releases do not accept it.
+- **Breaking:** credential models have no `password` field, because Forward 26.12
+  does not return one.
+- **Breaking:** `client.device_diffs.get_network_device_diffs()`. Forward 26.12
+  publishes its route: use `client.devices.get_device_diffs()`.
+- **Breaking:** `get_network_maps()`, `get_network_map_directories()` and
+  `client.network_maps.get_link_appearance_rules()` return dicts keyed by
+  Forward's names, not models.
+- **Breaking:** model names are those of the 26.12 description, so a name can mean
+  another type than in 26.11. For example, the enum of `Device.vendor` is now
+  `Vendor1`, and `Vendor` belongs to `MissingDevice`.
+- **Breaking:** the device interface methods are `client.devices.get_device_interfaces()`
+  and `client.devices.get_device_interface()`.
+- The endpoint profile and network endpoint operations that return one item return
+  it as Forward sent it, whatever its kind.
+- `repo.queries()` raises `ForwardConfigurationError` for a commit other than head
+  given without a path.
+- An NQE error position with no column is reported by its line alone.
+- A collector task answered without an id raises `ForwardResponseError`, not
+  `ForwardExecutionError`, from `client.snapshots.collect()`.
+- Schemas no operation used, such as `PerfDevicePerfSample`, are no longer in
+  `client.models`.
+
+### Added
+
+- **Behaviour change:** `NetworkCheckResult` declares `outdated`, which Forward sends
+  and leaves out of its API description. It is no longer in `model_extra`.
+- `client.devices.get_device_diffs()`.
+- **Breaking:** operations Forward 26.12 publishes use Forward's names and types.
+  Controller-managed setups moved from `client.collection_sources` to
+  `client.controller_managed_setups`, device interfaces left
+  `client.device_interfaces`, and the map link appearance rule readers are
+  `get_link_appearance_rule(s)`.
+- **Breaking:** `client.snapshot_diff_details.get_device_diffs()` is
+  `get_snapshot_device_diffs()`, and its entry model is
+  `SnapshotDeviceDiffEntry`. Forward's `getDeviceDiffs` is a different route.
+- **Breaking:** `client.nqe.repo.queries()` requires `path` at a commit other
+  than the head, as Forward does.
+- **Breaking:** generated model names that carry a number (`Type40` and others)
+  are numbered afresh for this line.
+
+### Added
+
+- The operations Forward 26.12 adds, among them
+  `client.controller_managed_setups`, writes for network maps and their link
+  appearance rules and directories, and `client.snapshots.get()`.
+- The properties and enum values 26.12 describes on existing models.
 
 ## [26.11.2] - 2026-11-30
 

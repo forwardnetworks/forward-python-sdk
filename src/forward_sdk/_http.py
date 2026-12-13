@@ -223,7 +223,9 @@ def _query_error_detail(error_info: ErrorBody | QueryErrorBody | None) -> str:
         start = getattr(getattr(item, "location", None), "start", None)
         line = getattr(start, "line", None)
         column = getattr(start, "column", None)
-        where = f" at line {line}, column {column}" if line is not None else ""
+        where = "" if line is None else f" at line {line}"
+        if where and column is not None:
+            where += f", column {column}"
         rendered.append(f"{text}{where}")
     if not rendered:
         return ""

@@ -48,6 +48,9 @@ def snapshot_payload(
         "state": state,
         "createdAt": created_at,
         "processedAt": processed_at or created_at,
+        "isDraft": False,
+        "processingTrigger": "COLLECTION",
+        "advancedReachabilityState": "UNPROCESSED",
     }
     payload.update(extra)
     return payload

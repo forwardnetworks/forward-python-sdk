@@ -91,9 +91,8 @@ def test_version_is_downgraded(source: dict[str, Any], derived: dict[str, Any]) 
 def test_no_operation_is_lost(source: dict[str, Any], derived: dict[str, Any]) -> None:
     """Merging query-dispatched paths must not drop the operations sharing them."""
     published = operation_ids(source)
-    assert published <= operation_ids(derived), (
-        f"operations lost in conversion: {sorted(published - operation_ids(derived))}"
-    )
+    lost = published - operation_ids(derived)
+    assert not lost, f"operations lost in conversion: {sorted(lost)}"
 
 
 def test_unpublished_endpoints_are_merged_in(derived: dict[str, Any]) -> None:
@@ -272,18 +271,16 @@ class TestExtendingPublishedParameters:
         self, derived: dict[str, Any]
     ) -> None:
         unpublished = yaml.safe_load(Path("spec/unpublished.yaml").read_text(encoding="utf-8"))
-        extensions = unpublished["x-extend-parameters"]
-        assert extensions, "nothing is extended; remove this class if that is intended"
+        # Forward 26.12 describes includePredicted, so nothing is extended.
+        assert "x-extend-parameters" not in unpublished
         operations = {
             op["operationId"]: op
             for item in derived["paths"].values()
             for op in item.values()
             if isinstance(op, dict) and "operationId" in op
         }
-        for operation_id, parameters in extensions.items():
-            names = [p.get("name") for p in operations[operation_id].get("parameters", [])]
-            for parameter in parameters:
-                assert names.count(parameter["name"]) == 1, f"{operation_id}.{parameter['name']}"
+        names = [p.get("name") for p in operations["listNetworkSnapshots"]["parameters"]]
+        assert names.count("includePredicted") == 1
 
     def test_a_parameter_forward_now_publishes_fails_the_build(self) -> None:
         converter = _load_converter()

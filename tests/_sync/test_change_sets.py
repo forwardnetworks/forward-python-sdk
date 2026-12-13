@@ -21,6 +21,7 @@ from forward_sdk._ops import change_sets as ops
 from forward_sdk._sync.client import ForwardClient
 from forward_sdk.errors import ForwardTimeoutError
 from forward_sdk.models import ConfigValue
+from forward_sdk.testing import snapshot_payload
 from tests.conftest import Recorder, json_response
 
 pytestmark = pytest.mark.anyio
@@ -165,10 +166,8 @@ class TestPredictAndWait:
         recorder.add(
             "GET",
             SNAPSHOTS,
-            json_response({"snapshots": [{"id": "702", "state": "PROCESSING"}]}),
-            json_response(
-                {"snapshots": [{"id": "702", "state": "PROCESSED", "processingTrigger": "PREDICT"}]}
-            ),
+            json_response({"snapshots": [snapshot_payload("702", state="PROCESSING")]}),
+            json_response({"snapshots": [snapshot_payload("702", processingTrigger="PREDICT")]}),
         )
         with make_client(recorder) as client:
             snapshot = client.change_sets.handle("CHG-101").predict_and_wait("n")

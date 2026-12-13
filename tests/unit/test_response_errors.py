@@ -62,13 +62,22 @@ class TestParseFailuresStayInTheTree:
         assert "orgId" in message
 
     def test_a_valid_body_is_untouched(self) -> None:
-        network = Network.model_validate({"id": "n1", "name": "Prod", "orgId": "7"})
+        network = Network.model_validate(
+            {"id": "n1", "name": "Prod", "orgId": "7", "creator": "admin", "creatorId": "1"}
+        )
         assert network.id == "n1"
 
     def test_tolerance_in_the_other_direction_is_unchanged(self) -> None:
         """Unknown fields are still kept; this strictness is only about missing ones."""
         network = Network.model_validate(
-            {"id": "n1", "name": "Prod", "orgId": "7", "somethingNew": 1}
+            {
+                "id": "n1",
+                "name": "Prod",
+                "orgId": "7",
+                "creator": "admin",
+                "creatorId": "1",
+                "somethingNew": 1,
+            }
         )
         assert network.model_dump(by_alias=True)["somethingNew"] == 1
 

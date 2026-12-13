@@ -14,6 +14,7 @@ from pathlib import Path
 
 GENERATED = (
     Path("spec/forward-openapi-3.1.json"),
+    Path("spec/model-names.json"),
     Path("src/forward_sdk/_generated/models.py"),
     Path("src/forward_sdk/_generated/operations.py"),
     Path("src/forward_sdk/models/__init__.py"),

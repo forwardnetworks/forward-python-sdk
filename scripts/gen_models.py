@@ -8,10 +8,12 @@ without re-copying the spec. Output is checked in and CI verifies it is fresh
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 OUTPUT = Path("src/forward_sdk/_generated/models.py")
 INPUT = Path("spec/forward-openapi-3.1.json")
@@ -134,6 +136,23 @@ def add_extra_members(path: Path) -> int:
     return len(EXTRA_MEMBERS)
 
 
+def _pin_names() -> Any:
+    """scripts/pin_names.py, loaded by path since scripts is not a package."""
+    path = Path(__file__).with_name("pin_names.py")
+    spec = importlib.util.spec_from_file_location("pin_names", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def pin(path: Path) -> int:
+    """Give numbered classes the names recorded for them, and format the result."""
+    renamed = _pin_names().pin(path)
+    subprocess.run([sys.executable, "-m", "ruff", "format", "--quiet", str(path)], check=True)
+    return int(renamed)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=INPUT)
@@ -156,10 +175,13 @@ def main(argv: list[str] | None = None) -> int:
 
     enums = retarget_enums(args.output)
     extras = add_extra_members(args.output)
+    # The record describes the checked-in models, so only they are held to it.
+    renamed = pin(args.output) if args.output == OUTPUT else 0
 
     print(f"wrote {args.output} ({args.output.stat().st_size // 1024} KB)")
     print(f"  enums rebased on OpenEnum: {enums}")
     print(f"  classes given hand-written members: {extras}")
+    print(f"  classes renamed to their recorded names: {renamed}")
     return 0
 
 

@@ -257,13 +257,6 @@ for name in client.snapshots.files(snapshot_id):
 client.snapshots.compute_advanced_reachability(snapshot_id)
 ```
 
-For progress, there is a pollable job, which uses unpublished endpoints:
-
-```python
-job = client.snapshots.start_reachability_job(snapshot_id, network_id="101")
-job.wait()
-```
-
 ## Predicted snapshots
 
 Forward creates and processes a snapshot for every Predict run. They are

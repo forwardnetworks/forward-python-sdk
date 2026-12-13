@@ -315,7 +315,7 @@ class ChangeReportsService:
         return {"status": "ok", "items": items}
 
     def _devices(self, base: str, after: str) -> dict[str, Any]:
-        entries = self._client.snapshot_diff_details.get_device_diffs(
+        entries = self._client.snapshot_diff_details.get_snapshot_device_diffs(
             before_snapshot_id=base, after_snapshot_id=after
         )
         parts: dict[str, builtins.list[str]] = {"added": [], "removed": [], "modified": []}

@@ -6,7 +6,7 @@ import pytest
 
 from forward_sdk import checks
 from forward_sdk.errors import ForwardConfigurationError
-from forward_sdk.models import NewNetworkCheck
+from forward_sdk.models import NetworkCheckResult, NewNetworkCheck
 from forward_sdk.trace import ChainHop, Endpoint, PathQuery, device, subnet
 
 FLOW = PathQuery(
@@ -138,3 +138,18 @@ def test_trimming_follows_java_so_a_non_breaking_space_is_a_name() -> None:
 def test_a_body_that_is_not_a_mapping_is_a_configuration_error(body: object) -> None:
     with pytest.raises(ForwardConfigurationError, match="mapping or a request model"):
         checks.validate_new_check(body)
+
+
+def test_a_check_result_says_whether_it_is_outdated() -> None:
+    result = NetworkCheckResult.model_validate(
+        {
+            "id": "1",
+            "status": "PASS",
+            "outdated": True,
+            "createdAt": "2026-01-01T00:00:00Z",
+            "definedAt": "2026-01-01T00:00:00Z",
+            "definition": {"checkType": "NQE", "queryId": "FQ_1"},
+        }
+    )
+    assert result.outdated is True
+    assert "outdated" not in (result.model_extra or {})

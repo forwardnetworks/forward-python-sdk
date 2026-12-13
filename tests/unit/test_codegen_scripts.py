@@ -194,7 +194,15 @@ def test_sync_vendors_the_description_and_reports_what_changed(
     schema.parent.mkdir(parents=True)
     schema.write_text('{"marker": "new data model"}\n', encoding="utf-8")
 
-    result = run(checkout, "sync_spec.py", "--fwd-root", str(root), "--skip-generators")
+    result = run(
+        checkout,
+        "sync_spec.py",
+        "--fwd-root",
+        str(root),
+        "--release",
+        "26.4.1-01",
+        "--skip-generators",
+    )
 
     assert result.returncode == 0, result.stdout + result.stderr
     vendored = (checkout / "spec" / "forward-openapi.yaml").read_text(encoding="utf-8")
@@ -203,6 +211,7 @@ def test_sync_vendors_the_description_and_reports_what_changed(
         '{"marker": "new data model"}\n'
     )
     recorded = metadata(checkout)
+    assert recorded["release"] == "26.4.1-01"
     assert recorded["fwd_commit"] == git(root, "rev-parse", "HEAD")
     assert recorded["api_version"] == "26.4.1"
     assert recorded["openapi"] == "3.2.0"
@@ -219,7 +228,7 @@ def test_sync_vendors_the_description_and_reports_what_changed(
 @pytest.mark.parametrize(
     ("tag", "flags", "expected"),
     [
-        ("nightly-build", (), "unreleased"),
+        ("nightly-build", (), "26.4.0"),
         ("nightly-build", ("--api-version", "26.9.0"), "26.9.0"),
     ],
 )
@@ -230,7 +239,16 @@ def test_sync_never_publishes_an_internal_build_name(
     # The checked-in record may already hold the expected answer.
     (checkout / "spec" / "SPEC_SOURCE.json").unlink()
 
-    result = run(checkout, "sync_spec.py", "--fwd-root", str(root), "--skip-generators", *flags)
+    result = run(
+        checkout,
+        "sync_spec.py",
+        "--fwd-root",
+        str(root),
+        "--release",
+        "26.4.0-01",
+        "--skip-generators",
+        *flags,
+    )
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert metadata(checkout)["api_version"] == expected
@@ -241,7 +259,9 @@ def test_sync_never_publishes_an_internal_build_name(
 def test_sync_says_how_to_build_a_missing_description(checkout: Path, tmp_path: Path) -> None:
     before = (checkout / "spec" / "forward-openapi.yaml").read_text(encoding="utf-8")
 
-    result = run(checkout, "sync_spec.py", "--fwd-root", str(tmp_path / "nowhere"))
+    result = run(
+        checkout, "sync_spec.py", "--fwd-root", str(tmp_path / "nowhere"), "--release", "26.4.0-01"
+    )
 
     assert result.returncode != 0
     assert "./gradlew :api:joinApis" in result.stderr
@@ -275,7 +295,16 @@ def test_a_full_sync_runs_every_generator(checkout: Path, tmp_path: Path) -> Non
     remove(checkout / "spec" / "forward-openapi-3.1.json")
     remove(checkout / "src" / "forward_sdk" / "_sync")
 
-    result = run(checkout, "sync_spec.py", "--fwd-root", str(root), "--api-version", "unreleased")
+    result = run(
+        checkout,
+        "sync_spec.py",
+        "--fwd-root",
+        str(root),
+        "--release",
+        "26.12.0-02",
+        "--fwd-commit",
+        "0" * 40,
+    )
 
     assert result.returncode == 0, result.stdout + result.stderr
     for output in outputs:

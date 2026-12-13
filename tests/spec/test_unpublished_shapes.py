@@ -115,13 +115,6 @@ def test_draft_changes_parse_the_recorded_shape(examples: dict[str, Any]) -> Non
     assert parsed[1].query_path == "/Example/Renamed devices"
 
 
-def test_reachability_job_identifier_is_where_the_sdk_looks(
-    examples: dict[str, Any],
-) -> None:
-    started = examples["startReachabilityJob"]
-    assert started.get("jobKey") or started.get("executionKey") or started.get("id")
-
-
 def test_current_user_exposes_org_and_per_network_roles(examples: dict[str, Any]) -> None:
     """Both are needed: the org role, and the role held on one network."""
     roles = examples["getCurrentUser"]["roles"]

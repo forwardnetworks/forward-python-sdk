@@ -95,14 +95,18 @@ A version is `YY.M.N`. `YY.M` is the release line: the Forward release the SDK
 version is built for. `N` is the SDK's own count within the line, starting at 0
 for each new line.
 
-For the 26.11 line, "built for" means the SDK targets Forward 26.11. Some
-behaviour was checked against Forward 26.11, and its models and generated methods
-come from an API description taken before the 26.11 release.
+A line is one Forward release's API. The 26.12 line is Forward 26.12.0-02: its
+models and generated methods come from that release's description, plus the
+[unpublished routes](https://forwardnetworks.github.io/forward-python-sdk/unpublished/) the release serves. Nothing is kept for
+earlier releases, so upgrading to a later line can break callers. It has not been
+checked against a running Forward 26.12 server: behaviour described as seen live
+was seen on earlier releases. The NQE data model (`forward_sdk.nqe.enums` and the
+typed queries) was not updated for 26.12.
 
 `N` is not Forward's patch number. The number does not say that every Forward
 patch was tested. It does not say anything about other Forward releases.
 
-To stay within a line, require `forward-sdk==26.11.*`. Releases before 26.11.0
+To stay within a line, require `forward-sdk==26.12.*`. Releases before 26.11.0
 are numbered `0.1.N`. A requirement without an upper bound, such as
 `forward-sdk>=0.1.45`, will accept `26.x` releases, and a later line can contain
 breaking changes.

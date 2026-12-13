@@ -22,6 +22,7 @@ from forward_sdk._sync.client import ForwardClient
 from forward_sdk.errors import (
     ForwardConfigurationError,
     ForwardExecutionError,
+    ForwardResponseError,
     ForwardTimeoutError,
 )
 from tests.conftest import Recorder, json_response
@@ -45,7 +46,15 @@ def make_client(recorder: Recorder, **overrides: Any) -> ForwardClient:
 
 
 def snap(id_: str, created: str, state: str = "PROCESSED", **extra: Any) -> dict[str, Any]:
-    return {"id": id_, "state": state, "createdAt": created, **extra}
+    return {
+        "id": id_,
+        "state": state,
+        "createdAt": created,
+        "isDraft": False,
+        "processingTrigger": "COLLECTION",
+        "advancedReachabilityState": "UNPROCESSED",
+        **extra,
+    }
 
 
 class TestUploadStreams:
@@ -61,7 +70,9 @@ class TestUploadStreams:
             raise AssertionError("the archive was read whole")
 
         monkeypatch.setattr(Path, "read_bytes", forbidden)
-        recorder.add("POST", SNAPSHOTS, json_response({"id": "12", "state": "UNPROCESSED"}, 202))
+        recorder.add(
+            "POST", SNAPSHOTS, json_response(snap("12", "2026-01-03T00:00:00Z", "UNPROCESSED"), 202)
+        )
         with make_client(recorder) as client:
             client.snapshots.upload(archive)
 
@@ -80,7 +91,9 @@ class TestUploadStreams:
             closed.append(True)
 
         monkeypatch.setattr(CountingReader, "close", spy)
-        recorder.add("POST", SNAPSHOTS, json_response({"id": "12", "state": "UNPROCESSED"}, 202))
+        recorder.add(
+            "POST", SNAPSHOTS, json_response(snap("12", "2026-01-03T00:00:00Z", "UNPROCESSED"), 202)
+        )
         with make_client(recorder) as client:
             client.snapshots.upload(archive, on_progress=lambda done, total: None)
 
@@ -113,7 +126,9 @@ class TestUploadStreams:
         first.write_bytes(b"A" * 70_000)
         second.write_bytes(b"B" * 30_000)
         seen: list[tuple[int, int | None]] = []
-        recorder.add("POST", SNAPSHOTS, json_response({"id": "12", "state": "UNPROCESSED"}, 202))
+        recorder.add(
+            "POST", SNAPSHOTS, json_response(snap("12", "2026-01-03T00:00:00Z", "UNPROCESSED"), 202)
+        )
         with make_client(recorder) as client:
             client.snapshots.upload(
                 [first, second], on_progress=lambda done, total: seen.append((done, total))
@@ -134,7 +149,9 @@ class TestUploadStreams:
         def broken(done: int, total: int | None) -> None:
             raise RuntimeError("a bug in a status line")
 
-        recorder.add("POST", SNAPSHOTS, json_response({"id": "12", "state": "UNPROCESSED"}, 202))
+        recorder.add(
+            "POST", SNAPSHOTS, json_response(snap("12", "2026-01-03T00:00:00Z", "UNPROCESSED"), 202)
+        )
         with make_client(recorder) as client:
             info = client.snapshots.upload(archive, on_progress=broken)
 
@@ -304,9 +321,9 @@ class TestCollect:
         recorder.add(
             "GET",
             f"{TASKS}/T1",
-            json_response({"id": "T1", "status": "QUEUED"}),
-            json_response({"id": "T1", "status": "RUNNING"}),
-            json_response({"id": "T1", "status": "SUCCEEDED"}),
+            json_response({"id": "T1", "type": "NETWORK_COLLECTION", "status": "QUEUED"}),
+            json_response({"id": "T1", "type": "NETWORK_COLLECTION", "status": "RUNNING"}),
+            json_response({"id": "T1", "type": "NETWORK_COLLECTION", "status": "SUCCEEDED"}),
         )
         seen: list[str] = []
         with make_client(recorder) as client:
@@ -326,7 +343,11 @@ class TestCollect:
         predicted = snap("3", "2026-01-03T00:00:00Z", processingTrigger="PREDICT")
         self._listings(recorder, predicted, self.NEW)
         recorder.add("POST", TASKS, json_response({"taskId": "T1"}))
-        recorder.add("GET", f"{TASKS}/T1", json_response({"id": "T1", "status": "SUCCEEDED"}))
+        recorder.add(
+            "GET",
+            f"{TASKS}/T1",
+            json_response({"id": "T1", "type": "NETWORK_COLLECTION", "status": "SUCCEEDED"}),
+        )
         with make_client(recorder) as client:
             run = client.snapshots.collect()
 
@@ -342,13 +363,27 @@ class TestCollect:
             json_response(
                 {
                     "tasks": [
-                        {"id": "OTHER", "networkId": "999", "status": "RUNNING"},
-                        {"id": "T7", "networkId": "101", "status": "RUNNING"},
+                        {
+                            "id": "OTHER",
+                            "type": "NETWORK_COLLECTION",
+                            "networkId": "999",
+                            "status": "RUNNING",
+                        },
+                        {
+                            "id": "T7",
+                            "type": "NETWORK_COLLECTION",
+                            "networkId": "101",
+                            "status": "RUNNING",
+                        },
                     ]
                 }
             ),
         )
-        recorder.add("GET", f"{TASKS}/T7", json_response({"id": "T7", "status": "SUCCEEDED"}))
+        recorder.add(
+            "GET",
+            f"{TASKS}/T7",
+            json_response({"id": "T7", "type": "NETWORK_COLLECTION", "status": "SUCCEEDED"}),
+        )
         with make_client(recorder) as client:
             run = client.snapshots.collect(start=False)
 
@@ -383,7 +418,11 @@ class TestCollect:
     ) -> None:
         recorder.add("GET", SNAPSHOTS, json_response({"snapshots": [self.OLD]}))
         recorder.add("POST", TASKS, json_response({"taskId": "T1"}))
-        recorder.add("GET", f"{TASKS}/T1", json_response({"id": "T1", "status": status}))
+        recorder.add(
+            "GET",
+            f"{TASKS}/T1",
+            json_response({"id": "T1", "type": "NETWORK_COLLECTION", "status": status}),
+        )
         with make_client(recorder) as client:
             with pytest.raises(ForwardExecutionError, match=status):
                 client.snapshots.collect()
@@ -393,7 +432,11 @@ class TestCollect:
     ) -> None:
         recorder.add("GET", SNAPSHOTS, json_response({"snapshots": [self.OLD]}))
         recorder.add("POST", TASKS, json_response({"taskId": "T1"}))
-        recorder.add("GET", f"{TASKS}/T1", json_response({"id": "T1", "status": "RUNNING"}))
+        recorder.add(
+            "GET",
+            f"{TASKS}/T1",
+            json_response({"id": "T1", "type": "NETWORK_COLLECTION", "status": "RUNNING"}),
+        )
         with make_client(recorder) as client:
             with pytest.raises(ForwardTimeoutError, match="continues on Forward"):
                 client.snapshots.collect(timeout=30, poll_interval=10)
@@ -403,7 +446,11 @@ class TestCollect:
     ) -> None:
         recorder.add("GET", SNAPSHOTS, json_response({"snapshots": [self.OLD]}))
         recorder.add("POST", TASKS, json_response({"taskId": "T1"}))
-        recorder.add("GET", f"{TASKS}/T1", json_response({"id": "T1", "status": "SUCCEEDED"}))
+        recorder.add(
+            "GET",
+            f"{TASKS}/T1",
+            json_response({"id": "T1", "type": "NETWORK_COLLECTION", "status": "SUCCEEDED"}),
+        )
         with make_client(recorder) as client:
             with pytest.raises(ForwardExecutionError, match="no new snapshot") as caught:
                 client.snapshots.collect(snapshot_timeout=20)
@@ -414,5 +461,5 @@ class TestCollect:
         recorder.add("GET", SNAPSHOTS, json_response({"snapshots": [self.OLD]}))
         recorder.add("POST", TASKS, json_response({}))
         with make_client(recorder) as client:
-            with pytest.raises(ForwardExecutionError, match="no task id"):
+            with pytest.raises(ForwardResponseError, match="taskId"):
                 client.snapshots.collect()

@@ -13,7 +13,7 @@ endpoints do not, such as waiting for a snapshot to finish processing.
 | --- | --- |
 | `client.networks` | Networks and workspaces, plus `client.version()` |
 | `client.snapshots` | Snapshots: listing, health, upload, export, waiting |
-| `client.devices` | Devices and their collected files |
+| `client.devices` | Devices, their collected files and interfaces, and what differs between snapshots |
 | `client.device_tags` | Tags and their device membership |
 | `client.nqe` | Running queries, and `client.nqe.repo` for the query library |
 | `client.ai` | Forward AI, asking questions about a network in plain language |
@@ -56,7 +56,7 @@ docstrings say so. More groups are listed under
 | `client.jump_servers` | Jump Servers | Admin role |
 | `client.l2vpns` | L2VPNs | |
 | `client.l3vpns` | L3VPNs | |
-| `client.legacy_collection` | Legacy Collection | Deprecated by Forward |
+| `client.controller_managed_setups` | Controller Managed Setups | New in Forward 26.12 |
 | `client.network_endpoints` | Network Endpoints | |
 | `client.network_locations` | Network Locations | |
 | `client.network_topology` | Network Topology | |
@@ -76,14 +76,12 @@ docstrings say so. More groups are listed under
 | `client.snapshot_diff_details` | Snapshot Diff Details | Unpublished; per-area RBAC |
 | `client.bgp_advertisements` | BGP Advertisements | Unpublished; `PREDICT_MODELING` org property |
 | `client.change_set_directories` | Change Set Directories | Unpublished; `PREDICT_MODELING` org property |
-| `client.network_maps` | Network Maps | Unpublished; read-only, `VIEW_NETWORK_MAPS`; see [Network maps](network-maps.md) |
+| `client.network_maps` | Network Maps | `VIEW_NETWORK_MAPS` to read; writes are new in Forward 26.12; see [Network maps](network-maps.md) |
 | `client.predict_assist` | Predict Assist | Unpublished; `AI_ALLOWED` and `PREDICT_AI_ASSIST` |
 | `client.predict_reference` | Predict Reference | Unpublished; Predict OS list and allowed commands per OS and protocol |
 | `client.change_set_checks` | Change Set Checks | Unpublished; `PREDICT_MODELING` org property; edit a check, list NQE checks |
 | `client.protocol_modeling` | Protocol Modeling | Unpublished; status, partitions and the debug blob need `MANAGE_PROTOCOL_MODELING` (network admin); affected devices need `PREDICT_MODELING`; the BGP, OSPF and config node reads and the change-set subset need only `VIEW_NETWORK_AND_SNAPSHOTS` |
 | `client.performance_collection` | Performance Collection | Unpublished; collector upload and collector device list need a collector credential |
-| `client.device_interfaces` | Device Interfaces | Published by Forward 26.11.2 as experimental; one device's interfaces |
-| `client.device_diffs` | Device Diffs | Published by Forward 26.11.2 as experimental; per-device differences between two snapshots |
 | `client.bgp_prefixes` | BGP Prefixes | Unpublished; `RP_PREFIX_SEARCH` and `PREDICT_MODELING`, licensed |
 | `client.threat_exposure` | Threat Exposure | Unpublished; SECURITY licence facet, source-only |
 | `client.edge_assets` | Edge Assets | Unpublished; source-only |
@@ -92,7 +90,7 @@ docstrings say so. More groups are listed under
 | `client.collector_binding` | Collector Binding | Unpublished; `VIEW_COLLECTORS` to read, collection settings to write |
 | `client.cloud_accounts` | Cloud Accounts | Unpublished; collection-source permissions |
 | `client.user_events` | User Events | Unpublished; any user |
-| `client.adjacent_networks` | Adjacent Networks | Unpublished; collection-source permissions |
+| `client.adjacent_networks` | Adjacent Networks | Published by Forward 26.12.0; collection-source permissions |
 | `client.tapi_network_containers` | TAPI Network Containers | Unpublished; collection-source permissions; hand-written (multipart upload) |
 | `client.dashboards` | Dashboards | Unpublished; network view to read, edit to write |
 | `client.nqe_panels` | NQE Panels | Unpublished; `NQE_DASHBOARD_PANELS` to write, `NQE_DASHBOARD_METRIC_PANELS` for metric values |

@@ -40,10 +40,21 @@ def make_client(recorder: Recorder, **overrides: Any) -> AsyncForwardClient:
 
 
 def snapshot(id_: str, state: str = "PROCESSED", **extra: Any) -> dict[str, Any]:
-    payload = {"id": id_, "state": state, "createdAt": "2026-01-01T00:00:00.000Z"}
+    payload = {
+        "id": id_,
+        "state": state,
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "isDraft": False,
+        "processingTrigger": "COLLECTION",
+        "advancedReachabilityState": "UNPROCESSED",
+    }
     payload.setdefault("processedAt", "2026-01-01T00:00:00.000Z")
     payload.update(extra)
     return payload
+
+
+def device_row(name: str, **extra: Any) -> dict[str, Any]:
+    return {"name": name, "type": "SWITCH", "vendor": "CISCO", "platform": "unknown", **extra}
 
 
 class TestNetworks:
@@ -51,7 +62,9 @@ class TestNetworks:
         recorder.add(
             "GET",
             "/api/networks",
-            json_response([{"id": "101", "name": "Prod", "orgId": "7"}]),
+            json_response(
+                [{"id": "101", "name": "Prod", "orgId": "7", "creator": "admin", "creatorId": "1"}]
+            ),
         )
         async with make_client(recorder) as client:
             networks = await client.networks.list()
@@ -63,7 +76,11 @@ class TestNetworks:
     async def test_get_reads_the_single_network_route(self, recorder: Recorder) -> None:
         """Forward after 26.10 has GET /networks/{id}; the list is not read."""
         recorder.add(
-            "GET", "/api/networks/2", json_response({"id": "2", "name": "b", "orgId": "7"})
+            "GET",
+            "/api/networks/2",
+            json_response(
+                {"id": "2", "name": "b", "orgId": "7", "creator": "admin", "creatorId": "1"}
+            ),
         )
         async with make_client(recorder) as client:
             assert (await client.networks.get("2")).name == "b"
@@ -81,7 +98,10 @@ class TestNetworks:
             "GET",
             "/api/networks",
             json_response(
-                [{"id": "1", "name": "a", "orgId": "7"}, {"id": "2", "name": "b", "orgId": "7"}]
+                [
+                    {"id": "1", "name": "a", "orgId": "7", "creator": "admin", "creatorId": "1"},
+                    {"id": "2", "name": "b", "orgId": "7", "creator": "admin", "creatorId": "1"},
+                ]
             ),
         )
         async with make_client(recorder) as client:
@@ -101,7 +121,11 @@ class TestNetworks:
             json_response({"message": "No endpoint GET /api/networks/2."}, 404),
         )
         recorder.add(
-            "GET", "/api/networks", json_response([{"id": "2", "name": "b", "orgId": "7"}])
+            "GET",
+            "/api/networks",
+            json_response(
+                [{"id": "2", "name": "b", "orgId": "7", "creator": "admin", "creatorId": "1"}]
+            ),
         )
         async with make_client(recorder) as client:
             assert (await client.networks.get("2")).name == "b"
@@ -119,7 +143,11 @@ class TestNetworks:
     async def test_create_sends_the_name_as_a_query_parameter(self, recorder: Recorder) -> None:
         """Forward's create endpoint takes a name in the query and no body."""
         recorder.add(
-            "POST", "/api/networks", json_response({"id": "5", "name": "New", "orgId": "7"})
+            "POST",
+            "/api/networks",
+            json_response(
+                {"id": "5", "name": "New", "orgId": "7", "creator": "admin", "creatorId": "1"}
+            ),
         )
         async with make_client(recorder) as client:
             network = await client.networks.create("New")
@@ -131,12 +159,25 @@ class TestNetworks:
     async def test_create_applies_a_note_as_a_follow_up_update(self, recorder: Recorder) -> None:
         """The create endpoint accepts no note, so it is set with a second call."""
         recorder.add(
-            "POST", "/api/networks", json_response({"id": "5", "name": "New", "orgId": "7"})
+            "POST",
+            "/api/networks",
+            json_response(
+                {"id": "5", "name": "New", "orgId": "7", "creator": "admin", "creatorId": "1"}
+            ),
         )
         recorder.add(
             "PATCH",
             "/api/networks/5",
-            json_response({"id": "5", "name": "New", "orgId": "7", "note": "from the SDK"}),
+            json_response(
+                {
+                    "id": "5",
+                    "name": "New",
+                    "orgId": "7",
+                    "creator": "admin",
+                    "creatorId": "1",
+                    "note": "from the SDK",
+                }
+            ),
         )
         async with make_client(recorder) as client:
             network = await client.networks.create("New", note="from the SDK")
@@ -149,7 +190,16 @@ class TestNetworks:
         recorder.add(
             "POST",
             "/api/networks/101/workspaces",
-            json_response({"id": "9", "name": "Change window", "orgId": "7", "parentId": "101"}),
+            json_response(
+                {
+                    "id": "9",
+                    "name": "Change window",
+                    "orgId": "7",
+                    "creator": "admin",
+                    "creatorId": "1",
+                    "parentId": "101",
+                }
+            ),
         )
         async with make_client(recorder) as client:
             workspace = await client.networks.create_workspace(
@@ -388,8 +438,8 @@ class TestSnapshots:
         recorder.add(
             "POST",
             "/api/nqe",
-            json_response({"items": [], "totalNumItems": 0}),
-            json_response({"items": [{"name": "sw1"}], "totalNumItems": 1}),
+            json_response({"snapshotId": "9", "items": [], "totalNumItems": 0}),
+            json_response({"snapshotId": "9", "items": [{"name": "sw1"}], "totalNumItems": 1}),
         )
         async with make_client(recorder) as client:
             assert await client.snapshots.latest_collected_id() == "8"
@@ -493,12 +543,12 @@ class TestPredictedSnapshots:
 
         assert latest is not None and latest.id == "predicted"
 
-    async def test_a_snapshot_with_no_trigger_is_kept(self, recorder: Recorder) -> None:
-        """An older Forward, or a listing that omits the field, must still work."""
+    async def test_a_snapshot_with_an_unknown_trigger_is_kept(self, recorder: Recorder) -> None:
+        """Forward 26.12 always names a trigger; one it cannot tell is not a prediction."""
         recorder.add(
             "GET",
             SNAPSHOTS,
-            json_response({"snapshots": [{"id": "9", "state": "PROCESSED"}]}),
+            json_response({"snapshots": [snapshot("9", processingTrigger="UNKNOWN")]}),
         )
         async with make_client(recorder) as client:
             latest = await client.snapshots.latest_processed()
@@ -632,7 +682,11 @@ class TestSnapshotResolutionCache:
         """The collected probe depends on its scope, so the key must carry it."""
         for _ in range(2):
             recorder.add("GET", SNAPSHOTS, json_response({"snapshots": [snapshot("9")]}))
-            recorder.add("POST", "/api/nqe", json_response({"items": [{"n": "x"}]}))
+            recorder.add(
+                "POST",
+                "/api/nqe",
+                json_response({"snapshotId": "9", "items": [{"n": "x"}], "totalNumItems": 1}),
+            )
         async with make_client(recorder, snapshot_cache_ttl=300) as client:
             await client.snapshots.latest_collected_id(include_tags=["core"])
             await client.snapshots.latest_collected_id(include_tags=["edge"])
@@ -725,7 +779,11 @@ class TestSnapshotResolutionCache:
 class TestSnapshotsContinued:
     async def test_latest_collected_applies_tag_scope(self, recorder: Recorder) -> None:
         recorder.add("GET", SNAPSHOTS, json_response({"snapshots": [snapshot("9")]}))
-        recorder.add("POST", "/api/nqe", json_response({"items": [{"name": "x"}]}))
+        recorder.add(
+            "POST",
+            "/api/nqe",
+            json_response({"snapshotId": "9", "items": [{"name": "x"}], "totalNumItems": 1}),
+        )
         async with make_client(recorder) as client:
             await client.snapshots.latest_collected_id(include_tags=["core"])
 
@@ -737,7 +795,9 @@ class TestSnapshotsContinued:
         self, recorder: Recorder
     ) -> None:
         recorder.add("GET", SNAPSHOTS, json_response({"snapshots": [snapshot("9")]}))
-        recorder.add("POST", "/api/nqe", json_response({"items": []}))
+        recorder.add(
+            "POST", "/api/nqe", json_response({"snapshotId": "9", "items": [], "totalNumItems": 0})
+        )
         async with make_client(recorder) as client:
             with pytest.raises(ForwardNotFoundError, match="devices in scope"):
                 await client.snapshots.latest_collected_id()
@@ -792,26 +852,6 @@ class TestSnapshotsContinued:
             written = await client.snapshots.download("9", target)
 
         assert written.read_bytes() == b"zipdata"
-
-    async def test_reachability_job_polls_to_completion(
-        self, recorder: Recorder, no_sleep: list[float]
-    ) -> None:
-        recorder.add(
-            "POST",
-            "/api/networks/101/snapshots/9/reachability",
-            json_response({"jobKey": "job-1", "status": "RUNNING"}),
-        )
-        recorder.add(
-            "GET",
-            "/api/networks/101/snapshots/9/reachability/job-1",
-            json_response({"status": "RUNNING"}),
-            json_response({"status": "COMPLETED"}),
-        )
-        async with make_client(recorder) as client:
-            job = await client.snapshots.start_reachability_job("9")
-            status = await job.wait()
-
-        assert status["status"] == "COMPLETED"
 
     async def test_files_lists_raw_snapshot_files(self, recorder: Recorder) -> None:
         recorder.add(
@@ -948,7 +988,7 @@ class TestDevices:
         recorder.add(
             "GET",
             DEVICES,
-            json_response([{"name": "sw1", "vendor": "CISCO", "model": "C9300"}]),
+            json_response([device_row("sw1", model="C9300")]),
         )
         async with make_client(recorder) as client:
             devices = await client.devices.list()
@@ -958,7 +998,7 @@ class TestDevices:
 
     async def test_optional_detail_must_be_requested(self, recorder: Recorder) -> None:
         """Tags and location are absent unless asked for; absence is not emptiness."""
-        recorder.add("GET", DEVICES, json_response([{"name": "sw1"}]))
+        recorder.add("GET", DEVICES, json_response([device_row("sw1")]))
         async with make_client(recorder) as client:
             devices = await client.devices.list(with_=["tags", "locationId"])
 
@@ -978,8 +1018,8 @@ class TestDevices:
         recorder.add(
             "GET",
             DEVICES,
-            json_response([{"name": "a"}, {"name": "b"}]),
-            json_response([{"name": "c"}]),
+            json_response([device_row("a"), device_row("b")]),
+            json_response([device_row("c")]),
         )
         async with make_client(recorder) as client:
             names = [d.name async for d in client.devices.iter(page_size=2)]
@@ -989,7 +1029,7 @@ class TestDevices:
 
     async def test_device_name_with_slash_is_quoted(self, recorder: Recorder) -> None:
         recorder.add(
-            "GET", "/api/networks/101/devices/nyc%2Ffw01", json_response({"name": "nyc/fw01"})
+            "GET", "/api/networks/101/devices/nyc%2Ffw01", json_response(device_row("nyc/fw01"))
         )
         async with make_client(recorder) as client:
             device = await client.devices.get("nyc/fw01")

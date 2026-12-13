@@ -108,6 +108,20 @@ def model_of(schema: Any) -> tuple[str | None, bool]:
     return None, False
 
 
+def extend_operations(paths: dict[str, Any], extensions: dict[str, Any]) -> None:
+    """Add the SDK's own ``x-forward-*`` settings to operations Forward publishes."""
+    left = dict(extensions)
+    for name, settings in left.items():
+        if foreign := [key for key in settings if not key.startswith("x-forward-")]:
+            raise SystemExit(f"x-extend-operations may not set {foreign} on {name}")
+    for item in paths.values():
+        for operation in item.values():
+            if isinstance(operation, dict) and operation.get("operationId") in left:
+                operation.update(left.pop(operation["operationId"]))
+    if left:
+        raise SystemExit(f"x-extend-operations names no published operation: {sorted(left)}")
+
+
 def collect(
     doc: dict[str, Any], stability: str, gating_by_tag: dict[str, list[str]]
 ) -> list[dict[str, Any]]:
@@ -265,9 +279,11 @@ def main(argv: list[str] | None = None) -> int:
     extra: dict[str, Any] = {}
     if args.unpublished.exists():
         extra = yaml.safe_load(args.unpublished.read_text(encoding="utf-8")) or {}
+    downconvert = _downconvert()
     # Parameters Forward binds on published operations but has not described
     # yet; the same function the downconverted spec uses, so both agree.
-    _downconvert().extend_parameters(doc.get("paths") or {}, extra.get("x-extend-parameters") or {})
+    downconvert.extend_parameters(doc.get("paths") or {}, extra.get("x-extend-parameters") or {})
+    extend_operations(doc.get("paths") or {}, extra.get("x-extend-operations") or {})
     operations = collect(doc, "published", gating_by_tag)
     published = len(operations)
 

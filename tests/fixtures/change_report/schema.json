@@ -129,7 +129,8 @@
             "name": {
               "enum": [
                 "forward-sdk",
-                "forward-go-sdk"
+                "forward-go-sdk",
+                "forward-typescript-sdk"
               ],
               "type": "string"
             },

@@ -5302,8 +5302,8 @@
             "type": "string"
           },
           "createdAt": {
-            "description": "Epoch milliseconds.",
-            "type": "integer"
+            "format": "date-time",
+            "type": "string"
           },
           "createdBy": {
             "description": "A user id, not a name.",
@@ -5340,8 +5340,8 @@
             "type": "string"
           },
           "createdAt": {
-            "description": "Epoch milliseconds, unlike most timestamps.",
-            "type": "integer"
+            "format": "date-time",
+            "type": "string"
           },
           "createdBy": {
             "description": "A user id, not a name.",
@@ -21833,32 +21833,40 @@
             "format": "float",
             "maximum": 1,
             "minimum": 0,
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "mediumInputUtilization": {
             "description": "Input utilization that counts as medium. Null when Forward states none.",
             "format": "float",
             "maximum": 1,
             "minimum": 0,
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "mediumMemoryUsage": {
             "description": "Memory fraction that counts as medium. Null when Forward states none.",
             "format": "float",
             "maximum": 1,
             "minimum": 0,
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "mediumOutputUtilization": {
             "description": "Output utilization that counts as medium. Null when Forward states none.",
             "format": "float",
             "maximum": 1,
             "minimum": 0,
-            "nullable": true,
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "minimumHighThreshold": {
             "description": "The floor under the high thresholds.",
@@ -24375,9 +24383,8 @@
       "SecurityMatrixFilter": {
         "properties": {
           "createdAt": {
-            "description": "Epoch milliseconds.",
-            "format": "int64",
-            "type": "integer"
+            "format": "date-time",
+            "type": "string"
           },
           "createdByUserId": {
             "type": "string"
@@ -24386,9 +24393,8 @@
             "type": "string"
           },
           "lastEditedAt": {
-            "description": "Epoch milliseconds.",
-            "format": "int64",
-            "type": "integer"
+            "format": "date-time",
+            "type": "string"
           },
           "lastEditedByUserId": {
             "type": "string"

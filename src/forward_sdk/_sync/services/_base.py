@@ -5,14 +5,35 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any
 
 from forward_sdk._ops import RequestSpec
-from forward_sdk.errors import ForwardConfigurationError
+from forward_sdk.errors import ForwardConfigurationError, ForwardResponseError
 from forward_sdk.nqe.query_ref import LATEST_PROCESSED
 
 if TYPE_CHECKING:  # pragma: no cover
     from forward_sdk._sync.ports import TransportPort
+
+
+_ANSWER_REQUIRED: ContextVar[bool] = ContextVar("forward_sdk_answer_required", default=False)
+
+
+@contextmanager
+def answers_required() -> Iterator[None]:
+    """Within this block, a JSON read that is not answered raises.
+
+    An empty body, ``null``, or an array where the operation gives an object (or
+    the reverse) is otherwise read as an empty result, which a caller that
+    reports "nothing changed" must not do.
+    """
+    token = _ANSWER_REQUIRED.set(True)
+    try:
+        yield
+    finally:
+        _ANSWER_REQUIRED.reset(token)
 
 
 class Service:
@@ -49,6 +70,12 @@ class Service:
 
     def _send_json(self, spec: RequestSpec) -> Any:
         response = self._transport.send(spec)
-        if not response.content:
-            return None
-        return response.json()
+        payload = response.json() if response.content else None
+        if _ANSWER_REQUIRED.get():
+            expected = list if spec.operation.response_is_array else dict
+            if not isinstance(payload, expected):
+                raise ForwardResponseError(
+                    f"{spec.operation.operation_id} was not answered: expected a JSON "
+                    f"{'array' if expected is list else 'object'}"
+                )
+        return payload

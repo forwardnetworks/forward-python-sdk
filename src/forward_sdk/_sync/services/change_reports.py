@@ -11,6 +11,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, Protocol
 
+from forward_sdk._sync.services._base import answers_required
 from forward_sdk._version import __version__
 from forward_sdk.change_report import (
     ChangeReport,
@@ -24,6 +25,7 @@ from forward_sdk.errors import (
     ForwardError,
     ForwardNotFoundError,
     ForwardPermissionError,
+    ForwardResponseError,
     ForwardTimeoutError,
 )
 
@@ -177,7 +179,8 @@ class ChangeReportsService:
             reads.append(("security_rules", lambda: self._security_rules(network, change_set_id)))
         for name, read in reads:
             try:
-                section = read()
+                with answers_required():
+                    section = read()
                 _validate_section(name, section, max_items=max_items)
                 sections[name] = section
             except ForwardError as error:
@@ -352,8 +355,10 @@ class ChangeReportsService:
                 if _not_served(error):
                     continue
                 raise
+            if answer.count is None:
+                raise ForwardResponseError(f"the {family} diff count was not answered")
             families[family] = {
-                "count": answer.count or 0,
+                "count": answer.count,
                 "complete": answer.complete is not False,
             }
         return {"status": "ok", "families": families}
@@ -361,11 +366,18 @@ class ChangeReportsService:
     def _vulnerabilities(self, base: str, after: str) -> dict[str, Any]:
         both = self._client.snapshot_diffs.vulnerabilities_bidirectional(base, after)
         warnings, improvements = both.warnings, both.improvements
+        if (
+            warnings is None
+            or improvements is None
+            or warnings.cve_count is None
+            or improvements.cve_count is None
+        ):
+            raise ForwardResponseError("the vulnerability diff counts were not answered")
         return {
             "status": "ok",
-            "introduced": (warnings.cve_count if warnings else 0) or 0,
-            "resolved": (improvements.cve_count if improvements else 0) or 0,
-            "exposed_devices": warnings.exposed_vulnerable_devices_count if warnings else None,
+            "introduced": warnings.cve_count,
+            "resolved": improvements.cve_count,
+            "exposed_devices": warnings.exposed_vulnerable_devices_count,
         }
 
     def _state(self, base: str, after: str, network: str) -> dict[str, Any]:

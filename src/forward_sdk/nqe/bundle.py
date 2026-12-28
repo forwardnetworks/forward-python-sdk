@@ -66,6 +66,14 @@ KEYWORDS = frozenset(
 SORT_DIRECTIONS = frozenset({"asc", "desc", "ascending", "descending"})
 OPENERS = {"(": ")", "[": "]", "{": "}"}
 CLOSERS = frozenset(OPENERS.values())
+#: Reserved words that an expression is still to follow.
+_OPERAND_EXPECTED_AFTER = frozenset(
+    {"foreach", "in", "where", "let", "select", "if", "then", "else", "when", "is", "not"}
+)
+#: Words that are syntax after an expression and a name anywhere else.
+_CONTEXTUAL_WORDS = frozenset({"group", "by", "as", "order", "limit"})
+#: Type names that take ``<...>``; after any other, ``<`` compares.
+_GENERIC_TYPES = frozenset({"List", "Bag", "Set", "Pattern", "Regex", "PatternBlocks"})
 TWO_CHAR_PUNCTUATION = ("->", "==", "!=", "<=", ">=", "&&", "||")
 
 
@@ -166,11 +174,14 @@ def bundle_sources(entry: str, sources: Mapping[str, str]) -> NqeBundle:
     renamed: dict[str, dict[str, str]] = {}
     for path in order:
         module = modules[path]
-        scope: dict[str, str] = {}
+        # ``None`` marks a name two imports export. Forward refuses a reference
+        # to it, not the imports, so it is only an error if something uses it.
+        scope: dict[str, str | None] = {}
         for dependency in module.imports:
-            scope.update(exported[dependency])
+            for name, prefixed in exported[dependency].items():
+                scope[name] = None if name in scope else prefixed
         scope.update({name: prefixes[path] + name for name in module.declarations})
-        renamed[path] = {name: scope[name] for name in module.declarations}
+        renamed[path] = {name: prefixes[path] + name for name in module.declarations}
         body = module.rewrite(scope, keep_query=path == entry)
         parts.append(f"// ---- module {path}\n{body.strip()}")
     source = "\n\n".join(parts) + "\n"
@@ -354,6 +365,15 @@ def _imports(tokens: Sequence[Token]) -> list[tuple[str, Token]]:
 
 
 @dataclass(slots=True)
+class _Construct:
+    """An ``if`` or ``when`` still open, and the name its current case binds."""
+
+    kind: str
+    depth: int
+    binding: str | None = None
+
+
+@dataclass(slots=True)
 class _Declaration:
     name: Token
     params: set[str]
@@ -382,25 +402,29 @@ class _Module:
             semicolon = tokens[tokens.index(token) + 2]
             import_spans.append((token.start, semicolon.end))
         declarations, exports, queries = _declarations(path, tokens)
+        imports = import_paths(source)
+        repeated = sorted({target for target in imports if imports.count(target) > 1})
+        if repeated:
+            raise NqeBundleError(f"{path}: duplicate import of {', '.join(repeated)}")
         return cls(
             path=path,
             source=source,
             tokens=tokens,
-            imports=import_paths(source),
+            imports=imports,
             declarations=declarations,
             exports=frozenset(exports),
             query_annotations=queries,
             import_spans=import_spans,
         )
 
-    def rewrite(self, scope: Mapping[str, str], *, keep_query: bool) -> str:
+    def rewrite(self, scope: Mapping[str, str | None], *, keep_query: bool) -> str:
         edits: list[tuple[int, int, str]] = [(start, end, "") for start, end in self.import_spans]
         if not keep_query:
             edits.extend((t.start, t.end, "") for t in self.query_annotations)
         for declaration in self.declarations.values():
-            edits.append(
-                (declaration.name.start, declaration.name.end, scope[declaration.name.text])
-            )
+            own = scope[declaration.name.text]
+            assert own is not None  # a module's own declarations override its imports
+            edits.append((declaration.name.start, declaration.name.end, own))
             edits.extend(self._references(declaration, scope))
         edits.sort()
         out, cursor = [], 0
@@ -414,23 +438,39 @@ class _Module:
         return "".join(out)
 
     def _references(
-        self, declaration: _Declaration, scope: Mapping[str, str]
+        self, declaration: _Declaration, scope: Mapping[str, str | None]
     ) -> list[tuple[int, int, str]]:
         """Rewrites for every reference in one declaration's body.
 
-        A local name shadows a top-level one from where it is bound to the end
-        of the expression binding it: the close of the bracket it was bound in,
-        or the next comma or semicolon at that depth (a list element, record
-        field, argument or ``when`` case). Parameters shadow the whole body.
+        Scoping follows Forward's ``RefMapperWithLocalVars``. A ``foreach``,
+        ``let`` or ``group`` name is bound from the next clause on, so its own
+        expression still sees the outer name; it lasts to the end of its
+        comprehension, and ``limit`` does not see it. A ``when`` binding lasts
+        for its case, which ends where its ``when`` does. Parameters shadow the
+        whole body.
         """
         tokens = self.tokens
-        edits = []
-        bound: list[tuple[str, int]] = [(name, -1) for name in declaration.params]
+        edits: list[tuple[int, int, str]] = []
+        # (name, bracket depth); parameters are never dropped.
+        bound = [(name, -1) for name in declaration.params]
+        pending: list[tuple[str, int]] = []
+        opened: list[_Construct] = []
         stack: list[str] = []
+        types_end = 0
+        # Whether the last thing read can end an expression.
+        complete = False
         for index in range(declaration.body_start, declaration.end):
+            if index < types_end:
+                continue
             token = tokens[index]
             text = token.text
-            if token.kind == "punct":
+            types_end = _type_end(tokens, index)
+            if index < types_end:
+                complete = True
+                continue
+            depth = len(stack)
+            if token.kind != "ident":
+                complete = token.kind == "literal" or text in CLOSERS
                 if text in OPENERS:
                     stack.append(text)
                 elif text in CLOSERS:
@@ -439,30 +479,109 @@ class _Module:
                             f"{self.path}: unbalanced '{text}' at offset {token.start}"
                         )
                     stack.pop()
-                    bound = [(n, d) for n, d in bound if d <= len(stack)]
-                elif text in {",", ";"}:
-                    bound = [(n, d) for n, d in bound if d != len(stack)]
+                    bound = [b for b in bound if b[1] <= len(stack)]
+                    pending = [b for b in pending if b[1] <= len(stack)]
+                    opened = [c for c in opened if c.depth <= len(stack)]
+                elif text == ",":
+                    bound = [b for b in bound if b[1] != depth]
+                    pending = [b for b in pending if b[1] != depth]
+                    opened = [c for c in opened if c.depth != depth]
+                elif text == ";":
+                    _end_case(opened, depth)
                 continue
-            if token.kind != "ident":
+            selector = tokens[index - 1].text == "."
+            keyword = not selector and complete and text in _CONTEXTUAL_WORDS
+            complete = selector or not (
+                keyword
+                or text in _OPERAND_EXPECTED_AFTER
+                or (text == "distinct" and tokens[index - 1].text == "select")
+            )
+            if not selector and text in {"if", "when"}:
+                opened.append(_Construct(text, depth))
+            elif not selector and text in {"then", "else"}:
+                # Closes any ``when`` begun inside the branch that just ended.
+                while opened and opened[-1].depth == depth and opened[-1].kind != "if":
+                    opened.pop()
+                if text == "else" and opened:
+                    opened.pop()
+            starts = text in {"foreach", "where", "let", "select"} or (keyword and text == "group")
+            if starts and not selector:
+                bound += [b for b in pending if b[1] == depth]
+                pending = [b for b in pending if b[1] != depth]
+            if (starts and not selector) or (keyword and text in {"as", "by", "limit"}):
+                opened = [c for c in opened if c.depth < depth]
+            if keyword:
+                if text == "limit":
+                    # The limit is outside this comprehension's names.
+                    bound = [b for b in bound if b[1] != depth]
                 continue
             if _binds(tokens, index):
+                complete = True
                 # A when case's binding sits inside the tag's parentheses, but
                 # its scope is the case body that follows them.
-                depth = len(stack) - 1 if tokens[index - 1].text == "(" else len(stack)
-                bound.append((text, depth))
+                if tokens[index - 1].text == "(":
+                    for construct in reversed(opened):
+                        if construct.kind == "when" and construct.depth == depth - 1:
+                            construct.binding = text
+                            break
+                else:
+                    pending.append((text, depth))
                 continue
             if text not in scope or any(name == text for name, _ in bound):
+                continue
+            if any(construct.binding == text for construct in opened):
                 continue
             if _is_label(tokens, index, stack):
                 continue
             previous = tokens[index - 1].text
             following = tokens[index + 1].text if index + 1 < len(tokens) else ""
             replacement = scope[text]
+            if replacement is None:
+                raise NqeBundleError(
+                    f"{self.path}: {text!r} is ambiguous: more than one import exports it"
+                )
             shorthand = stack[-1:] == ["{"] and previous in {"{", ","} and following in {",", "}"}
             edits.append(
                 (token.start, token.end, f"{text}: {replacement}" if shorthand else replacement)
             )
         return edits
+
+
+def _end_case(opened: list[_Construct], depth: int) -> None:
+    """A ``;`` ends the current case of the innermost ``when`` at ``depth``."""
+    while opened and opened[-1].depth == depth and opened[-1].kind != "when":
+        opened.pop()
+    if opened and opened[-1].depth == depth:
+        opened[-1].binding = None
+
+
+def _type_end(tokens: Sequence[Token], index: int) -> int:
+    """The token index after the type syntax starting at ``index``, else ``index``.
+
+    Types appear in a body as ``null : Type`` and ``name[Types](...)``. Their
+    names are not references.
+    """
+    text = tokens[index].text
+    previous = tokens[index - 1]
+    if text == ":" and previous.text == "null":
+        position = index + 1
+        if tokens[position].text == "{":
+            return _matching(tokens, position) + 1
+        position += 1
+        if tokens[index + 1].text not in _GENERIC_TYPES or tokens[position].text != "<":
+            return position
+        depth = 0
+        while position < len(tokens):
+            depth += {"<": 1, ">": -1}.get(tokens[position].text, 0)
+            position += 1
+            if depth == 0:
+                break
+        return position
+    if text == "[" and previous.kind == "ident" and previous.text not in _OPERAND_EXPECTED_AFTER:
+        close = _matching(tokens, index)
+        if tokens[close + 1].text == "(":
+            return close + 1
+    return index
 
 
 def _is_label(tokens: Sequence[Token], index: int, stack: Sequence[str]) -> bool:

@@ -1869,10 +1869,7 @@ class CollectorWithAuthKey(ForwardModel):
     """
     Opaque install key for the collector's fwd.properties/installer. V2 format is literally `username:password`; V3 is a base64-encoded protobuf that also carries the app server URL.
     """
-    created_at: Annotated[int | None, Field(alias="createdAt")] = None
-    """
-    Epoch milliseconds.
-    """
+    created_at: Annotated[AwareDatetime | None, Field(alias="createdAt")] = None
     created_by: Annotated[str | None, Field(alias="createdBy")] = None
     """
     A user id, not a name.
@@ -1907,10 +1904,7 @@ class CollectorWithStatus(ForwardModel):
     )
     collector_updating: Annotated[bool | None, Field(alias="collectorUpdating")] = None
     connection_status: Annotated[ConnectionStatus | None, Field(alias="connectionStatus")] = None
-    created_at: Annotated[int | None, Field(alias="createdAt")] = None
-    """
-    Epoch milliseconds, unlike most timestamps.
-    """
+    created_at: Annotated[AwareDatetime | None, Field(alias="createdAt")] = None
     created_by: Annotated[str | None, Field(alias="createdBy")] = None
     """
     A user id, not a name.
@@ -7726,22 +7720,22 @@ class PerfDefaultUtilizationThresholds(ForwardModel):
     """
     Output utilization that counts as high.
     """
-    medium_cpu_usage: Annotated[float, Field(alias="mediumCpuUsage", ge=0.0, le=1.0)]
+    medium_cpu_usage: Annotated[float | None, Field(alias="mediumCpuUsage", ge=0.0, le=1.0)]
     """
     CPU fraction that counts as medium. Null when Forward states none.
     """
     medium_input_utilization: Annotated[
-        float, Field(alias="mediumInputUtilization", ge=0.0, le=1.0)
+        float | None, Field(alias="mediumInputUtilization", ge=0.0, le=1.0)
     ]
     """
     Input utilization that counts as medium. Null when Forward states none.
     """
-    medium_memory_usage: Annotated[float, Field(alias="mediumMemoryUsage", ge=0.0, le=1.0)]
+    medium_memory_usage: Annotated[float | None, Field(alias="mediumMemoryUsage", ge=0.0, le=1.0)]
     """
     Memory fraction that counts as medium. Null when Forward states none.
     """
     medium_output_utilization: Annotated[
-        float, Field(alias="mediumOutputUtilization", ge=0.0, le=1.0)
+        float | None, Field(alias="mediumOutputUtilization", ge=0.0, le=1.0)
     ]
     """
     Output utilization that counts as medium. Null when Forward states none.
@@ -9058,16 +9052,10 @@ class SecurityMatrixFilter(ForwardModel):
         extra="allow",
         populate_by_name=True,
     )
-    created_at: Annotated[int | None, Field(alias="createdAt")] = None
-    """
-    Epoch milliseconds.
-    """
+    created_at: Annotated[AwareDatetime | None, Field(alias="createdAt")] = None
     created_by_user_id: Annotated[str | None, Field(alias="createdByUserId")] = None
     id: str | None = None
-    last_edited_at: Annotated[int | None, Field(alias="lastEditedAt")] = None
-    """
-    Epoch milliseconds.
-    """
+    last_edited_at: Annotated[AwareDatetime | None, Field(alias="lastEditedAt")] = None
     last_edited_by_user_id: Annotated[str | None, Field(alias="lastEditedByUserId")] = None
     name: str | None = None
     resource_pools: Annotated[

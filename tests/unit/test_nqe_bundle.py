@@ -201,3 +201,131 @@ class TestRefusals:
     def test_a_name_declared_twice(self) -> None:
         with pytest.raises(NqeBundleError, match="declared twice"):
             bundle(Main="x = 1;\nx = 2;\n@query\nmain() = x;")
+
+
+def main_of(main: str, **modules: str) -> str:
+    """The entry module's rewritten text, with every ``mN__`` prefix shortened to ``M_``."""
+    return re.sub(r"z*m\d+__", "M_", body(bundle(Main=main, **modules), "Main")).strip()
+
+
+class TestWhereANameTakesEffect:
+    """Forward's RefMapperWithLocalVars: each qualifier is read before it binds."""
+
+    @pytest.mark.parametrize(
+        ("query", "expected"),
+        [
+            (
+                "foreach a in [1] let x = x + 1 select x",
+                "foreach a in [1] let x = M_x + 1 select x",
+            ),
+            ("foreach x in x select x", "foreach x in M_x select x"),
+            (
+                "foreach a in [1] foreach x in f(x) where x > 0 select x",
+                "foreach a in [1] foreach x in f(M_x) where x > 0 select x",
+            ),
+            (
+                "foreach a in [1] group x as x by x as k select {k, x}",
+                "foreach a in [1] group M_x as x by M_x as k select {k, x}",
+            ),
+            (
+                "foreach a in [1] let group = a let x = group + x select x",
+                "foreach a in [1] let group = a let x = group + M_x select x",
+            ),
+        ],
+    )
+    def test_a_binding_does_not_reach_its_own_expression(self, query: str, expected: str) -> None:
+        out = main_of(f"x = [1];\n@query\nmain() = {query};")
+        assert out.endswith(f"main() = {expected};")
+
+    def test_a_semicolon_between_when_cases_keeps_the_foreach_name(self) -> None:
+        out = main_of("x = 1;\n@query\nmain() = foreach x in [2] select when x is A -> x; B -> x;")
+        assert out.endswith("foreach x in [2] select when x is A -> x; B -> x;")
+
+    def test_a_when_binding_ends_with_its_case(self) -> None:
+        out = main_of("x = 1;\ny = 2;\n@query\nmain() = when y is A(x) -> x; B -> x;")
+        assert out.endswith("when M_y is A(x) -> x; B -> M_x;")
+
+    def test_the_limit_does_not_see_the_query_names(self) -> None:
+        out = main_of("x = 1;\n@query\nmain() = foreach x in [2] select x limit x;")
+        assert out.endswith("foreach x in [2] select x limit M_x;")
+
+    def test_types_are_not_references(self) -> None:
+        out = main_of(
+            "Foo = 1;\n@query\nmain() = {a: null : Foo, b: null : List<Foo>, c: f[Foo](Foo)};"
+        )
+        assert out.endswith("{a: null : Foo, b: null : List<Foo>, c: f[Foo](M_Foo)};")
+
+
+class TestImportsForwardRefuses:
+    HELPERS = {"A": "export y = 1;", "B": "export y = 2;"}
+
+    def test_a_name_two_imports_export_is_ambiguous_when_used(self) -> None:
+        with pytest.raises(NqeBundleError, match="ambiguous"):
+            main_of('import "Lib/A";\nimport "Lib/B";\n@query\nmain() = y;', **self.HELPERS)
+
+    @pytest.mark.parametrize(
+        "rest",
+        ["@query\nmain() = 3;", "y = 3;\n@query\nmain() = y;", "@query\nmain(y) = y;"],
+    )
+    def test_an_unused_or_shadowed_clash_is_accepted(self, rest: str) -> None:
+        assert main_of(f'import "Lib/A";\nimport "Lib/B";\n{rest}', **self.HELPERS)
+
+    def test_a_module_imported_twice_is_refused(self) -> None:
+        with pytest.raises(NqeBundleError, match="duplicate import"):
+            main_of('import "Lib/A";\nimport "/Lib/A";\n@query\nmain() = y;', A="export y = 1;")
+
+
+class TestClausesAndCases:
+    """Clause words after any operand, and where a ``when`` binding ends."""
+
+    @pytest.mark.parametrize(
+        ("query", "expected"),
+        [
+            (
+                "foreach a in [1] let x = null : List<String> group a as v by x as k select {k}",
+                "foreach a in [1] let x = null : List<String> group a as v by x as k select {k}",
+            ),
+            (
+                "foreach x in [1] select null : List<String> limit x",
+                "foreach x in [1] select null : List<String> limit M_x",
+            ),
+            (
+                "foreach a in r let x = a.group group a as v by x as k select {k}",
+                "foreach a in r let x = a.group group a as v by x as k select {k}",
+            ),
+            (
+                "foreach group in r let x = group group x as v by x as k select {k}",
+                "foreach group in r let x = group group x as v by x as k select {k}",
+            ),
+            ("foreach x in r select x.group limit x", "foreach x in r select x.group limit M_x"),
+            (
+                "foreach a in r select null : Integer < x",
+                "foreach a in r select null : Integer < M_x",
+            ),
+            (
+                "when a is A(x) -> when b is B(y) -> y; otherwise -> x",
+                "when a is A(x) -> when b is B(y) -> y; otherwise -> x",
+            ),
+            (
+                "foreach a in r let y = when a is B -> 0; A(x) -> x where y > x select y",
+                "foreach a in r let y = when a is B -> 0; A(x) -> x where y > M_x select y",
+            ),
+            (
+                "foreach a in r select when a is B -> 0; A(x) -> x limit x",
+                "foreach a in r select when a is B -> 0; A(x) -> x limit M_x",
+            ),
+            ("if a then when a is A(x) -> x else x", "if a then when a is A(x) -> x else M_x"),
+            (
+                "when a is A(x) -> if x then x else x; B -> x",
+                "when a is A(x) -> if x then x else x; B -> M_x",
+            ),
+            (
+                "foreach a in r group when a is A(x) -> x as v by x as k select {k}",
+                "foreach a in r group when a is A(x) -> x as v by M_x as k select {k}",
+            ),
+        ],
+    )
+    def test_scope(self, query: str, expected: str) -> None:
+        out = main_of(f"x = 1;\na = 1;\nb = 1;\nr = 1;\n@query\nmain() = {query};")
+        renamed = re.sub(r"M_([abr])\b", r"\1", out)
+        assert renamed.endswith(f"main() = {expected};")

@@ -16,6 +16,30 @@ compatibility" in the README for what stays the same within a line.
 
 ## [Unreleased]
 
+## [26.12.1] - 2026-12-28
+
+- **Behaviour change:** in `client.change_reports.compare()`, a read that Forward
+  does not answer (an empty body, `null`, an array where an object is given or
+  the reverse, or a count reply with no count) now makes its section
+  `unavailable` (`error`). Before, the section was `ok` with nothing in it and
+  could support a `no_regression` verdict.
+- **Behaviour change:** `collector_binding.list_collectors()`,
+  `get_network_collector()`,
+  `security_matrix_filters.get_security_matrix_filters()` and
+  `performance_metrics.get_default_performance_thresholds()` no longer raise
+  `ForwardResponseError` against Forward 26.12.0-12. A collector's `created_at`
+  and a security matrix filter's `created_at` and `last_edited_at` are now
+  `datetime`, not `int`; epoch milliseconds are still accepted. The four
+  `medium_*` default thresholds may be `None`. Creating a collector no longer
+  fails on its `createdAt` after the account was made, which left the one-time
+  key only in the error's payload.
+- **Behaviour change:** `bundle_sources()` and `nqe.repo.bundle()` scope names as
+  Forward does. A `foreach`, `let` or `group` expression that uses a top-level
+  name it also binds is now rewritten, as are names after `;` in a `when` inside
+  a comprehension, names in `limit`, and type names are left alone. A duplicate
+  import, or a use of a name that two imports export, now raises
+  `NqeBundleError`; before, the last import won.
+
 ## [26.12.0] - 2026-12-13
 
 The first release of the 26.12 line: the API of Forward release 26.12.0-02, plus

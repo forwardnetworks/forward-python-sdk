@@ -282,11 +282,23 @@ column, then the rows):
 ## Reads
 
 How each SDK fills the input from Forward, so both feed `assemble` the same
-data. Each section has its own time budget (default five minutes, settable); a
-read that overruns it makes the section `unavailable` (`timeout`), never
-partial. A 403 for a gating property is `feature_gated`, another 403
+data. The sections that wait on Forward (`checks`, `connectivity`) have their
+own time budget (default five minutes, settable); a read that overruns it makes
+the section `unavailable` (`timeout`), never partial. An SDK may put the same
+budget on the other, plain-read sections; one that does not leaves them to the
+HTTP client's own timeout. Either way a section that times out is
+`unavailable` (`timeout`), never partial. A 403 for a gating property is `feature_gated`, another 403
 `forbidden`, a 404 "No endpoint" `not_served`, anything else `error`, except
-where a section says otherwise.
+where a section says otherwise. A 2xx with an empty body, with JSON `null`, or
+with another kind of JSON than the read gives (an object where it gives a list,
+or the reverse) is not an answer: the section is `unavailable` (`error`), never
+an empty list or a zero count. This holds for every read a section makes, one
+family of `diff_counts` and one flow included. `{}`, `[]` and a change set's
+`{"draft": null}` are answers where the read gives that kind.
+A count is the exception: a diff family's reply with no numeric `count`, or a
+vulnerability reply with no numeric `warnings` or `improvements` CVE count, is
+not an answer, `{}` included, and the section is `unavailable` (`error`).
+`{"count": 0}` is an answer.
 
 - **checks**: for each check type (`Existential`, `Isolation`, `Reachability`,
   `QueryStringBased`, `Predefined`, `NQE`), `GET /diffs/{base}/{after}/checks?type=`,

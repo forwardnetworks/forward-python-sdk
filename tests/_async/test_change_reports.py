@@ -566,3 +566,127 @@ async def test_a_check_side_without_a_status_is_unexpected_data() -> None:
 
     reason = report.data["sections"]["checks"]["reason"]
     assert reason["kind"] == "error" and "checks.0.a.status" in reason["message"]
+
+
+# -- an answer that is not one ------------------------------------------------
+
+CHANGE_SET = "/api/networks/101/change-sets/cs1"
+RULES_DIFF = f"{CHANGE_SET}/devices/fw-1/security-rules-diff"
+
+#: (section, path, the query parameters that pick the one read out of that path)
+EMPTY_READS: list[tuple[str, str, dict[str, str]]] = [
+    ("checks", f"{DIFF}/checks", {"type": "Isolation"}),
+    ("connectivity", f"{DIFF}/subnet-connectivity", {}),
+    ("connectivity", f"{DIFF}/subnet-connectivity", {"view": "locationPairs", "type": "DELETED"}),
+    ("routing", f"{DIFF}/l3", {}),
+    ("config", f"{DIFF}/files", {"type": "CONFIG"}),
+    ("devices", f"{DIFF}/devices", {}),
+    ("diff_counts", f"{DIFF}/acl", {}),
+    ("diff_counts", f"{DIFF}/cloud-objects", {}),
+    ("diff_counts", f"{DIFF}/routing-loop/count", {}),
+    ("vulnerabilities", f"{DIFF}/vulnerabilities/counts", {}),
+    ("flows", "/api/networks/101/trace-facets", {"snapshotId": "s2"}),
+    ("security_rules", f"{CHANGE_SET}/draft", {}),
+    ("security_rules", f"{CHANGE_SET}/commits/head", {}),
+    ("security_rules", RULES_DIFF, {}),
+]
+
+
+def predicted() -> FakeForward:
+    """A prediction whose every section is answered; the draft names one firewall."""
+    fake = FakeForward(trigger="PREDICT")
+    fake.facets_by_snapshot = {s: facets({"VALID": 1}) for s in ("s1", "s2")}
+    fake.answers[f"GET {CHANGE_SET}/draft"] = lambda _: json_response(
+        {"draft": {"deviceToChanges": {"fw-1": {}}}}
+    )
+    fake.answers[f"GET {RULES_DIFF}"] = lambda _: json_response({"entries": []})
+    return fake
+
+
+async def compare_all(fake: FakeForward) -> dict[str, Any]:
+    flow = PathQuery(from_=Endpoint(device("edge-1")))
+    async with make_client(fake) as client:
+        report = await client.change_reports.compare(
+            "s1", "s2", change_set_id="cs1", flows=[Flow("app", flow)]
+        )
+    sections: dict[str, Any] = report.data["sections"]
+    return sections
+
+
+@pytest.mark.parametrize("body", ["empty", "null", "other kind"])
+@pytest.mark.parametrize(("section", "path", "query"), EMPTY_READS)
+async def test_a_read_with_no_answer_makes_its_section_unavailable(
+    section: str, path: str, query: dict[str, str], body: str
+) -> None:
+    before = await compare_all(predicted())
+    fake = predicted()
+    if path.endswith("/commits/head"):  # read only when there is no draft
+        fake.answers[f"GET {CHANGE_SET}/draft"] = lambda _: json_response({"draft": None})
+    ordinary = fake.handle
+    answered = 0
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        nonlocal answered
+        params = request.url.params
+        if (
+            request.url.path != path
+            or any(params.get(k) != v for k, v in query.items())
+            or ("view" in params)
+            != ("view" in query or "vulnerabilities" in path or path.endswith("/l3"))
+            or (section == "devices" and "count" in params)
+        ):
+            return ordinary(request)
+        answered += 1
+        if body == "empty":
+            return httpx.Response(200)
+        other: Any = {} if section == "devices" else []
+        text = "null" if body == "null" else json.dumps(other)
+        return httpx.Response(200, text=text, headers={"content-type": "application/json"})
+
+    fake.handle = handle  # type: ignore[method-assign]
+    sections = await compare_all(fake)
+    assert answered, "the read under test was not made"
+    assert sections[section]["status"] == "unavailable"
+    assert sections[section]["reason"]["kind"] == "error"
+    changed = [n for n, v in sections.items() if v["status"] != before[n]["status"]]
+    assert changed == [section]
+
+
+def answering(value: Any) -> Callable[[httpx.Request], httpx.Response]:
+    return lambda _: json_response(value)
+
+
+async def test_empty_objects_and_lists_and_no_draft_are_answers() -> None:
+    fake = predicted()
+    for path, value in (
+        (f"GET {DIFF}/l3", {}),
+        (f"GET {DIFF}/files", {}),
+        (f"GET {CHANGE_SET}/draft", {"draft": None}),
+        (f"GET {CHANGE_SET}/commits/head", {}),
+    ):
+        fake.answers[path] = answering(value)
+    sections = await compare_all(fake)
+    assert sections["routing"]["items"] == []
+    assert sections["config"]["items"] == []
+    assert sections["security_rules"]["items"] == []
+
+
+@pytest.mark.parametrize(
+    ("section", "path", "value"),
+    [
+        ("diff_counts", f"{DIFF}/acl", {}),
+        ("diff_counts", f"{DIFF}/routing-loop/count", {"complete": True}),
+        ("vulnerabilities", f"{DIFF}/vulnerabilities/counts", {}),
+        ("vulnerabilities", f"{DIFF}/vulnerabilities/counts", {"warnings": {"cveCount": 1}}),
+    ],
+)
+async def test_a_reply_without_its_count_is_not_zero(
+    section: str, path: str, value: dict[str, Any]
+) -> None:
+    fake = predicted()
+    fake.answers[f"GET {path}"] = answering(value)
+    fake.answers[f"GET {path}?view=bidirectional"] = fake.answers[f"GET {path}"]
+    fake.answers[f"GET {path}?count="] = fake.answers[f"GET {path}"]
+    sections = await compare_all(fake)
+    assert sections[section]["status"] == "unavailable"
+    assert sections[section]["reason"]["kind"] == "error"

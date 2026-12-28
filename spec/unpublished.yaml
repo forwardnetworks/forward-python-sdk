@@ -17988,10 +17988,10 @@ components:
         highInputUtilization: { type: number, format: float, minimum: 0, maximum: 1, description: "Input utilization that counts as high." }
         highOutputUtilization: { type: number, format: float, minimum: 0, maximum: 1, description: "Output utilization that counts as high." }
         minimumMediumThreshold: { type: number, format: float, minimum: 0, maximum: 1, description: "The floor under the medium thresholds." }
-        mediumCpuUsage: { type: number, format: float, minimum: 0, maximum: 1, nullable: true, description: "CPU fraction that counts as medium. Null when Forward states none." }
-        mediumMemoryUsage: { type: number, format: float, minimum: 0, maximum: 1, nullable: true, description: "Memory fraction that counts as medium. Null when Forward states none." }
-        mediumInputUtilization: { type: number, format: float, minimum: 0, maximum: 1, nullable: true, description: "Input utilization that counts as medium. Null when Forward states none." }
-        mediumOutputUtilization: { type: number, format: float, minimum: 0, maximum: 1, nullable: true, description: "Output utilization that counts as medium. Null when Forward states none." }
+        mediumCpuUsage: { type: [number, "null"], format: float, minimum: 0, maximum: 1, description: "CPU fraction that counts as medium. Null when Forward states none." }
+        mediumMemoryUsage: { type: [number, "null"], format: float, minimum: 0, maximum: 1, description: "Memory fraction that counts as medium. Null when Forward states none." }
+        mediumInputUtilization: { type: [number, "null"], format: float, minimum: 0, maximum: 1, description: "Input utilization that counts as medium. Null when Forward states none." }
+        mediumOutputUtilization: { type: [number, "null"], format: float, minimum: 0, maximum: 1, description: "Output utilization that counts as medium. Null when Forward states none." }
       description: Forward's default health thresholds as fractions of 1 (DefaultUtilizationThresholds.java). The record has no NON_NULL, so every key is present; the live account returned null for the four medium* fields.
     PerfDeviceHealth:
       type: object
@@ -20628,7 +20628,7 @@ components:
         version: { type: string }
         updateStatus: { type: string, enum: [UP_TO_DATE, OUTDATED, NOT_SUPPORTED, END_OF_LIFE] }
         collectorUpdating: { type: boolean }
-        createdAt: { type: integer, description: "Epoch milliseconds, unlike most timestamps." }
+        createdAt: { type: string, format: date-time }
         createdBy: { type: string, description: "A user id, not a name." }
       additionalProperties: true
 
@@ -20649,7 +20649,7 @@ components:
         orgId: { type: string }
         name: { type: string }
         username: { type: string }
-        createdAt: { type: integer, description: Epoch milliseconds. }
+        createdAt: { type: string, format: date-time }
         createdBy: { type: string, description: "A user id, not a name." }
         authorizationKey:
           type: string
@@ -21230,9 +21230,9 @@ components:
         resourcePools:
           type: array
           items: { $ref: "#/components/schemas/ResourcePool" }
-        createdAt: { type: integer, format: int64, description: Epoch milliseconds. }
+        createdAt: { type: string, format: date-time }
         createdByUserId: { type: string }
-        lastEditedAt: { type: integer, format: int64, description: Epoch milliseconds. }
+        lastEditedAt: { type: string, format: date-time }
         lastEditedByUserId: { type: string }
         timeoutMins: { type: integer }
 
